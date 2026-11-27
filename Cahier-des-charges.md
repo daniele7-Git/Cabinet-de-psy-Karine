@@ -1,135 +1,510 @@
 # Cahier des charges — Cabinet de psychiatrie et psychanalyse
 
-## Objectif et déploiement
+**Cabinet du Dr Patrick LAMBOULEY — Psychiatrie · Psychanalyse**
+Version 2 — 26 novembre 2026. Réécrite à partir des 8 maquettes (Connexion, Accueil, Agenda, Consultations du jour, Patients, Fiche médicale, Comptabilité, Rétrospective hebdomadaire) et des décisions de Danny du 25 novembre 2026.
 
-- Application de bureau utilisée par une seule personne sur un seul ordinateur à la fois.
-- Première version destinée à être évaluée sur Windows 11. Après validation, transfert des données et installation sur le Mac du docteur ; sa version de macOS reste à relever avant de figer la compatibilité.
-- Fonctionnement hors ligne pour les fonctions métier et stockage local des données.
-- Connexion locale avec verrouillage automatique après cinq minutes d’inactivité.
-- À la connexion, une date de référence est établie et utilisée de façon cohérente dans toutes les sections, les vues hebdomadaires et les formulaires de rendez-vous.
-- Dans le prototype sans authentification active, cette date est capturée au chargement ; elle sera prise après authentification dans la version complète.
-- Internet utilisé seulement pour les fonctions qui le nécessitent, notamment la récupération du mot de passe et l’envoi de SMS.
-- Sauvegarde locale automatique toutes les 30 minutes ; transfert Windows vers Mac par export puis restauration.
+> **Règle décidée par Danny le 26/11/2026 :** quand une maquette contredit l'ancien cahier des charges, **c'est la maquette qui gagne**.
+>
+> **Ordre de priorité :**
+> 1. les décisions de Danny (section 1) ;
+> 2. les maquettes ;
+> 3. le reste de ce document.
+>
+> Les points qu'aucune image ne règle sont regroupés en **section 13 « Points encore ouverts »**. Ils ne seront pas codés avant d'avoir reçu une réponse.
 
-## Navigation
+---
 
-1. Connexion
-2. Accueil
-3. Agenda
-4. Consultations du jour
-5. Patients et fiche médicale
-6. Comptabilité
-7. Rétrospective hebdomadaire
+## 1. Décisions de base
 
-## 1. Connexion
+- **Site web local, pas une application de bureau.** Pas d'Electron, pas d'installateur à signer. Un lanceur double-clic (`.bat` sur Windows, `.command` sur Mac) démarre un petit serveur local et ouvre le navigateur sur `http://localhost:…`.
+- **Aucun accès depuis Internet.** Le serveur n'écoute que sur `127.0.0.1`. Pas d'hébergement public, pas d'hébergeur de données de santé (HDS) : aucune donnée de santé ne quitte l'ordinateur.
+- **Fonctionnement hors ligne** pour toutes les fonctions métier. Internet n'est utile que pour les liens « Actualités » et, plus tard, l'envoi de SMS.
+- **Ordinateurs :** première version sur Windows 11. Ensuite, transfert sur le Mac du docteur par un export chiffré suivi d'une restauration. Le Mac du docteur est un MacBook Pro 15 pouces mi-2015 (Intel Core i7, 16 Go) sous **macOS Monterey 12.7.6** (relevé le 27/11/2026). Ce Mac ne peut pas dépasser Monterey : aucune technologie excluant macOS 12 ne sera choisie sans accord préalable.
+- **Deux projets séparés (décision de Danny du 27/11/2026).** Le docteur et **Madame Karine LAMBOULEY** ont chacun leur propre installation, **entièrement séparée** : leurs propres patients, agenda, consultations, comptabilité, rétrospective, base de données et sauvegardes. Rien n'est partagé entre les deux. Le code et les règles de ce cahier sont les mêmes ; seuls changent les données, les réglages et les **couleurs** (voir section 2).
+- **Un utilisateur par installation :** chaque installation a son compte, avec e-mail et mot de passe choisi au premier accès. L'ancienne idée d'un 2ᵉ compte dans la même installation est abandonnée.
+- **Ordinateur et navigateur de Mme LAMBOULEY :** inconnus pour l'instant (voir 13.24). Les choix techniques pour son installation attendent ces informations.
+- **Net perçu = honoraires perçus × 0,37**, affiché avec deux décimales. Le taux 0,37 est la valeur par défaut ; il est modifiable dans la Rétrospective, comme sur la maquette.
+- **Une seule source de données :** toute modification (fiche, rendez-vous, case cochée, règlement) se répercute immédiatement sur toutes les pages.
+- **Coût minimal :** aucun service payant, aucun abonnement, peu de dépendances logicielles.
 
-- Identifiant par adresse e-mail et mot de passe.
-- Création du mot de passe à la première connexion.
-- Verrouillage après cinq minutes sans activité ; déverrouillage par saisie du mot de passe.
-- Récupération du mot de passe par e-mail, nécessitant Internet.
+## 2. Charte visuelle (commune à toutes les pages)
 
-## 2. Accueil
+- **Deux thèmes de couleurs :** les couleurs ci-dessous sont celles du **docteur**. L'installation de Mme LAMBOULEY utilise des **couleurs différentes**, à choisir (voir 13.24). Les couleurs sont regroupées dans un seul réglage, pour que le changement de thème ne touche pas le reste du site.
 
-- Résumé de la semaine : consultations, séances à distance, heures, date courante avec saint du jour, et événements. Les cartes de statistiques ne sont pas cliquables.
-- La date suit l’horloge locale ; le nom du saint doit provenir d’un calendrier français embarqué pour rester disponible hors ligne.
-- Présentation des rendez-vous du jour et des indicateurs du lendemain.
-- Le lien « Voir les consultations du jour » ouvre la date du jour dans Consultations.
-- « Règlements à percevoir » ouvre la liste des patients concernés et du montant dû avant leur séance du jour.
-- Suppression du bloc de suivis de rétrospective à compléter.
-- Jours fériés et vacances scolaires de la zone C ; présentation des patients à appeler pendant les vacances scolaires.
+- **Couleurs :**
+  - bleu nuit pour le menu latéral et les boutons principaux (« Enregistrer », bouton actif) ;
+  - vert sauge pour les boutons d'action (« + Nouveau patient », « + Rendez-vous », « Imprimer / Export PDF ») et pour l'élément actif du menu ;
+  - doré pour les icônes de titre et les filets ;
+  - fond crème ;
+  - cartes blanches à coins arrondis.
+- **Typographie :** titres à empattements (style « Libre Baskerville ») ; textes et tableaux sans empattements.
+- **Menu latéral**, sur toutes les pages après connexion :
+  - en haut : petit logo (arbre et profils) et la citation *« Aux maux, les mots de la guérison. »*, sous un filet doré ;
+  - au milieu, dans l'ordre : Accueil, Agenda, Consultations, Patients, Comptabilité, Rétrospective hebdo. L'élément actif est sur fond vert ;
+  - en bas : un lien « Verrouiller » qui verrouille immédiatement. La mention « Prototype local · données fictives » n'apparaît que dans le mode DÉMO.
+- **En-tête de page :** icône dorée, grand titre, sous-titre gris, boutons d'action à droite.
+- **Tableaux :**
+  - en-têtes en petites capitales grises sur fond beige ;
+  - défilement interne quand la liste est longue ;
+  - total affiché en gras sous le tableau.
+- **Montants :** format français (`2 130 €`, `788,10 €`).
 
-## 3. Agenda
+## 3. Connexion (maquette « Connexion »)
 
-- Vue hebdomadaire du lundi au samedi.
-- Créneaux fixes de 20 minutes : lundi–vendredi de 07:00 à 22:00 ; samedi de 07:00 à 12:00.
-- Navigation semaine précédente / cette semaine / semaine suivante. « Cette semaine » revient à la semaine contenant la date du jour.
-- Ajout de rendez-vous sans sélection préalable d’un créneau dans la grille ; le rendez-vous concerne un patient existant ou nouveau.
-- Déplacement et annulation des rendez-vous ; les rendez-vous annulés restent dans l’historique.
-- Création de rendez-vous récurrents selon les jours habituels et la fréquence de séance à distance de la fiche patient.
-- Les créances reportées apparaissent avec un astérisque rouge par consultation encore due.
-- Les rendez-vous à distance portent la mention « (d) ».
-- Jours fériés et vacances signalés sans bloquer automatiquement les créneaux.
-- Pendant les vacances scolaires de la zone C, les colonnes des jours concernés ont un fond gris clair ; les rendez-vous habituels à distance sont affichés en vert.
-- Le prototype embarque les périodes officielles de la zone C pour l’année scolaire 2026–2027 ; les calendriers des années suivantes devront être ajoutés pour continuer à fonctionner hors ligne.
+**Mise en page.**
+- À gauche, le grand logo : deux profils et un arbre, « CABINET DE PSYCHIATRIE & PSYCHANALYSE », « Dr Patrick LAMBOULEY », « ÉCOUTER • COMPRENDRE • ACCOMPAGNER », « La parole au service de la santé mentale ».
+- En bas, une vague décorative verte et dorée.
+- À droite, la carte « Connexion », sous-titrée « Espace personnel du cabinet », qui contient :
+  - le champ « Identifiant (adresse e-mail) » ;
+  - le champ « Mot de passe personnel » ;
+  - le bouton vert « Se connecter » ;
+  - la mention « Accès réservé · données de santé confidentielles ».
 
-## 4. Consultations du jour
+**Règles.**
+- **Première connexion :** le site demande de créer le compte, avec l'e-mail, le mot de passe et sa confirmation. Le mot de passe est stocké haché, jamais en clair.
+- **Mot de passe erroné :** message neutre (« Identifiant ou mot de passe incorrect »). Après plusieurs erreurs, un court délai d'attente s'impose avant de réessayer.
+- **Verrouillage :** après **5 minutes sans activité**, l'écran se verrouille et demande le mot de passe. Le travail en cours n'est pas perdu.
+- **Date de référence :** prise après l'authentification, elle est utilisée partout : « Cette semaine », « Aujourd'hui », formulaires.
+- **Mot de passe oublié :** un lien « Mot de passe oublié ? » envoie un code de réinitialisation par e-mail, depuis la boîte mail du docteur (« mot de passe d’application » à créer une fois). Pour déverrouiller les données chiffrées, ce code doit être accompagné de la **clé de secours**, imprimée une seule fois à la création du compte et gardée sous clé. Le SMS sera ajouté quand une passerelle sera choisie.
 
-Colonnes : **Heure, Nom, Prénom, Au cabinet, En distanciel, SMS, Absent, Réglé, À régler, Fiche patient**.
+## 4. Accueil (maquette « Accueil »)
 
-- Ouverture par défaut sur la date du jour ; boutons Lun–Sam pour changer de journée dans la semaine.
-- Ajout d’une consultation à la journée sélectionnée, y compris pour un patient qui n’a pas encore de fiche.
-- « Au cabinet », « En distanciel », « SMS » et « Absent » sont exclusifs : en cocher un bloque les autres. Le SMS envoie le texte validé au numéro du patient ; décocher SMS libère les autres choix.
-- « Réglé » et « À régler » sont exclusifs. Les deux peuvent rester décochés tant que la consultation n’a pas eu lieu.
-- Toute modification actualise immédiatement la Comptabilité et la Rétrospective.
-- « Absent » n’est pas facturé. La distinction « Annulé » est conservée dans l’historique ; elle ne compte pas comme consultation honorée ni comme heure travaillée.
-- Un astérisque indique une dette antérieure non réglée.
-- Le lien vers la fiche patient revient à la même journée et à la même position dans la liste.
+**Bandeau.**
+- « Bienvenue, Dr Patrick LAMBOULEY », avec un filet doré dessous.
+- « *Cabinet de Psychiatrie & Psychanalyse* » en italique.
+- Illustration des deux profils à droite.
+
+**Carte « Cette semaine ».** Elle couvre la semaine du lundi au samedi (« du Lundi 23 novembre 2026 au Samedi 28 novembre 2026 ») et contient cinq tuiles **non cliquables** :
+
+| Tuile | Contenu |
+|---|---|
+| Consultations | nombre de consultations de la semaine |
+| Séances à distance | nombre de séances en distanciel |
+| Heures de consultation | consultations honorées × 20 min, arrondi en heures |
+| Date du jour (fond bleu nuit) | jour de la semaine, numéro, mois, année et **saint du jour** |
+| RDV pendant les vacances (fond pêche) | nombre de rendez-vous datés pendant les **prochaines vacances scolaires zone C**, avec leurs dates (« du 20 décembre 2026 au 3 janvier 2027 inclus ») |
+
+- Sous les tuiles, le lien « Voir l'agenda de la semaine → » ouvre l'Agenda sur la semaine en cours.
+
+**Saint du jour.**
+- Il vient d'un calendrier français intégré au site, qui couvre les 366 jours et marche donc sans Internet.
+- Les fêtes mobiles (Pâques, Pentecôte) sont calculées.
+
+**Carte « Actualités ».**
+- Deux colonnes : « Revue française de psychanalyse » et « World Psychiatry ».
+- Chaque colonne présente 2 articles : un titre, un résumé et le lien « Lire l'article → », qui s'ouvre dans un nouvel onglet.
+- Le bloc est conservé, comme sur la maquette. Les liens demandent Internet ; sans Internet, un message discret l'indique.
+
+**Carte « Aujourd'hui · [date] ».** Elle contient trois tuiles :
+- Consultations du jour ;
+- En distanciel ;
+- **Règlements en sus** (fond pêche) : nombre de patients du jour qui ont une dette.
+
+En dessous, le lien « Voir les consultations du jour → » ouvre Consultations sur la date du jour.
+
+**Liste des règlements.** Un clic sur « Règlements en sus » ouvre la liste des patients concernés et le montant dû avant leur séance.
+
+**Jours fériés et vacances.** Ils sont indiqués sur l'Accueil quand ils tombent dans la semaine.
+
+## 5. Agenda (maquette « Agenda »)
+
+**En-tête et boutons.**
+- Titre « Agenda — semaine du Lundi 23 novembre 2026 ».
+- Sous-titre « Du Lundi … au Samedi … · créneaux de 20 minutes ».
+- Bouton « Enregistrer » : tout est enregistré automatiquement ; le bouton confirme « Tout est enregistré ».
+- Navigation : « ‹ Semaine précédente », « Cette semaine » (revient à la semaine de la date de référence) et « Semaine suivante › ».
+- Bouton « + Rendez-vous ».
+
+**Grille.**
+- Une colonne HEURE, puis LUN à SAM, chacune avec sa date (« LUN 23/11 »).
+- Créneaux de 20 minutes :
+  - **du lundi au vendredi, de 07:00 à 21:40** (dernier créneau, qui finit à 22:00) ;
+  - **le samedi, de 07:00 à 11:40** (dernier créneau, qui finit à 12:00).
+- La grille défile à l'intérieur de la carte.
+
+**Étiquettes des rendez-vous.** Chaque étiquette affiche « Prénom Nom ». Selon le cas :
+- **Au cabinet :** fond bleu clair.
+- **À distance :** fond vert clair et mention « (d) ».
+- **Créance en sus :** un **astérisque rouge par consultation encore due**, après le nom.
+- **Indisponible → SMS :** mention « (Indisponible → SMS) » quand cette case est cochée dans Consultations du jour.
+- **Annulé :** l'étiquette disparaît de la grille, mais le rendez-vous reste dans l'historique.
+
+**Légende sous la grille.** Au cabinet · À distance (d) · ✱ Créance en sus · Vacances (zone C), en hachures grises · Jour férié, en orange pâle.
+
+**Vacances et jours fériés.**
+- Les jours de vacances zone C ont un fond gris clair hachuré, et les jours fériés un fond orange pâle.
+- Les créneaux ne sont **pas bloqués**.
+
+**Patients pendant les vacances zone C.**
+- Un patient apparaît seulement si sa case « Zone C » et le jour habituel correspondant sont cochés dans sa fiche.
+- Sinon, il est masqué.
+
+**Ajouter un rendez-vous** (bouton « + Rendez-vous », sans choisir de créneau dans la grille). On renseigne :
+- le patient : existant, ou nouveau, auquel cas la fiche médicale complète s'ouvre pour le créer ;
+- la date ;
+- l'heure ;
+- le lieu (cabinet ou à distance) ;
+- la répétition éventuelle (voir ci-dessous).
+
+**Rendez-vous répétés (règle donnée par Danny le 26/11/2026).**
+- **Règle générale :** le docteur reçoit le patient **une fois par semaine**, à son jour habituel.
+- **Rôle de la « Fréquence » :** elle indique tous les combien le patient vient **au cabinet**. Les autres semaines, la consultation a lieu **par téléphone** : elle est affichée « (d) », en vert.
+
+| Fréquence | Au cabinet | Par téléphone |
+|---|---|---|
+| 1 semaine | toutes les semaines | jamais |
+| 15 jours | 1 semaine sur 2 | l'autre semaine |
+| 3 semaines | 1 semaine sur 3 | les 2 autres semaines |
+| 1 mois | 1 semaine sur 4 (toutes les 4 semaines) | les 3 autres semaines |
+
+- **Pendant les vacances zone C :** seuls les patients dont la case « Zone C » est cochée apparaissent, et leur séance a lieu à distance.
+- **Plusieurs jours habituels :** un patient qui a 2 jours habituels (par exemple lundi et jeudi) a 2 séances par semaine. La règle de fréquence s'applique à chaque jour séparément.
+- **Heure :** elle est choisie à la création de la série et reste la même chaque semaine.
+- **Point de départ :** la première séance de la série est au cabinet, puis le rythme s'applique.
+- **Prévu ou réel :** l'Agenda montre le lieu **prévu**. Dans Consultations du jour, aucune case n'est pré-cochée : le docteur coche ce qui a **réellement** eu lieu.
+- **Durée :** les séances sont créées 6 mois à l'avance et prolongées automatiquement.
+
+**Modifier un rendez-vous.** Un clic sur une étiquette permet de **déplacer** le rendez-vous (nouvelle date ou heure), d'**annuler** ce rendez-vous seul ou d'**annuler la série**.
+
+**Calendriers intégrés.**
+- **Jours fériés :** calculés pour toutes les années.
+- **Vacances zone C :** toutes les années officielles déjà publiées (au minimum 2026–2027 et 2027–2028). Un écran « Réglages » permet d'ajouter les années suivantes. Un avertissement s'affiche si l'année scolaire à venir manque.
+
+## 6. Consultations du jour (maquette « Consultations du jour »)
+
+**En-tête.**
+- Titre « Consultations du jour ».
+- Sous-titre « [Jour date] · cases de statut exclusives ».
+- Boutons de jour « Lun 23 … Sam 28 » ; le jour affiché est sur fond bleu nuit. Par défaut, c'est la date du jour.
+- Bouton « + Consultation » : ajoute une consultation au jour choisi. Pour un patient qui n'a pas encore de fiche, la fiche médicale complète s'ouvre pour le créer.
+- Bouton « Enregistrer ».
+
+**Colonnes (maquette du 27/11/2026) :** HEURE · NOM · PRÉNOM · Au cabinet · En distanciel · Indisponible → SMS · Réglé · En sus · **Solde** · Dossier · Prescription.
+
+**Colonne Solde (ajoutée par Danny le 27/11/2026).**
+- C'est la même information que le SOLDE de la Comptabilité (voir section 9), mais exprimée en **nombre de séances**, en décimales.
+- **Calcul :** solde en euros ÷ tarif du patient. Exemple : solde de 30 € avec un tarif de 60 € = **0,50 séance**.
+- **Décimales :** 2 chiffres après la virgule (voir 13.21).
+- **Affichage :** « 0,50 » ; une case vide si le solde est 0.
+- **Mise à jour automatique :** la colonne se recalcule dès qu'un règlement est saisi dans la Comptabilité, dans les deux sens. Elle se met aussi à jour quand une case est cochée.
+- Les lignes sont triées par heure.
+- Après le nom, un astérisque rouge est affiché par consultation antérieure encore due.
+
+**Règles des cases** (boutons ronds) :
+
+| Groupe | Cases | Règle |
+|---|---|---|
+| Présence | Au cabinet · En distanciel · Indisponible → SMS | **Une seule** case possible. Cocher « Indisponible → SMS » **bloque** les autres cases de la ligne tant qu'elle n'est pas décochée. |
+| Paiement | Réglé · En sus | **Une seule** case possible. Les deux peuvent rester vides tant que la séance n'a pas eu lieu. Une séance non honorée (« Indisponible → SMS ») ne peut pas être cochée « Réglé » ni « En sus ». |
+
+- **Réglé :** le tarif du patient est payé le jour même.
+- **En sus :** la séance a eu lieu mais n'est pas payée. Le tarif devient une dette, visible dans Comptabilité, Rétrospective et Agenda.
+- Toute case cochée met **immédiatement** à jour la Comptabilité, la Rétrospective, l'Accueil et l'Agenda.
+- Ces cases alimentent aussi les deux graphiques de la Rétrospective (répartition par jour, rendement et revenu par jour : voir section 10).
+
+**Colonne Dossier.** L'icône ouvre la fiche médicale du patient. En la fermant, on revient au même jour et à la même position dans la liste.
+
+**Colonne Prescription.** Le caducée ouvre l'ordonnance du patient (voir 8.5).
+
+**SMS.**
+- **Envoi par l'iPhone du docteur**, relié au MacBook Pro (décision du 26/11/2026). Aucun service payant n'est utilisé, et le SMS part du numéro du docteur.
+- Quand on coche « Indisponible → SMS » :
+  1. le statut est enregistré ;
+  2. le site ouvre l'application **Messages** du Mac, avec le numéro du patient et le texte validé déjà remplis ;
+  3. le docteur vérifie le message et appuie sur « Envoyer ». Les réponses du patient arrivent sur son iPhone.
+- **Si le numéro est manquant ou invalide :** un message clair s'affiche et Messages ne s'ouvre pas.
+- **Si Messages ne s'ouvre pas** (par exemple pendant les essais sur le PC Windows) : le texte s'affiche avec un bouton « Copier le message ».
+- **Réglage à faire une fois sur l'iPhone :** Réglages → Messages → « Transfert de SMS » → activer le MacBook Pro.
 
 ### Texte du SMS
+> Bonjour.
+> J'ai tenté de vous joindre aujourd'hui, dans la perspective de notre rendez-vous habituel prévu ce jour.
+> Je vous serais reconnaissant de bien vouloir me confirmer, par retour de message, si notre rendez-vous est bien maintenu.
+> Dans l'attente de votre retour.
+> Bien cordialement,
+>
+> Patrick LAMBOULEY
 
-Bonjour.
-J’ai tenté de vous joindre aujourd’hui, dans la perspective de notre rendez-vous habituel prévu ce jour.
-Je vous serais reconnaissant de bien vouloir me confirmer, par retour de message, si notre rendez-vous est bien maintenu.
-Dans l’attente de votre retour.
-Bien cordialement,
+## 7. Patients (maquette « Patients »)
 
-Patrick LAMBOULEY
+**En-tête.**
+- Titre « Patients ».
+- Sous-titre « [N] patients · classés par nom puis prénom ».
+- Boutons « Enregistrer » et « + Nouveau patient ».
 
-## 5. Patients et fiche médicale
+**Recherche et filtre.**
+- Champ « Rechercher par nom ou prénom… ». La recherche ignore les accents et les majuscules.
+- Filtre alphabétique « Tous, A … Z » sur la première lettre du nom ; la lettre active est sur fond vert.
 
-- Recherche par nom et prénom ; filtre A–Z sur la première lettre du nom.
-- Tri par nom puis prénom.
-- Patients archivés accessibles dans une liste dédiée, sans suppression de l’historique.
-- « Nouveau patient » ouvre la fiche médicale ; le lien d’une ligne ouvre la fiche de ce patient.
-- Champs de la maquette conservés : date de naissance, téléphone, e-mail, numéro de sécurité sociale, tarif, pathologie, traitement, notes, jours habituels, fréquence des séances à distance et arrêts maladie.
-- La sous-section Pathologie comporte trois menus déroulants côte à côte sur toute la largeur de la fiche. La liste propose des catégories courantes de troubles mentaux, avec une option « autre » ; elle sert à la saisie et ne prétend pas couvrir toutes les situations ni établir un diagnostic.
-- E-mail et numéro de sécurité sociale facultatifs ; les autres champs obligatoires.
-- Le numéro de sécurité sociale se saisit dans 15 cases numériques individuelles (0–9), côte à côte sur une ligne avec séparations par groupes ; le cadre Notes est facultatif.
-- Les jours habituels se sélectionnent par cases à cocher du lundi au samedi.
-- La case « Zone C (en distanciel) » indique si le patient accepte d’être appelé à distance pendant les vacances scolaires de la zone C. Pendant ces vacances, son nom et son prénom apparaissent dans l’Agenda et les Consultations du jour uniquement si cette case et le jour habituel correspondant sont cochés ; sinon, ils restent masqués.
-- La fréquence des séances à distance est un menu déroulant obligatoire : 1 semaine, 15 jours, 3 semaines ou 1 mois.
-- Pas d’adresse postale ni de contact d’urgence.
-- Modification explicite par « Modifier » puis « Enregistrer » ; confirmation avant fermeture si des changements ne sont pas enregistrés.
-- Historique des quatre consultations les plus récentes, de la plus récente à la plus ancienne, avec règlements ; date de première consultation calculée depuis l’historique.
-- Arrêt maladie : date de début et nombre de jours autorisés ; date de fin calculée automatiquement.
+**Tableau.**
+- Colonnes : NOM (en gras, majuscules) · PRÉNOM · TÉLÉPHONE · E-MAIL · DOSSIER PATIENT (icône dossier).
+- Tri par nom puis par prénom.
+- Le nombre de patients est rappelé sous le tableau.
 
-## 6. Comptabilité
+**Archivage.**
+- Un patient peut être archivé sans perdre son historique.
+- Une liste « Patients archivés » permet de le consulter et de le désarchiver.
 
-- Périodes : cette semaine, semaine dernière, mois en cours et sélection d’un mois de l’année.
-- Le tarif patient est appliqué sans exception.
-- Le « Perçu net » est calculé comme le montant perçu multiplié par 0,33 ; l’affichage conserve deux décimales.
-- La carte « Perçu net » porte la mention « Après taxes et charges » sous le montant.
-- Un règlement peut couvrir partiellement ou totalement la somme due, et peut porter sur plusieurs consultations.
-- Aucun moyen de paiement n’est enregistré.
-- Une dette payée est comptabilisée dans la période du paiement, tout en gardant le lien avec les consultations d’origine.
-- Le clic sur une ligne impayée permet de voir les consultations concernées et d’enregistrer un paiement.
-- Impression des listes/synthèses et export PDF uniquement.
-- Le cadre « Consultations réglées » affiche le résumé de la période : consultations, nombre en distanciel et heures.
+## 8. Fiche médicale (maquette « Fiche médicale »)
 
-## 7. Rétrospective hebdomadaire
+**Fenêtre.**
+- Fenêtre au-dessus de la page, intitulée « Fiche médicale — [NOM Prénom] ».
+- Boutons « Enregistrer » (bleu nuit) et « Fermer ».
 
-- Synthèse de la semaine en cours, du lundi au samedi.
-- Indicateurs : consultations, consultations honorées, heures prévues des consultations honorées, règlements reçus et sommes dues.
-- Une dette reste visible dans la Comptabilité ; la case « À reporter » ajoute un astérisque dans l’Agenda et les Consultations de la semaine suivante.
-- Les semaines passées restent modifiables.
-- Impression de la synthèse et export PDF.
+### 8.1 Bloc « Identité »
+- **Nom** (obligatoire).
+- **Prénom** (obligatoire).
+- **Téléphone** (obligatoire, format français contrôlé).
+- **N° Sécurité sociale** (obligatoire, comme sur la maquette) : il se saisit dans **15 cases d'un chiffre**, groupées. La clé est contrôlée.
+- **Mutuelle** (obligatoire) : cases Oui / Non, une seule possible.
+- **E-mail** (facultatif, format contrôlé).
 
-## Sécurité et protection des données
+### 8.2 Bloc « Consultation »
+- **Jour(s) de consultation(s)** (obligatoire) : cases L. Ma. Me. J. V. S., plus la case **Zone C**, qui veut dire « accepte d'être appelé à distance pendant les vacances zone C ».
+- **Tarif de la consultation** (obligatoire) : menu déroulant de 30 € à 150 € par pas de 5 €, plus « Autre montant ».
+- **Fréquence** (obligatoire) : menu 1 semaine / 15 jours / 3 semaines / 1 mois. Elle indique tous les combien le patient vient au cabinet ; les autres semaines, la séance a lieu par téléphone (voir 5, « Rendez-vous répétés »).
 
-- Pas d’hébergement public de l’application et aucun accès entrant depuis Internet.
-- Stockage local à protéger par chiffrement et contrôle d’accès ; verrouillage automatique après cinq minutes.
-- Communications sortantes limitées aux fonctions explicitement nécessaires et chiffrées.
-- Sauvegardes locales à protéger également ; export de transfert vers Mac à chiffrer.
-- Prévoir un installateur signé et utiliser les protections antivirus du système.
-- Les SMS nécessitent une passerelle externe et peuvent entraîner un coût. Le numéro du docteur fourni est destiné à être le numéro expéditeur ; aucun SMS n’est configuré ni envoyé à ce stade.
+### 8.3 Bloc « Suivi thérapeutique »
+- **Pathologie 1, 2, 3** : trois menus côte à côte. La liste propose des catégories courantes, plus « Autre ». Elle sert à la saisie et n'établit pas de diagnostic. Les catégories :
+  - Troubles dépressifs ;
+  - Troubles bipolaires ;
+  - Troubles anxieux ou liés à la peur ;
+  - Troubles obsessionnels compulsifs et apparentés ;
+  - Troubles liés au stress ou à un traumatisme ;
+  - Trouble de l'adaptation ;
+  - Troubles dissociatifs ;
+  - Troubles à symptomatologie somatique ;
+  - Troubles des conduites alimentaires ;
+  - Troubles du sommeil ;
+  - Troubles de la personnalité ;
+  - Troubles liés à l'usage de substances ou comportements addictifs ;
+  - Troubles neurodéveloppementaux (dont TDAH, autisme) ;
+  - Autre.
+- **Antécédent(s)** : texte libre.
+- **Traitement 1 à 4** : quatre champs texte.
+- **Notes** : texte libre, facultatif.
+- **Traitements :** cases Tr.n°1 à Tr.n°4 pour choisir les traitements à imprimer, et bouton vert « Imprimer Ordonnance ».
 
-## Point de compatibilité à garder en vue
+### 8.4 Bloc « Dernières consultations »
+- Deux colonnes de 3 lignes, soit les **6 dernières consultations**, de la plus récente à la plus ancienne.
+- Chaque ligne affiche la DATE, le LIEU (cabinet / distanciel / indisponible → SMS) et le RÈGLEMENT (réglé / en sus / montant payé).
+- La date de première consultation est calculée depuis l'historique.
 
-La version de macOS du docteur est à relever avant la livraison Mac. Si c’est Big Sur (macOS 11), Tauri peut définir cette version minimale, mais utilise le WebKit livré avec le système ; les mises à jour de ce composant dépendent des mises à jour macOS. La version récente d’Electron ne prend plus macOS 11 en charge. La compatibilité et l’état de sécurité du système seront donc vérifiés quand sa version sera connue.
+### 8.5 Ordonnance
+- C'est une page **A4 portrait** imprimable, qu'on peut aussi enregistrer en PDF.
+- Elle reproduit la **feuille d'ordonnance du docteur** (fichiers « Feuille d'ordonnance.docx » et « Feuille d'ordonnance.pdf », fournis le 26/11/2026 ; le PDF sert de référence pour les positions sur la page). Les trois blocs, en bleu, sont repris **tels quels** à partir des images du document :
 
-## À confirmer au moment de l’implémentation
+| Emplacement | Contenu (exact) |
+|---|---|
+| **En haut à gauche** (en-tête) | Docteur Patrick LAMBOULEY · *Attaché des Hôpitaux de Paris* · PSYCHIATRE - PSYCHANALYSTE · 32 Bis, Rue de Paris · 94470 BOISSY-SAINT-LÉGER · Sur Rendez-vous · Tél. : 01-45-69-00-04 |
+| **En bas à gauche** | numéro vertical « 9 191916 2 231082 » · caducée · « N° RPPS : » avec code-barres et le numéro 10001230324 |
+| **En bas à droite** | « N° AM : » avec code-barres et le numéro 941702441 · cadre en pointillés pour le cachet |
 
-- Passerelle SMS et validation technique du numéro expéditeur.
-- Dossier exact des sauvegardes et durée de conservation.
-- Solution de récupération du mot de passe compatible avec le stockage local chiffré.
-- Comportement détaillé de l’envoi SMS si le numéro du patient manque ou si la passerelle est indisponible.
+- **Contenu ajouté par le site** (décision de Danny du 26/11/2026) :
+  - **la date du jour**, au format **JJ / MM / AAAA**, en haut **à droite**, en face de l'en-tête ;
+  - **3 lignes sous la date : le NOM et le Prénom du patient** ;
+  - **le mot « Ordonnance »**, centré et **souligné**, juste sous l'en-tête ;
+  - sous le mot « Ordonnance », **le texte** des traitements cochés (Tr.n°1 à 4), un par ligne, dans l'ordre de leur numéro (n°1, puis n°2, etc.). **Sans chiffre devant, et sans les mots « Traitement n°… »**. Ces libellés restent seulement dans la fiche médicale.
+- La signature se fait à la main, sur la feuille imprimée.
+- Les codes-barres sont repris comme **images** du document d'origine, pour qu'ils restent lisibles. Ils ne sont pas redessinés.
+
+### 8.6 Règles de la fiche
+- **Saisie sûre :** aucune donnée saisie n'est affichée sans protection (pas d'`innerHTML`).
+- **Champ manquant :** un champ obligatoire vide ou invalide est encadré en rouge, avec un message, et l'enregistrement est refusé.
+- **Fermeture sans enregistrer :** si des changements ne sont pas enregistrés, le site demande « Fermer sans enregistrer ? ».
+- **Mode de modification :** comme sur la maquette, les champs se modifient directement et le bouton « Enregistrer » valide. Il n'y a pas de bouton « Modifier ».
+- **Arrêts maladie :** supprimés, car ils sont absents de la maquette.
+- **Pas de champs postaux :** pas d'adresse postale ni de contact d'urgence.
+
+## 9. Comptabilité (maquette « Comptabilité »)
+
+**En-tête.**
+- Titre « Comptabilité ».
+- Sous-titre « Règlements reçus et sommes restant à percevoir ».
+- Menu de période : Cette semaine · Semaine dernière · Mois en cours · un mois au choix (« Novembre 2026 »…).
+- Bouton « Enregistrer ».
+
+**Carte « Règlement en attente »** (bouton « Imprimer / Export PDF »).
+- Colonnes :
+  - PATIENT (lien qui ouvre le détail des consultations dues) ;
+  - CONSULTATIONS (dates « 23/11, 26/11 ») ;
+  - LIEU (« Au cabinet / En distanciel ») ;
+  - MONTANT dû, en rouge ;
+  - **RÈGLEMENT** : champ où l'on tape la somme reçue ;
+  - SOLDE, en rouge.
+- Ligne « Total : … € ».
+- **Saisir un règlement :**
+  - il peut être **partiel** ou couvrir **plusieurs consultations** ;
+  - il est **daté du jour du paiement** et compté dans la période de ce paiement ;
+  - il garde le lien avec les consultations d'origine ;
+  - il règle d'abord la **séance impayée la plus ancienne**, puis les suivantes :
+    - une séance **entièrement payée** disparaît de la colonne CONSULTATIONS ;
+    - une séance **partiellement payée** garde sa date, et son SOLDE est réduit du montant reçu (voir 13.15) ;
+  - le MONTANT, le SOLDE et le total sont recalculés à chaque règlement ;
+  - aucun moyen de paiement n'est enregistré.
+
+**Carte « Consultations réglées »** (bouton « Imprimer / Export PDF »).
+- Colonnes : PATIENT · CONSULTATIONS · LIEU · MONTANT, en vert.
+- Ligne « Total perçu : … € ».
+- Résumé de la période : nombre de consultations, nombre en distanciel et heures.
+
+**Règles.**
+- **Tarif :** le tarif du patient s'applique sans exception. Si le tarif change, les séances passées gardent l'ancien tarif.
+- **PDF des sommes perçues :** il s'imprime **sans les noms des patients**. Les autres impressions gardent les noms.
+- **Net perçu :** il n'apparaît pas en Comptabilité (absent de la maquette) ; il est affiché dans la Rétrospective.
+- **Méthode d'impression :** fonction « Imprimer » du navigateur, puis « Enregistrer au format PDF », avec une mise en page prévue pour l'impression.
+
+## 10. Rétrospective hebdomadaire (maquette « Rétrospective »)
+
+**En-tête.**
+- Titre « Rétrospective hebdomadaire ».
+- Sous-titre « Synthèse de la semaine en cours · du Lundi … au Samedi … ».
+- Bouton « Imprimer / Export PDF ».
+
+**Six cartes** :
+
+| Carte | Valeur | Pourcentage dessous |
+|---|---|---|
+| Honoraires perçus (bruts) | somme des règlements de la semaine | perçus ÷ (perçus + en sus) |
+| Consultations honorées | nombre au cabinet + en distanciel | honorées ÷ total des consultations |
+| Moyenne séance (fond pêche) | honoraires perçus ÷ nombre de consultations réglées | — |
+| Net perçu (après abattement) | honoraires perçus × taux, deux décimales | case « Taux » modifiable, **0,37** par défaut |
+| Honoraires en sus (fond pêche) | somme encore due pour la semaine | en sus ÷ (perçus + en sus) |
+| Consultations annulées | « Indisponible → SMS » + annulés | annulées ÷ total |
+
+*Vérification sur la maquette :* 2 130 × 0,37 = 788,10 € ; 2 130 ÷ (2 130 + 490) = 81 % ; 45 ÷ 46 = 98 %.
+
+**Graphique « Répartition des consultations par jour »** (maquette du 27/11/2026, il remplace l'ancienne case par jour).
+- **Type :** histogramme à 2 barres par jour, du lundi au samedi (« Lun 23/11 » … « Sam 28/11 »).
+- **Barres :** bleue = **Au cabinet**, orange = **En distanciel** (légende sous le graphique). Le nombre est écrit en gras au-dessus de chaque barre.
+- **Axe vertical :** « Nombre de consultations », gradué de 1 en 1, avec une échelle automatique.
+- **Source des données :** uniquement la page **Consultations du jour** (section 6). Pour chaque jour : nombre de lignes cochées « Au cabinet » (bleu) et nombre de lignes cochées « En distanciel » (orange). Les lignes « Indisponible → SMS » et les lignes sans case de présence ne comptent pas.
+- **Mise à jour :** immédiate dès qu'une case change dans Consultations du jour, y compris pour une semaine passée.
+- **Jour sans consultation :** les barres sont à 0, sans erreur.
+
+**Graphique « Rendement et revenu par jour »** (maquette du 27/11/2026).
+- **Type :** histogramme à 2 barres par jour, du lundi au samedi.
+- **Barres :** verte = **Rendement horaire (€/h)**, dorée = **Revenu moyen par séance (€)** (légende sous le graphique). La valeur est écrite au-dessus de chaque barre : « 60,00 €/h » et « 60,00 € ».
+- **Axe vertical :** en euros (0 €, 10 €, 20 € …), échelle automatique selon la plus grande valeur.
+- **Jour sans calcul possible :** un tiret « - » à la place des barres.
+- **Sous-titre « Exemple fictif pour le lundi » :** il est présent sur la maquette parce que les données y sont fictives. Il n'apparaît pas dans le vrai site.
+
+*Calcul 1 : rendement horaire (€/h), pour chaque jour.*
+- **Formule :** rendement horaire = total des sommes effectivement perçues dans la journée ÷ amplitude horaire journalière.
+- **Amplitude horaire :** heure de fin de la dernière séance − heure de début de la première séance de la journée.
+- **Résultat :** en euros par heure, avec **2 décimales**.
+- **Exemple :** première séance 09h00, dernière séance 17h00, 480 € perçus → amplitude 8 heures → 480 ÷ 8 = **60,00 €/h**.
+- **Protection :** si les horaires sont identiques (amplitude égale à 0) ou manquants, il n'y a aucune division et le résultat est « - ».
+
+*Calcul 2 : revenu moyen par séance (€), pour chaque jour.*
+- **Formule :** revenu moyen par séance = total des sommes effectivement perçues dans la journée ÷ nombre total de séances réalisées dans la journée.
+- **Résultat :** en euros, avec **2 décimales**.
+- **Exemple :** 480 € perçus, 8 séances réalisées → 480 ÷ 8 = **60,00 €**.
+- **Protection :** si aucune séance n'a été réalisée, il n'y a aucune division et le résultat est « - ».
+
+*Définitions communes aux deux calculs (voir 13.22).*
+- **Séance réalisée :** ligne cochée « Au cabinet » ou « En distanciel » dans Consultations du jour. Une ligne « Indisponible → SMS » n'est pas une séance réalisée.
+- **Sommes effectivement perçues :** le revenu de la journée est calculé **uniquement à partir des consultations de ce jour** dans Consultations du jour : les séances du jour cochées « Réglé » et celles cochées « En sus », chacune à son tarif (décision de Danny du 27/11/2026).
+- **Règlements de la Comptabilité :** la saisie d'un règlement pour une séance d'un jour antérieur n'est **jamais prise en compte** dans ces graphiques. Aucun règlement saisi en Comptabilité n'y compte, donc il n'y a pas de double comptage. Cette règle ne concerne que les deux graphiques du rendement et du revenu moyen ; les cartes du haut gardent leurs propres règles.
+- **Début et fin :** l'heure de début est l'heure de la ligne dans Consultations du jour ; l'heure de fin est l'heure de début de la dernière séance, plus 20 minutes (durée d'une séance).
+- **Mise à jour :** automatique, dès qu'une case change dans Consultations du jour.
+
+**Autres règles.**
+- **Choix de la semaine :** les semaines passées restent consultables et **modifiables**.
+- **« À reporter » :** cette case ajoute un astérisque rouge dans l'Agenda et les Consultations de la semaine suivante. Elle se trouve dans un tableau « Sommes dues », sous les cartes.
+
+## 11. Données, stockage et sauvegardes
+
+- **Base locale chiffrée :** une vraie base de données sur l'ordinateur, avec un modèle cohérent : utilisateurs, patients, rendez-vous et séries, consultations, règlements, réglages.
+- **Aucune donnée fictive dans la version réelle.**
+- **Mode DÉMO :** un jeu de démonstration séparé, ouvert par son propre lanceur, avec des noms préfixés « DÉMO ».
+- **Chiffrement :**
+  - les données sont chiffrées sur le disque ;
+  - la clé est protégée par le mot de passe de chaque utilisateur ;
+  - les mots de passe ne sont jamais stockés en clair.
+- **Sauvegardes :**
+  - sauvegarde **automatique et chiffrée toutes les 30 minutes** ;
+  - dossier « Cabinet-Sauvegardes » dans Documents (sur le MacBook Pro du docteur ; sur le PC Windows pendant la phase d'essai) ;
+  - conservation : toutes les sauvegardes des 7 derniers jours, puis 1 sauvegarde par jour pendant **2 ans** ;
+  - « Sauvegarder maintenant » à la demande.
+- **Transfert vers le Mac :**
+  - l'**export** produit un fichier chiffré unique, protégé par un mot de passe d'export ;
+  - la **restauration** se fait sur l'autre ordinateur et a été testée.
+- **Historique :** rien n'est supprimé définitivement. Les rendez-vous annulés et les patients archivés sont conservés.
+
+## 12. Qualité, compatibilité et tests
+
+- **Navigateurs visés :** Edge et Chrome récents sur Windows ; **Firefox** sur le Mac du docteur (macOS 12.7.6, voir 13.9). Les tests sur le Mac se font donc avec Firefox ; il faudra vérifier que la version de Firefox installée est assez récente. Pas de `:has()` ni d'autre fonction trop récente sans solution de repli.
+- **Tests automatiques** sur :
+  - le modèle de données ;
+  - les cases exclusives ;
+  - les calculs (dont 0,37 et les pourcentages) ;
+  - les récurrences ;
+  - les périodes ;
+  - le saint du jour ;
+  - les vacances et jours fériés ;
+  - le verrouillage.
+- **Test du parcours complet dans un vrai navigateur :**
+  1. créer un patient ;
+  2. créer un rendez-vous ;
+  3. cocher les cases ;
+  4. enregistrer un règlement ;
+  5. vérifier que Comptabilité et Rétrospective changent ;
+  6. exporter un PDF ;
+  7. sauvegarder puis restaurer.
+- **Documentation :** un `README` simple explique l'installation, le lancement, les sauvegardes et le transfert vers le Mac.
+
+---
+
+## 13. Points encore ouverts
+
+### Déjà tranchés
+
+**Le 26/11/2026, par la règle « la maquette gagne » :**
+- **Colonnes de Consultations du jour :** celles de la maquette. Le mot « Absent » est remplacé partout par « Indisponible → SMS ».
+- **Fiche médicale :**
+  - Mutuelle et Antécédents ajoutés ;
+  - n° de Sécurité sociale obligatoire ;
+  - arrêts maladie supprimés ;
+  - 6 dernières consultations ;
+  - modification directe, puis « Enregistrer ».
+- **Net perçu :** case « Taux » modifiable dans la Rétrospective, 0,37 par défaut. Pas de carte Net perçu en Comptabilité.
+- **Agenda :** toutes les séances à distance en vert, celles au cabinet en bleu.
+- **Accueil :** le bloc « Actualités » est conservé.
+- **Type d'application :** site web local lancé par double-clic, selon la décision de la section 1.
+
+**Réponses de Danny, le 26/11/2026 :**
+- **13.1 :** « Absent » est supprimé et remplacé par « Indisponible → SMS ».
+- **13.2 :** la date de naissance est supprimée de la liste Patients.
+- **13.3 :** case « À reporter » dans un tableau « Sommes dues », sous les cartes de la Rétrospective.
+- **13.4 :** enregistrement automatique et immédiat ; le bouton « Enregistrer » confirme « Tout est enregistré ».
+- **13.5 :** tarifs de 30 € à 150 € par pas de 5 €, plus « Autre montant ».
+- **13.6 :** une séance par semaine ; la fréquence fixe les semaines au cabinet, les autres se font par téléphone. Les détails a à f sont tranchés (voir section 5).
+- **13.7 :** la feuille d'ordonnance du docteur a été fournie et ses blocs sont repris tels quels. Mise en page **validée par Danny sur aperçu** le 26/11/2026 (voir 8.5).
+- **13.8 :** le docteur a un MacBook Pro 15 pouces mi-2015 sous macOS Monterey 12.7.6 (relevé par Danny le 27/11/2026). Le moteur du site (Node.js) devra fonctionner sur macOS 12 : version à choisir et à tester avant le code.
+- **13.9 :** le navigateur du docteur est **Firefox** (Danny, 27/11/2026).
+- **13.10 :** le 2ᵉ utilisateur est **Madame Karine LAMBOULEY**, avec les mêmes droits que le docteur et sa propre interface, c'est-à-dire son propre compte et sa propre session (Danny, 27/11/2026).
+- **13.23 :** chaque utilisateur a **son propre agenda** (Danny, 27/11/2026). Le lien « Mot de passe oublié ? » de la page de connexion est validé.
+- **13.10 (remplacé) :** deux installations séparées, une pour le docteur et une pour Mme Karine LAMBOULEY, avec des données entièrement séparées et des couleurs différentes pour Mme LAMBOULEY (Danny, 27/11/2026). Cela remplace l'idée d'un 2ᵉ compte dans la même installation et la décision 13.23.
+- **13.11 :** les séances passées gardent l'ancien tarif.
+- **13.12 :** dossier « Cabinet-Sauvegardes » dans Documents ; tout gardé 7 jours, puis 1 sauvegarde par jour pendant 2 ans.
+- **13.14 :** « Indisponible → SMS » n'est pas facturé et compte dans « Consultations annulées ».
+- **13.15 :** la Comptabilité calcule le solde restant. La date d'une séance n'est retirée que lorsque cette séance est **entièrement payée**. Un paiement partiel garde la date de la séance la plus ancienne, avec le solde restant.
+- **13.16 :** mode DÉMO ouvert par un lanceur séparé, « Lancer-DEMO », avec des données fictives séparées qui ne touchent jamais aux vraies données.
+- **13.13 :** mot de passe oublié : code par e-mail + clé de secours imprimée ; SMS plus tard (voir section 3).
+- **13.17 :** un nouveau patient ouvre la fiche médicale complète.
+- **13.21 :** colonne Solde en nombre de séances = solde ÷ tarif, 2 décimales (« 0,50 »), case vide si le solde est 0. Validé par Danny le 27/11/2026.
+- **13.18 :** si le site reste ouvert après minuit, la date de référence est reprise au déverrouillage suivant.
+- **13.19 :** la page de Connexion suit exactement l’image fournie par Danny le 26/11/2026. Le grand logo est découpé dans cette image ; la carte « Connexion » et la vague sont recréées en code, pour rester nettes.
+- **13.20 :** SMS envoyés par l'iPhone du docteur, relié au MacBook Pro, via l'application Messages. C'est gratuit ; le docteur appuie sur « Envoyer » (voir section 6).
+
+### Restent à trancher
+
+*Proposition* = la piste de Claude, **non validée**.
+
+| N° | Sujet | Question | Proposition |
+|---|---|---|---|
+| 13.24 | Installation de Mme LAMBOULEY | Quel ordinateur (Windows ou Mac, version), quel navigateur, et quelles couleurs ? | Danny attend ces informations. En attendant : même code, couleurs à choisir ensuite. |
+| 13.21 | Colonne Solde en séances | Combien de décimales afficher ? | Validé par Danny le 27/11/2026 : 2 décimales (« 0,50 »), case vide si le solde est 0. |
+| 13.22 | Rendement et revenu par jour | Que veut dire « perçu dans la journée » et comment calculer l'heure de fin de la dernière séance ? | Validé par Danny le 27/11/2026 : perçu = séances du jour cochées « Réglé » + « En sus », sans aucun règlement de la Comptabilité ; heure de fin = heure de début de la dernière séance + 20 minutes. |
+| 13.15 | Règlement partiel | Exemple : 2 séances à 60 € dues, le patient paie 90 €. | Tranché par Danny le 27/11/2026 : la Comptabilité calcule le solde restant ; la date de la séance la plus ancienne n’est retirée qu’une fois cette séance entièrement payée. |
