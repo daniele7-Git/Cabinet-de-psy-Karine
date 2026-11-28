@@ -224,6 +224,7 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 - **Affichage :** « 0,50 » ; une case vide si le solde est 0.
 - **Mise à jour automatique :** la colonne se recalcule dès qu'un règlement est saisi dans la Comptabilité, dans les deux sens. Elle se met aussi à jour quand une case est cochée.
 - Les lignes sont triées par heure.
+- **Traits verticaux (Danny, 29/11/2026) :** en plus des traits horizontaux, un trait vertical sépare les colonnes **après** HEURE, PRÉNOM, En distanciel, Indisponible → SMS, En sus, Solde et Dossier. La page Patients a les mêmes traits verticaux : après PRÉNOM, TÉLÉPHONE et E-MAIL (interprétation à confirmer).
 - Après le nom, un astérisque rouge est affiché par consultation antérieure encore due.
 
 **Couleurs de la page (maquette du 27/11/2026).**

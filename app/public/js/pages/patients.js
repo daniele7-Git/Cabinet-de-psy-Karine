@@ -22,7 +22,7 @@ export async function rendre(ctx) {
   const lignes = P.patients.map(p => h('tr', {},
     h('td', { class: 'nom-gras', texte: p.nom }), h('td', { texte: p.prenom }), h('td', { texte: p.tel }), h('td', { texte: p.email }),
     h('td', { class: 'c' }, h('button', { class: 'btn lien', type: 'button', title: 'Ouvrir la fiche médicale', 'aria-label': `Dossier de ${p.nom} ${p.prenom}`, on: { click: () => ouvrirFiche({ id: p.id, surEnregistre: ctx.rafraichir }) } }, icone()))));
-  const tableau = h('table', { class: 'tab' },
+  const tableau = h('table', { class: 'tab tab-patients' },
     h('thead', {}, h('tr', {}, h('th', { texte: 'Nom' }), h('th', { texte: 'Prénom' }), h('th', { texte: 'Téléphone' }), h('th', { texte: 'E-mail' }), h('th', { class: 'c', texte: 'Dossier patient' }))),
     h('tbody', {}, lignes.length ? lignes : h('tr', {}, h('td', { colspan: 5, class: 'vide-message', texte: archives ? 'Aucun patient archivé.' : 'Aucun patient trouvé.' }))));
 
