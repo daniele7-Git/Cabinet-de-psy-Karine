@@ -337,3 +337,10 @@ table.tab-patients td:is(:nth-child(2), :nth-child(3), :nth-child(4)) { border-r
 .rangee-haut > div > .bloc-titre { align-self: flex-start; }
 .rangee-haut .bloc-corps { flex: 1; }
 .jours-conso .etiquette { align-self: flex-start; }
+/* Fiche médicale : 8 px de marge intérieure sous le dernier champ de chaque encart (Identité, Consultation, Suivi) */
+.fiche .champ { margin-bottom: 0; }
+.fiche .msg-erreur { min-height: 0; }
+.rangee-haut .bloc-corps { display: flex; flex-direction: column; }
+.rangee-haut .grille-ident, .rangee-haut .grille-conso { flex: 1; align-content: space-between; row-gap: 8px; }
+.rangee-haut .champ { justify-content: flex-end; }
+.fiche .msg-erreur:empty { display: none; }

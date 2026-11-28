@@ -151,7 +151,7 @@ export async function ouvrirFiche({ id, surEnregistre }) {
     h('div', { class: 'bloc-corps' }, h('div', { class: 'grille-ident' },
       champ('nom', 'Nom *', nom), champ('prenom', 'Prénom *', prenom), champ('tel', 'Téléphone *', tel),
       champ('nss', 'N° Sécurité sociale *', groupe),
-      champ('mutuelle', 'Mutuelle *', h('div', { style: { display: 'flex', gap: '18px', height: '38px', alignItems: 'center' } }, radiosMutuelle)),
+      champ('mutuelle', 'Mutuelle *', h('div', { style: { display: 'flex', gap: '18px', height: '34px', alignItems: 'center' } }, radiosMutuelle)),
       champ('email', 'E-mail', email))));
   const consultation = h('div', {},
     h('div', { class: 'bloc-titre', texte: 'Consultation' }),
@@ -165,7 +165,7 @@ export async function ouvrirFiche({ id, surEnregistre }) {
       pathos.map((p, i) => champ('patho' + i, 'Pathologie ' + (i + 1), p)), champ('antecedents', 'Antécédent(s)', antecedents),
       traitements.map((t, i) => champ('trait' + i, 'Traitement ' + (i + 1), t)),
       h('div', { class: 'champ', style: { gridColumn: 'span 2' } }, h('label', { for: 'f-notes', texte: 'Notes' }), notes),
-      h('div', { class: 'champ' }, h('span', { class: 'etiquette', texte: 'Traitements' }), h('div', { style: { display: 'flex', gap: '10px', height: '38px', alignItems: 'center' } }, casesTr)),
+      h('div', { class: 'champ' }, h('span', { class: 'etiquette', texte: 'Traitements' }), h('div', { style: { display: 'flex', gap: '10px', height: '34px', alignItems: 'center' } }, casesTr)),
       h('div', { class: 'champ', style: { justifyContent: 'flex-end' } }, h('button', { class: 'btn vert petit', type: 'button', texte: 'Imprimer Ordonnance', on: { click: async () => {
         if (modifie && !await enregistrer()) return;
         if (!idCourant) { toast('Enregistrez d\'abord la fiche.', true); return; }
