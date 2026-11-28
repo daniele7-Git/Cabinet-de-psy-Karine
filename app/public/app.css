@@ -344,3 +344,5 @@ table.tab-patients td:is(:nth-child(2), :nth-child(3), :nth-child(4)) { border-r
 .rangee-haut .grille-ident, .rangee-haut .grille-conso { flex: 1; align-content: space-between; row-gap: 8px; }
 .rangee-haut .champ { justify-content: flex-end; }
 .fiche .msg-erreur:empty { display: none; }
+/* Boutons placés à côté des pastilles (« Cette semaine », jours) : même hauteur, texte net */
+.btn.nette { height: 38px; padding: 0 18px; font: bold 15px var(--sans); letter-spacing: .01em; border-radius: 10px; }

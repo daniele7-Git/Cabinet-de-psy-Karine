@@ -37,7 +37,7 @@ export async function rendre(ctx) {
       h('button', { class: 'pastille' + (decalage === -1 ? ' actif' : ''), type: 'button', 'aria-pressed': String(decalage === -1), texte: '‹ Semaine précédente', on: { click: () => { decalage = -1; ctx.rafraichir(); } } }),
       h('button', { class: 'pastille' + (decalage === 0 ? ' actif' : ''), type: 'button', 'aria-pressed': String(decalage === 0), texte: 'Cette semaine', on: { click: () => { decalage = 0; ctx.rafraichir(); } } }),
       h('button', { class: 'pastille' + (decalage === 1 ? ' actif' : ''), type: 'button', 'aria-pressed': String(decalage === 1), texte: 'Semaine suivante ›', on: { click: () => { decalage = 1; ctx.rafraichir(); } } })),
-    h('button', { class: 'btn vert petit', type: 'button', texte: '+ Rendez-vous', on: { click: () => ouvrirRendezVous({ date: ref, surCree: ctx.rafraichir }) } }));
+    h('button', { class: 'btn vert nette', type: 'button', texte: '+ Rendez-vous', on: { click: () => ouvrirRendezVous({ date: ref, surCree: ctx.rafraichir }) } }));
 
   const legende = h('div', { class: 'legende' },
     h('span', {}, h('i', { class: 'pastille-couleur', style: { background: 'var(--cabinet)' } }), 'Au cabinet'),

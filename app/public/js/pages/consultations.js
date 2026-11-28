@@ -91,7 +91,7 @@ export async function rendre(ctx) {
 
   const boutons = h('div', { class: 'ligne-outils' },
     h('div', { style: { display: 'flex', gap: '10px' }, role: 'group', 'aria-label': 'Jour de la semaine' }, C.boutonsJours.map(b => h('button', { class: 'pastille' + (b.actif ? ' actif' : ''), type: 'button', 'aria-pressed': b.actif ? 'true' : 'false', texte: b.libelle, on: { click: () => { jourAffiche = b.date; ctx.rafraichir(); } } }))),
-    h('button', { class: 'btn vert petit', type: 'button', texte: '+ Consultation', on: { click: () => ouvrirRendezVous({ date: C.date, surCree: ctx.rafraichir }) } }));
+    h('button', { class: 'btn vert nette', type: 'button', texte: '+ Consultation', on: { click: () => ouvrirRendezVous({ date: C.date, surCree: ctx.rafraichir }) } }));
 
   return page({
     titre: C.titre, icone: 'liste', sousTitre: C.sousTitre,

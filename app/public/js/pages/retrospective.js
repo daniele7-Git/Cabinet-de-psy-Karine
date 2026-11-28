@@ -98,7 +98,7 @@ export async function rendre(ctx) {
   const nav = [
     h('button', { class: 'pastille', type: 'button', texte: '‹', 'aria-label': 'Semaine précédente', on: { click: () => { lundiAffiche = decaler(R.lundi, -7); ctx.rafraichir(); } } }),
     h('button', { class: 'pastille' + (R.lundi === lundiDe(ref) ? ' actif' : ''), type: 'button', texte: 'Cette semaine', on: { click: () => { lundiAffiche = lundiDe(ref); ctx.rafraichir(); } } }),
-    h('button', { class: 'btn vert', type: 'button', texte: 'Imprimer / Export PDF', on: { click: () => imprimer(h('div', {}, h('h1', { class: 'impr-titre', texte: R.titre }), h('p', { class: 'impr-sous', texte: R.sousTitre }), cartes.cloneNode(true), g1.cloneNode(true), g2.cloneNode(true))) } })
+    h('button', { class: 'btn vert nette', type: 'button', texte: 'Imprimer / Export PDF', on: { click: () => imprimer(h('div', {}, h('h1', { class: 'impr-titre', texte: R.titre }), h('p', { class: 'impr-sous', texte: R.sousTitre }), cartes.cloneNode(true), g1.cloneNode(true), g2.cloneNode(true))) } })
   ];
   return page({
     titre: R.titre, icone: 'horloge', sousTitre: R.sousTitre, actions: nav,
