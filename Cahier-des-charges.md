@@ -194,7 +194,7 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 
 **Calendriers intégrés.**
 - **Jours fériés :** calculés pour toutes les années.
-- **Vacances zone C :** toutes les années officielles déjà publiées (au minimum 2026–2027 et 2027–2028). Un écran « Réglages » permet d'ajouter les années suivantes. Un avertissement s'affiche si l'année scolaire à venir manque.
+- **Vacances zone C :** toutes les années officielles déjà publiées (au minimum 2026–2027 et 2027–2028). Un écran « Réglages » permet d'ajouter les années suivantes. Aucun bandeau d'avertissement n'est affiché sur l'Accueil (supprimé à la demande de Danny, le 29/11/2026) ; les réglages se limitent à 2 années civiles.
 
 ## 6. Consultations du jour (maquette « Consultations du jour »)
 

@@ -64,7 +64,6 @@ export async function rendre(ctx) {
     h('button', { class: 'mini peche', type: 'button', on: { click: ouvrirDettes } }, h('b', { texte: String(aj.reglementsEnSus) }), 'Règlements en sus'),
     h('button', { class: 'lien-carte', type: 'button', texte: 'Voir les consultations du jour →', on: { click: () => { ctx.aller('#/consultations'); } } }));
 
-  const avert = A.avertissements.length ? h('div', { class: 'avertissement', role: 'status', texte: `Vacances scolaires à compléter dans Réglages : ${A.avertissements.join(', ')}.` }) : null;
 
   return h('main', { class: 'principal' },
     h('header', { class: 'accueil-bandeau' },
@@ -73,5 +72,5 @@ export async function rendre(ctx) {
       h('p', { class: 'cabinet', texte: 'Cabinet de Psychiatrie & Psychanalyse' }),
       h('img', { src: '/assets/illustration-accueil.png', alt: '' })),
     h('div', { class: 'contenu contenu-accueil' }, carteSemaine, h('div', { class: 'rangee-basse' }, actus, carteAuj)),
-    h('div', { class: 'zone-bas' }, avert));
+    h('div', { class: 'zone-bas' }));
 }
