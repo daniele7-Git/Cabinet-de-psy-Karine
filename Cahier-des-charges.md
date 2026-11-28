@@ -290,6 +290,7 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 **Fenêtre.**
 - Fenêtre au-dessus de la page, intitulée « Fiche médicale — [NOM Prénom] ».
 - Boutons « Enregistrer » (bleu nuit) et « Fermer ».
+- **Fond des encarts (Danny, 28/11/2026) :** la fenêtre garde son fond crème rosé, mais les **quatre encarts** situés sous les titres « Identité », « Consultation », « Suivi thérapeutique » et « Dernières consultations » ont un **fond blanc**. Les champs à l'intérieur sont aussi blancs, avec un fin contour.
 
 ### 8.1 Bloc « Identité »
 - **Nom** (obligatoire).
