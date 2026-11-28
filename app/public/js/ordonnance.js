@@ -30,12 +30,17 @@ export async function ouvrirOrdonnance(patientId, { selection } = {}) {
   function page() { return construireOrdonnance({ date: etat.reference, nom: p.nom, prenom: p.prenom, lignes: lignes() }); }
   function maj() { apercu.replaceChildren(page()); }
   maj();
-  fenetre({
+  let f = null;
+  // Les deux boutons sont à côté de l'ordonnance, à mi-hauteur de la page, pour ne pas avoir à descendre.
+  const actions = h('div', { class: 'ordonnance-actions' },
+    h('button', { class: 'btn vert', type: 'button', texte: 'Imprimer / PDF', on: { click: () => imprimer(page(), { pleinePage: true }) } }),
+    h('button', { class: 'btn blanc', type: 'button', texte: 'Fermer', on: { click: () => f.fermer() } }));
+  f = fenetre({
     titre: `Ordonnance — ${p.nom} ${p.prenom}`, classe: 'ordonnance-fenetre',
-    corps: h('div', { class: 'ordonnance-zone' }, apercu, h('div', {}, h('p', { class: 'info-semaine', texte: 'Cochez les traitements à imprimer. Ils sont écrits dans l\'ordre de leur numéro, sans chiffre devant. La signature se fait à la main.' }), h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } }, cases))),
-    boutons: (fermer) => [
-      h('button', { class: 'btn blanc', type: 'button', texte: 'Fermer', on: { click: fermer } }),
-      h('button', { class: 'btn vert', type: 'button', texte: 'Imprimer / PDF', on: { click: () => imprimer(page(), { pleinePage: true }) } })
-    ]
+    corps: h('div', { class: 'ordonnance-zone' }, apercu,
+      h('div', { class: 'ordonnance-cote' },
+        h('p', { class: 'info-semaine', texte: 'Cochez les traitements à imprimer. Ils sont écrits dans l\'ordre de leur numéro, sans chiffre devant. La signature se fait à la main.' }),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } }, cases),
+        actions))
   });
 }

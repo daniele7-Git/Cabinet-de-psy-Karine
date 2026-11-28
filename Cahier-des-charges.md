@@ -365,6 +365,7 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
   - **le mot « Ordonnance »**, centré et **souligné**, juste sous l'en-tête ;
   - sous le mot « Ordonnance », **le texte** des traitements cochés (Tr.n°1 à 4), un par ligne, dans l'ordre de leur numéro (n°1, puis n°2, etc.). **Sans chiffre devant, et sans les mots « Traitement n°… »**. Ces libellés restent seulement dans la fiche médicale.
 - La signature se fait à la main, sur la feuille imprimée.
+- **Boutons de l'aperçu (Danny, 29/11/2026) :** « Imprimer / PDF » et « Fermer » sont placés à droite de l'ordonnance, **à mi-hauteur de la page**, pour ne pas avoir à faire défiler l'écran.
 - Les codes-barres sont repris comme **images** du document d'origine, pour qu'ils restent lisibles. Ils ne sont pas redessinés.
 
 ### 8.6 Règles de la fiche
