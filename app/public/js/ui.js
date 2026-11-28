@@ -41,8 +41,9 @@ export function menu(actif, { demo }) {
     h('div', { class: 'trait-dore trait-bas' }),
     h('div', { class: 'menu-bas' },
       demo ? h('div', { class: 'proto', texte: 'Mode démonstration · données fictives' }) : null,
-      h('a', { href: '#/reglages', texte: 'Réglages' }),
-      h('button', { type: 'button', id: 'bouton-verrouiller', texte: 'Verrouiller' })));
+      h('div', { class: 'menu-liens' },
+        h('a', { href: '#/reglages', texte: 'Réglages' }),
+        h('button', { type: 'button', id: 'bouton-verrouiller', texte: 'Verrouiller' }))));
 }
 
 // Page standard : en-tête (titre + sous-titre au-dessus du trait doré), contenu, zone basse.

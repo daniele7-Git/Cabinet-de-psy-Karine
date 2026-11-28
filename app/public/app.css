@@ -25,7 +25,7 @@
   --serif: "Libre Baskerville", Baskerville, "Baskerville Old Face", Georgia, "Times New Roman", serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --bande-haute: 113px;   /* position du trait doré du haut du menu */
-  --bande-basse: 85px;    /* distance du trait doré du bas au bas de l'écran */
+  --bande-basse: 58px;    /* distance du trait doré du bas au bas de l'écran */
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -49,7 +49,8 @@ button { cursor: pointer; }
 .menu nav a:hover { background: rgba(255, 255, 255, .08); }
 .menu nav a.actif { background: var(--sauge); font-weight: bold; opacity: 1; }
 .menu nav svg { width: 22px; height: 22px; flex: none; }
-.menu-bas { position: absolute; left: 28px; right: 19px; bottom: 0; height: calc(var(--bande-basse) - 2px); display: flex; flex-direction: column; justify-content: center; gap: 8px; font: 14px var(--sans); }
+.menu-bas { position: absolute; left: 28px; right: 24px; bottom: 0; height: calc(var(--bande-basse) - 2px); display: flex; flex-direction: column; justify-content: center; gap: 6px; font: 14px var(--sans); }
+.menu-liens { display: flex; justify-content: space-between; align-items: baseline; }
 .menu-bas a, .menu-bas button { color: #f0d98a; background: none; border: 0; padding: 0; text-align: left; text-decoration: underline; font: inherit; cursor: pointer; }
 .menu-bas .proto { color: #fff; }
 
@@ -155,16 +156,16 @@ textarea.entree { height: 74px; padding: 8px 12px; resize: vertical; }
 .carte-semaine .t span { color: #444; font-size: 17px; }
 .lien-carte { display: block; text-align: right; margin-top: 4px; color: var(--sauge-fonce); font-weight: bold; text-decoration: underline; background: none; border: 0; margin-left: auto; font-size: 14.5px; cursor: pointer; }
 .contenu-accueil { overflow: hidden; gap: 12px; }
-.rangee-basse { display: grid; grid-template-columns: minmax(0, 3fr) minmax(250px, 1fr); gap: 16px; flex: 1; min-height: 0; }
+.rangee-basse { display: grid; grid-template-columns: minmax(0, 3fr) minmax(250px, 1fr); gap: 16px; flex: none; }
 .actualites { padding: 12px 20px; overflow: auto; min-height: 0; }
 .actualites .colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 8px; }
 .actualites .col { padding: 0 20px 0 0; }
 .actualites .col + .col { border-left: 1px solid var(--bord); padding: 0 0 0 28px; }
-.actualites h3 { margin: 6px 0 12px; font: bold 22px var(--serif); color: #345a28; }
+.actualites h3 { margin: 4px 0 8px; font: bold 20px var(--serif); color: #345a28; }
 .article { padding: 8px 0 6px; border-top: 1px solid var(--bord-fin); }
 .article:first-of-type { border-top: 0; }
 .article h4 { margin: 0 0 4px; font: bold 16.5px var(--sans); color: #345a28; }
-.article p { margin: 0; font-size: 13px; line-height: 1.4; color: #555; }
+.article p { margin: 0; font-size: 13px; line-height: 1.4; color: #555; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .article .lire { display: block; text-align: right; margin-top: 4px; font-weight: bold; font-size: 13.5px; color: #111; }
 .aujourdhui { padding: 12px 16px 10px; display: flex; flex-direction: column; overflow: auto; min-height: 0; }
 .aujourdhui .jour { font: bold 14.5px var(--serif); margin: 2px 0 10px; }
@@ -287,7 +288,7 @@ input.reglement { width: 110px; height: 36px; text-align: right; padding: 0 10px
 @media print { .ordonnance { margin: 0; box-shadow: none; } }
 .compta-corps { margin-bottom: -50px; }
 /* Écrans peu hauts : un seul article par revue, pour que tout l'Accueil tienne sans défilement */
-@media (max-height: 740px) {
+@media (max-height: 640px) {
   .actualites .article:nth-of-type(n+2) { display: none; }
   .accueil-bandeau h1 { font-size: 30px; }
 }
