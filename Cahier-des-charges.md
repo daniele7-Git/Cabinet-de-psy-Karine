@@ -489,6 +489,8 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Début et fin :** l'heure de début est l'heure de la ligne dans Consultations du jour ; l'heure de fin est l'heure de début de la dernière séance, plus 20 minutes (durée d'une séance).
 - **Mise à jour :** automatique, dès qu'une case change dans Consultations du jour.
 
+**Navigation de semaine (Danny, 29/11/2026).** En haut à droite, à côté de « Imprimer / Export PDF », il n'y a que le bouton « ‹ » (semaine précédente) et « Cette semaine ». Le bouton « › » (semaine suivante) est **supprimé**.
+
 **Disposition des graphiques (Danny, 29/11/2026).** Les deux graphiques (« Répartition des consultations par jour » et « Rendement et revenu par jour ») sont **côte à côte**, à largeur égale, sous les six cartes. Leur bas est exactement au niveau du **trait doré du bas** du menu : ils ne le dépassent pas. Chaque graphique est redessiné à la taille de son encart pour remplir toute sa hauteur. Sur les barres du rendement, la valeur est écrite sur une ligne et l'unité (« €/h » ou « € ») sur la ligne du dessous, pour que les étiquettes ne se chevauchent pas.
 
 **Règles d'or sur la Rétrospective.** Elle n'a pas de tableau. Le titre et le sous-titre sont au-dessus du trait doré du haut ; les six cartes sont à 16 px sous le sous-titre ; les légendes des graphiques peuvent passer sous le trait du bas.
