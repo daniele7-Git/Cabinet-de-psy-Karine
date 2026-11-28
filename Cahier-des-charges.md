@@ -309,6 +309,7 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - Boutons « Enregistrer » (bleu `#215e99`) et « Fermer ».
 - **Fond des encarts (Danny, 28/11/2026) :** la fenêtre garde son fond crème rosé, mais les **quatre encarts** situés sous les titres « Identité », « Consultation », « Suivi thérapeutique » et « Dernières consultations » ont un **fond blanc**. Les champs à l'intérieur sont aussi blancs, avec un fin contour.
 - **Couleurs de la fiche (Danny, 28/11/2026) :** ce sont celles du projet (section 2), comme sur la maquette de Consultations du jour : fenêtre sur **fond crème**, titres et bouton « Enregistrer » en **bleu nuit**, bouton « Imprimer Ordonnance » en **vert sauge**, onglets des titres de blocs et en-têtes de colonnes en **beige clair**, filets et contours en gris-beige clair, mention « Prototype - données fictives » en gris. Le bleu vif et le rose de l'ancienne maquette de la fiche ne sont plus utilisés.
+- **Même hauteur (Danny, 29/11/2026) :** les blocs « Identité » et « Consultation », côte à côte en haut de la fiche, ont **exactement la même hauteur**. Le plus court s'étire à la hauteur de l'autre.
 - **Onglets collés (Danny, 28/11/2026) :** le titre de chaque bloc (« Identité », « Consultation », « Suivi thérapeutique », « Dernières consultations ») est un onglet **collé** à l'encart blanc qui est dessous, sans espace entre les deux, comme un intercalaire.
 
 ### 8.1 Bloc « Identité »

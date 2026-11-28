@@ -331,3 +331,9 @@ table.tab-patients td:is(:nth-child(2), :nth-child(3), :nth-child(4)) { border-r
 .filtre-lettres { flex-wrap: nowrap; gap: 4px; }
 .filtre-lettres .pastille.ronde { flex: 0 1 38px; min-width: 22px; width: auto; height: 34px; padding: 0; font-size: 12.5px; }
 .filtre-lettres .pastille.ronde:first-child { flex: 0 0 auto; padding: 0 12px; }
+/* Fiche médicale : les blocs « Identité » et « Consultation » ont la même hauteur */
+.rangee-haut { align-items: stretch; }
+.rangee-haut > div { display: flex; flex-direction: column; }
+.rangee-haut > div > .bloc-titre { align-self: flex-start; }
+.rangee-haut .bloc-corps { flex: 1; }
+.jours-conso .etiquette { align-self: flex-start; }
