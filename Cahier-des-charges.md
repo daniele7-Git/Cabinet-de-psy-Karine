@@ -39,6 +39,7 @@ Version 2 — 26 novembre 2026. Réécrite à partir des 8 maquettes (Connexion,
   - doré pour les icônes de titre et les filets ;
   - fond crème ;
   - cartes blanches à coins arrondis.
+- **Boutons (CTA) nets (Danny, 29/11/2026) :** tous les boutons du projet (« Enregistrer », « Annuler », « Valider », « + Rendez-vous », « Imprimer / Export PDF », les pastilles de navigation, les boutons des fenêtres…) utilisent **la même police sans empattements en gras (15 px)**, avec un léger espacement des lettres et un lissage net. Les hauteurs sont régulières : 44 px (boutons d'en-tête et de fenêtres), 38 px (à côté des pastilles), 36 px (petits boutons).
 - **Typographie :** titres à empattements (style « Libre Baskerville ») ; textes et tableaux sans empattements.
 - **Menu latéral**, sur toutes les pages après connexion :
   - en haut : petit logo (arbre et profils) et la citation *« Aux maux, les mots de la guérison. »*, sous un filet doré ;

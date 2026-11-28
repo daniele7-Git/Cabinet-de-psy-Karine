@@ -67,16 +67,17 @@ button { cursor: pointer; }
 .ligne-outils { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
 /* ---------- Boutons ---------- */
-.btn { border: 0; border-radius: 10px; padding: 0 20px; height: 44px; font: bold 16px var(--serif); color: #fff; background: var(--nuit); white-space: nowrap; }
+.btn { border: 0; border-radius: 10px; padding: 0 20px; height: 44px; font: bold 15px var(--sans); letter-spacing: .01em; color: #fff; background: var(--nuit); white-space: nowrap; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 .btn:hover { filter: brightness(1.12); }
 .btn:disabled { opacity: .5; cursor: default; }
 .btn.vert { background: var(--sauge); }
 .btn.blanc { background: #fff; color: #111; border: 1px solid var(--bord); }
 .btn.rouge { background: var(--danger); }
 .btn.petit { height: 36px; padding: 0 14px; font-size: 14px; }
+.btn.blanc { font-weight: bold; }
 .btn.lien { background: none; color: var(--sauge-fonce); padding: 0; height: auto; text-decoration: underline; font: bold 14px var(--sans); }
 .btn:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #6aa0d8; outline-offset: 2px; }
-.pastille { height: 38px; padding: 0 16px; border: 1px solid var(--bord); border-radius: 10px; background: #fff; font: bold 15px var(--serif); color: var(--texte); }
+.pastille { height: 38px; padding: 0 16px; border: 1px solid var(--bord); border-radius: 10px; background: #fff; font: bold 14.5px var(--sans); letter-spacing: .01em; color: var(--texte); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 .pastille.actif { background: var(--nuit); border-color: var(--nuit); color: #fff; }
 .pastille.ronde { width: 38px; padding: 0; border-radius: 50%; font-size: 13px; }
 .pastille.ronde.actif { background: var(--sauge); border-color: var(--sauge); }
