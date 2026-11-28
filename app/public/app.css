@@ -294,3 +294,4 @@ input.reglement { width: 110px; height: 36px; text-align: right; padding: 0 10px
   .accueil-bandeau h1 { font-size: 30px; }
 }
 .btn.enregistrer { background: var(--bleu-enregistrer); }
+.grille-agenda .tete.heure { background: var(--beige); font: bold 13px var(--serif); color: var(--texte); z-index: 4; }
