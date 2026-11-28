@@ -25,7 +25,8 @@ function histogramme({ jours, series, axeTitre, graduations, formater, largeur =
   const largeurJour = (L - gauche - droite) / jours.length;
   jours.forEach((j, i) => {
     const x0 = gauche + i * largeurJour;
-    const lb = Math.min(60, largeurJour / 2.3);
+    const lb = Math.min(60, largeurJour / 2.3); // largeur de l'emplacement d'une barre
+    const bw = Math.max(12, Math.round(lb * 0.58)); // la barre elle-même est plus fine
     series.forEach((sr, k) => {
       const v = j[sr.cle];
       const x = x0 + largeurJour / 2 - lb + k * lb;
@@ -34,7 +35,7 @@ function histogramme({ jours, series, axeTitre, graduations, formater, largeur =
         return;
       }
       const y = yDe(v);
-      svg.append(s('rect', { x, y, width: lb - 1, height: Math.max(0, H - bas - y), fill: sr.couleur }));
+      svg.append(s('rect', { x: x + (lb - bw) / 2, y, width: bw, height: Math.max(0, H - bas - y), fill: sr.couleur }));
       // Valeur sur une ligne, unité sur la ligne du dessous, pour que les étiquettes ne se chevauchent pas.
       const [valeurTexte, ...unite] = formater.valeur(v, sr).split(' ');
       const etiquette = s('text', { x: x + lb / 2, y: y - (unite.length ? 18 : 6), 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 'bold', fill: '#111' }, s('tspan', { x: x + lb / 2, dy: 0 }, valeurTexte));
