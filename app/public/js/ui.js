@@ -64,7 +64,7 @@ export function fenetre({ titre, corps, boutons, classe = '', fermable = true, o
   const fermer = () => { document.removeEventListener('keydown', surTouche, true); voile.remove(); if (onFermer) onFermer(); };
   function surTouche(e) { if (e.key === 'Escape' && fermable && voile === document.body.lastElementChild) { e.stopPropagation(); fermer(); } }
   if (titre) boite.append(h('h2', { texte: titre }));
-  if (corps) boite.append(...[].concat(corps));
+  if (corps) boite.append(...[corps].flat(Infinity).filter(Boolean));
   if (boutons) boite.append(h('div', { class: 'pied' }, boutons(fermer)));
   voile.append(boite);
   document.addEventListener('keydown', surTouche, true);

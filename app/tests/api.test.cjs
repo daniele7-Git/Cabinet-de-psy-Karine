@@ -235,3 +235,20 @@ test('vacances zone C : réglages limités à 2 années', async () => {
     assert.strictEqual((await client.appel('GET', '/api/accueil')).json.avertissements.length, 0);
   } finally { await app.arreter(); }
 });
+test('déplacer un rendez-vous vers un créneau libre proposé par le serveur', async () => {
+  const { app, client } = await demarrer();
+  try {
+    await creerCompte(client);
+    const pid = (await client.appel('POST', '/api/patients', fiche())).json.patient.id;
+    const rdvId = (await client.appel('POST', '/api/rdv', { patientId: pid, date: '2026-12-03', heure: '09:00', lieu: 'cabinet' })).json.rdvId;
+    let r = await client.appel('GET', '/api/creneaux-libres?date=2026-12-04');
+    assert.strictEqual(r.json.libres.length, 45);
+    assert.strictEqual((await client.appel('GET', '/api/creneaux-libres?date=nimporte')).statut, 400);
+    r = await client.appel('GET', '/api/creneaux-libres?date=2026-12-03');
+    assert.ok(!r.json.libres.includes('09:00'));
+    assert.strictEqual((await client.appel('POST', `/api/rdv/${rdvId}/deplacer`, { date: '2026-12-04', heure: '10:20' })).statut, 200);
+    r = await client.appel('GET', '/api/creneaux-libres?date=2026-12-04');
+    assert.ok(!r.json.libres.includes('10:20'));
+    assert.ok((await client.appel('GET', '/api/creneaux-libres?date=2026-12-03')).json.libres.includes('09:00'));
+  } finally { await app.arreter(); }
+});

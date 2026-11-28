@@ -238,4 +238,11 @@ function retrospective(db, lundi) {
   };
 }
 
-module.exports = { agenda, consultationsDuJour, patientsListe, patientFiche, accueil, compta, retrospective, plage, optionsPeriodes, periodes, lieuEffectif, rdvsDuJour };
+// Créneaux de 20 minutes encore libres un jour donné (pour déplacer un rendez-vous).
+function creneauxLibres(db, date) {
+  if (!D.estDate(date) || D.jourSemaine(date) === 6) return [];
+  const pris = new Set(db.rdvs.filter(r => r.date === date && !r.annule).map(r => r.heure));
+  return D.creneaux(D.jourSemaine(date)).filter(h => !pris.has(h));
+}
+
+module.exports = { creneauxLibres, agenda, consultationsDuJour, patientsListe, patientFiche, accueil, compta, retrospective, plage, optionsPeriodes, periodes, lieuEffectif, rdvsDuJour };

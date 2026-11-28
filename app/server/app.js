@@ -162,6 +162,7 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
 
   route('GET', '/api/accueil', false, lire(null, (st, c, u) => V.accueil(st.db, dateOuRef(u.searchParams.get('date')))));
   route('GET', '/api/agenda', false, lire(null, (st, c, u) => { M.prolongerSeries(st.db, etat.session.reference); return V.agenda(st.db, lundiOuRef(u.searchParams.get('lundi')), etat.session.reference); }));
+  route('GET', '/api/creneaux-libres', false, lire(null, (st, c, u) => { const d = u.searchParams.get('date'); if (!D.estDate(d)) throw new ErreurHttp(400, 'Date invalide'); return { date: d, libres: V.creneauxLibres(st.db, d) }; }));
   route('GET', '/api/consultations', false, lire(null, (st, c, u) => V.consultationsDuJour(st.db, dateOuRef(u.searchParams.get('date')))));
   route('GET', '/api/patients', false, lire(null, (st, c, u) => V.patientsListe(st.db, { q: u.searchParams.get('q') || '', lettre: (u.searchParams.get('lettre') || '').slice(0, 1), archives: u.searchParams.get('archives') === '1' })));
   route('GET', '/api/patients/(\\d+)', false, (req, c, s, u, m) => V.patientFiche(exigerSession(req).db, num(m[1]), etat.session.reference));

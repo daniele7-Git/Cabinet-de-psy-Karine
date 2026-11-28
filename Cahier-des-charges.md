@@ -196,7 +196,13 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 - **Prévu ou réel :** l'Agenda montre le lieu **prévu**. Dans Consultations du jour, aucune case n'est pré-cochée : le docteur coche ce qui a **réellement** eu lieu.
 - **Durée :** les séances sont créées 6 mois à l'avance et prolongées automatiquement.
 
-**Modifier un rendez-vous.** Un clic sur une étiquette permet de **déplacer** le rendez-vous (nouvelle date ou heure), d'**annuler** ce rendez-vous seul ou d'**annuler la série**.
+**Modifier un rendez-vous** (règle de Danny du 29/11/2026). Un clic sur une étiquette ouvre une fenêtre qui rappelle « Rendez-vous du 03/12/2026 à 09:00 », puis propose :
+- une case **Nouvelle date** : on y choisit la nouvelle date ;
+- une case **Nouveau créneau** : elle propose **seulement les créneaux de 20 minutes encore libres** dans l'agenda à cette date (elle reste grisée tant que la date n'est pas choisie) ;
+- le bouton **« Déplacer / Valider »** ;
+- le bouton rouge **« Annuler ce rendez-vous »** (le rendez-vous reste dans l'historique).
+
+Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consultation qui a déjà un statut dans Consultations du jour ne peut plus être déplacée ni annulée.
 
 **Calendriers intégrés.**
 - **Jours fériés :** calculés pour toutes les années.

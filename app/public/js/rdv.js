@@ -70,34 +70,50 @@ export async function ouvrirRendezVous({ date, heure, patientId, surCree }) {
 }
 
 // Clic sur un rendez-vous : déplacer ou annuler.
-export function ouvrirModification({ rdvId, nom, prenom, date, heure, serie, statut, surChange }) {
-  const champDate = h('input', { class: 'entree', id: 'dep-date', type: 'date', value: date });
-  const selectHeure = h('select', { class: 'entree', id: 'dep-heure' });
-  const maj = () => selectHeure.replaceChildren(...creneauxDuJour(champDate.value || date).map(x => h('option', { value: x, texte: x, selected: x === heure })));
-  maj(); champDate.addEventListener('change', maj);
+export function ouvrirModification({ rdvId, nom, prenom, date, heure, statut, surChange }) {
+  const champDate = h('input', { class: 'entree', id: 'dep-date', type: 'date', value: '' });
+  const selectHeure = h('select', { class: 'entree', id: 'dep-heure', disabled: true, 'aria-label': 'Nouveau créneau' }, h('option', { value: '', texte: 'Choisissez d\'abord une date' }));
+  const info = h('div', { class: 'info-semaine', role: 'status' });
   const msg = h('div', { class: 'msg-erreur', role: 'alert' });
+  // Seuls les créneaux libres de l'agenda sont proposés pour la nouvelle date.
+  let demande = 0;
+  async function chargerCreneaux() {
+    const moi = ++demande;
+    info.textContent = '';
+    selectHeure.disabled = true;
+    selectHeure.replaceChildren(h('option', { value: '', texte: 'Choisissez d\'abord une date' }));
+    if (!champDate.value) return;
+    try {
+      const r = await get('/api/creneaux-libres?date=' + encodeURIComponent(champDate.value));
+      if (moi !== demande) return;
+      if (!r.libres.length) { selectHeure.replaceChildren(h('option', { value: '', texte: 'Aucun créneau libre' })); info.textContent = 'Aucun créneau libre ce jour-là : choisissez une autre date.'; return; }
+      selectHeure.replaceChildren(h('option', { value: '', texte: 'Choisir un créneau' }), ...r.libres.map(x => h('option', { value: x, texte: x })));
+      selectHeure.disabled = false;
+    } catch (e) { if (moi === demande) msg.textContent = e.message; }
+  }
+  champDate.addEventListener('change', chargerCreneaux);
   const bloque = statut !== null && statut !== undefined;
   const f = fenetre({
     titre: `${nom} ${prenom}`,
     corps: [
       h('p', { texte: `Rendez-vous du ${date.slice(8)}/${date.slice(5, 7)}/${date.slice(0, 4)} à ${heure}.` }),
-      bloque ? h('p', { class: 'msg-ok', texte: 'Cette consultation a déjà un statut dans « Consultations du jour » : elle ne peut plus être déplacée ni annulée.' }) : [
-        h('div', { class: 'champ' }, h('label', { for: 'dep-date', texte: 'Nouvelle date' }), champDate),
-        h('div', { class: 'champ' }, h('label', { for: 'dep-heure', texte: 'Nouvelle heure' }), selectHeure)
-      ],
+      bloque
+        ? h('p', { class: 'msg-ok', texte: 'Cette consultation a déjà un statut dans « Consultations du jour » : elle ne peut plus être déplacée ni annulée.' })
+        : h('div', {},
+          h('div', { class: 'champ' }, h('label', { for: 'dep-date', texte: 'Nouvelle date' }), champDate),
+          h('div', { class: 'champ' }, h('label', { for: 'dep-heure', texte: 'Nouveau créneau' }), selectHeure),
+          info),
       msg
     ],
     boutons: (fermer) => bloque ? [h('button', { class: 'btn', type: 'button', texte: 'Fermer', on: { click: fermer } })] : [
-      serie ? h('button', { class: 'btn annuler petit', type: 'button', texte: 'Annuler la série', on: { click: async () => {
-        if (!await confirmer(`Annuler cette séance et toutes les suivantes pour ${nom} ${prenom} ? L'historique est conservé.`, { oui: 'Annuler la série', danger: true })) return;
-        try { await post(`/api/series/${serie}/annuler`, { aPartirDe: date }); fermer(); toast('Série annulée'); surChange(); } catch (e) { msg.textContent = e.message; }
-      } } }) : null,
       h('button', { class: 'btn annuler petit', type: 'button', texte: 'Annuler ce rendez-vous', on: { click: async () => {
         if (!await confirmer('Annuler ce rendez-vous ? Il reste dans l\'historique.', { oui: 'Annuler le rendez-vous', danger: true })) return;
         try { await post(`/api/rdv/${rdvId}/annuler`); fermer(); toast('Rendez-vous annulé'); surChange(); } catch (e) { msg.textContent = e.message; }
       } } }),
-      h('button', { class: 'btn vert', type: 'button', texte: 'Déplacer', on: { click: async () => {
+      h('button', { class: 'btn vert', type: 'button', texte: 'Déplacer / Valider', on: { click: async () => {
         msg.textContent = '';
+        if (!champDate.value) { msg.textContent = 'Choisissez la nouvelle date.'; champDate.focus(); return; }
+        if (!selectHeure.value) { msg.textContent = 'Choisissez le nouveau créneau.'; selectHeure.focus(); return; }
         try { await post(`/api/rdv/${rdvId}/deplacer`, { date: champDate.value, heure: selectHeure.value }); fermer(); toast('Rendez-vous déplacé'); surChange(); } catch (e) { msg.textContent = e.message; }
       } } })
     ]

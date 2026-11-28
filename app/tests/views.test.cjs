@@ -162,3 +162,17 @@ test('agenda : étiquettes, jour férié, vacances', () => {
   assert.strictEqual(j25.date, '2026-12-25');
   assert.strictEqual(j25.ferie, 'Noël');
 });
+test('créneaux libres : enlève les créneaux pris, vide le dimanche, 15 créneaux le samedi', () => {
+  const { db } = scenario();
+  const libres = V.creneauxLibres(db, '2026-11-23');
+  assert.ok(!libres.includes('09:00') && !libres.includes('09:20'));
+  assert.ok(libres.includes('09:40'));
+  assert.strictEqual(libres.length, 45 - 2);
+  assert.strictEqual(V.creneauxLibres(db, '2026-11-29').length, 0);
+  assert.strictEqual(V.creneauxLibres(db, '2026-11-28').length, 15);
+  assert.strictEqual(V.creneauxLibres(db, 'pas-une-date').length, 0);
+  // un rendez-vous annulé libère son créneau
+  assert.ok(!V.creneauxLibres(db, '2026-11-25').includes('11:00'));
+  Dm.annulerRdv(db, 5);
+  assert.ok(V.creneauxLibres(db, '2026-11-25').includes('11:00'));
+});
