@@ -46,6 +46,7 @@ Version 2 — 26 novembre 2026. Réécrite à partir des 8 maquettes (Connexion,
 - **Règle d'or de l'en-tête (Danny, 28/11/2026) :** dans la partie beige, le titre et le sous-titre de chaque page doivent tenir **au-dessus du trait doré** du haut du menu bleu nuit, c'est-à-dire que leur bas ne descend jamais plus bas que ce trait. Le contenu de la page (cartes, tableaux, graphiques) commence au niveau de ce trait ou en dessous. Cette hauteur est la même sur toutes les pages. Si un titre ou un sous-titre est trop long, il est raccourci ou réduit, jamais passé à la ligne au-delà du trait.
 - **Règle d'or de l'espacement (Danny, 28/11/2026) :** il y a **toujours 16 px** entre un sous-titre et le contenu qui se trouve juste dessous.
 - **Règle d'or de la hauteur des tableaux (Danny, 28/11/2026) :** dans la partie beige, chaque tableau est **agrandi jusqu'en bas**, de sorte que son bas arrive exactement au niveau du **trait doré du bas** du menu bleu nuit (celui qui est au-dessus de « Verrouiller »), même quand il contient peu de lignes. Il ne descend jamais plus bas. Quand la liste est plus longue, le tableau défile à l'intérieur. Seule la **légende** d'un tableau (ou d'un graphique) peut se trouver sous ce trait. Cette règle ne s'applique **pas à la fiche médicale du patient**.
+- **Où s'appliquent les règles d'or :** sur toutes les pages qui ont le menu bleu nuit (Accueil, Agenda, Consultations du jour, Patients, Comptabilité, Rétrospective). Elles ne s'appliquent ni à la page de connexion, qui n'a pas de menu, ni à la fiche médicale du patient.
 - **Tableaux :**
   - en-têtes en petites capitales grises sur fond beige ;
   - défilement interne quand la liste est longue ;
@@ -58,17 +59,20 @@ Version 2 — 26 novembre 2026. Réécrite à partir des 8 maquettes (Connexion,
 - À gauche, le grand logo : deux profils et un arbre, « CABINET DE PSYCHIATRIE & PSYCHANALYSE », « Dr Patrick LAMBOULEY », « ÉCOUTER • COMPRENDRE • ACCOMPAGNER », « La parole au service de la santé mentale ».
 - En bas, une vague décorative verte et dorée.
 - À droite, la carte « Connexion », sous-titrée « Espace personnel du cabinet », qui contient :
-  - le champ « Identifiant (adresse e-mail) » ;
-  - le champ « Mot de passe personnel » ;
+  - le titre « **Connexion** » en serif gras, avec un court filet doré dessous ;
+  - le champ « **Identifiant** » (une adresse e-mail), avec l'exemple grisé « nom@exemple.fr » ;
+  - le champ « **Mot de passe** », dont les caractères sont masqués par des points ;
+  - juste sous le mot de passe, le lien bleu « **Mot de passe oublié →** » ;
   - le bouton vert « Se connecter » ;
-  - la mention « Accès réservé · données de santé confidentielles ».
+  - la mention bleue, sur deux lignes, « Accès réservé · données de santé confidentielles ».
+- La carte est blanche, à coins arrondis et à ombre légère. Il n'y a **pas de menu bleu nuit** sur cette page : les règles d'or du menu ne s'y appliquent pas.
 
 **Règles.**
 - **Première connexion :** le site demande de créer le compte, avec l'e-mail, le mot de passe et sa confirmation. Le mot de passe est stocké haché, jamais en clair.
 - **Mot de passe erroné :** message neutre (« Identifiant ou mot de passe incorrect »). Après plusieurs erreurs, un court délai d'attente s'impose avant de réessayer.
 - **Verrouillage :** après **5 minutes sans activité**, l'écran se verrouille et demande le mot de passe. Le travail en cours n'est pas perdu.
 - **Date de référence :** prise après l'authentification, elle est utilisée partout : « Cette semaine », « Aujourd'hui », formulaires.
-- **Mot de passe oublié :** un lien « Mot de passe oublié ? » envoie un code de réinitialisation par e-mail, depuis la boîte mail du docteur (« mot de passe d’application » à créer une fois). Pour déverrouiller les données chiffrées, ce code doit être accompagné de la **clé de secours**, imprimée une seule fois à la création du compte et gardée sous clé. Le SMS sera ajouté quand une passerelle sera choisie.
+- **Mot de passe oublié :** le lien « Mot de passe oublié → » envoie un code de réinitialisation par e-mail, depuis la boîte mail du docteur (« mot de passe d’application » à créer une fois). Pour déverrouiller les données chiffrées, ce code doit être accompagné de la **clé de secours**, imprimée une seule fois à la création du compte et gardée sous clé. Le SMS sera ajouté quand une passerelle sera choisie.
 
 ## 4. Accueil (maquette « Accueil »)
 
@@ -141,13 +145,15 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 - La grille défile à l'intérieur de la carte.
 
 **Étiquettes des rendez-vous.** Chaque étiquette affiche « Prénom Nom ». Selon le cas :
-- **Au cabinet :** fond bleu clair.
-- **À distance :** fond vert clair et mention « (d) ».
+- **Au cabinet :** fond **vert** clair.
+- **À distance :** fond **bleu** clair et mention « (d) ». (Décision de Danny du 28/11/2026 : vert = au cabinet, bleu = à distance. Elle remplace l'ancienne règle inverse.)
 - **Créance en sus :** un **astérisque rouge par consultation encore due**, après le nom.
 - **Indisponible → SMS :** mention « (Indisponible → SMS) » quand cette case est cochée dans Consultations du jour.
 - **Annulé :** l'étiquette disparaît de la grille, mais le rendez-vous reste dans l'historique.
 
-**Légende sous la grille.** Au cabinet · À distance (d) · ✱ Créance en sus · Vacances (zone C), en hachures grises · Jour férié, en orange pâle.
+**Hauteur de la grille (règles d'or).** La grille est agrandie jusqu'en bas, pour que son bas arrive au trait doré du bas du menu ; elle défile à l'intérieur (barre de défilement à droite, avec ses flèches). Un clic sur la flèche du bas ou la molette fait défiler les heures. Le titre et le sous-titre sont au-dessus du trait doré du haut, et la rangée de boutons de navigation se place 16 px sous le sous-titre.
+
+**Légende sous la grille** (elle se trouve sous le trait doré du bas, ce qui est permis). Au cabinet · À distance (d) · ✱ Créance en sus · Vacances (zone C), en hachures grises · Jour férié, en orange pâle.
 
 **Vacances et jours fériés.**
 - Les jours de vacances zone C ont un fond gris clair hachuré, et les jours fériés un fond orange pâle.
@@ -166,7 +172,7 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 
 **Rendez-vous répétés (règle donnée par Danny le 26/11/2026).**
 - **Règle générale :** le docteur reçoit le patient **une fois par semaine**, à son jour habituel.
-- **Rôle de la « Fréquence » :** elle indique tous les combien le patient vient **au cabinet**. Les autres semaines, la consultation a lieu **par téléphone** : elle est affichée « (d) », en vert.
+- **Rôle de la « Fréquence » :** elle indique tous les combien le patient vient **au cabinet**. Les autres semaines, la consultation a lieu **par téléphone** : elle est affichée « (d) », en bleu.
 
 | Fréquence | Au cabinet | Par téléphone |
 |---|---|---|
@@ -270,7 +276,10 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 **Tableau.**
 - Colonnes : NOM (en gras, majuscules) · PRÉNOM · TÉLÉPHONE · E-MAIL · DOSSIER PATIENT (icône dossier).
 - Tri par nom puis par prénom.
-- Le nombre de patients est rappelé sous le tableau.
+- Le nombre de patients (« 42 patients », en gras) est rappelé **sous le tableau, à droite**, à la place de la légende.
+- **Colonne « Date de naissance » :** elle figure sur la maquette mais elle est **supprimée** (décision 13.2 de Danny). La décision l'emporte sur la maquette.
+- **Règles d'or :** le tableau est agrandi jusqu'au trait doré du bas et défile à l'intérieur (barre de défilement à droite). La barre de recherche est à 16 px sous le sous-titre ; le bouton « + Nouveau patient » est à droite, sur la ligne sous le sous-titre.
+- **Filtre alphabétique :** boutons ronds, « Tous » en vert quand il est actif, centrés sous la recherche.
 
 **Archivage.**
 - Un patient peut être archivé sans perdre son historique.
@@ -286,7 +295,7 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 - **Nom** (obligatoire).
 - **Prénom** (obligatoire).
 - **Téléphone** (obligatoire, format français contrôlé).
-- **N° Sécurité sociale** (obligatoire, comme sur la maquette) : il se saisit dans **15 cases d'un chiffre**, groupées. La clé est contrôlée.
+- **N° Sécurité sociale** (obligatoire) : sur la maquette, c'est **un seul champ** large. Le site accepte 15 chiffres, ajoute les espaces tout seul pour la lecture, et contrôle la clé.
 - **Mutuelle** (obligatoire) : cases Oui / Non, une seule possible.
 - **E-mail** (facultatif, format contrôlé).
 
@@ -317,8 +326,8 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 - **Traitements :** cases Tr.n°1 à Tr.n°4 pour choisir les traitements à imprimer, et bouton vert « Imprimer Ordonnance ».
 
 ### 8.4 Bloc « Dernières consultations »
-- Deux colonnes de 3 lignes, soit les **6 dernières consultations**, de la plus récente à la plus ancienne.
-- Chaque ligne affiche la DATE, le LIEU (cabinet / distanciel / indisponible → SMS) et le RÈGLEMENT (réglé / en sus / montant payé).
+- **Trois blocs côte à côte** de 3 lignes, soit les **9 dernières consultations** (maquette), de la plus récente à la plus ancienne. Un tiret signale une case vide.
+- Chaque bloc a trois colonnes : DATE (« JJ/MM/AAAA »), LIEU (cabinet / distanciel / indisponible → SMS) et STATUT (réglé / en sus).
 - La date de première consultation est calculée depuis l'historique.
 
 ### 8.5 Ordonnance
@@ -340,6 +349,7 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 - Les codes-barres sont repris comme **images** du document d'origine, pour qu'ils restent lisibles. Ils ne sont pas redessinés.
 
 ### 8.6 Règles de la fiche
+- **Règles d'or :** la fiche médicale en est **exclue** (décision de Danny du 28/11/2026). Elle garde la mise en page de sa maquette.
 - **Saisie sûre :** aucune donnée saisie n'est affichée sans protection (pas d'`innerHTML`).
 - **Champ manquant :** un champ obligatoire vide ou invalide est encadré en rouge, avec un message, et l'enregistrement est refusé.
 - **Fermeture sans enregistrer :** si des changements ne sont pas enregistrés, le site demande « Fermer sans enregistrer ? ».
@@ -377,7 +387,12 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 **Carte « Consultations réglées »** (bouton « Imprimer / Export PDF »).
 - Colonnes : PATIENT · CONSULTATIONS · LIEU · MONTANT, en vert.
 - Ligne « Total perçu : … € ».
-- Résumé de la période : nombre de consultations, nombre en distanciel et heures.
+- Un résumé de la période (nombre de consultations, nombre en distanciel et heures) était prévu dans l'ancien cahier mais **n'est pas sur la maquette** : il n'est donc pas affiché (voir 13.27).
+
+**Règles d'or sur la Comptabilité (précisées le 28/11/2026).**
+- Il y a deux tableaux dans la page. Les deux sont agrandis de façon à **se partager la hauteur** : le tableau « Consultations réglées » (en bas) se termine au trait doré du bas, et « Règlement en attente » (en haut) prend la place qui reste. Ils défilent à l'intérieur quand ils sont longs.
+- Les lignes « Total : … € » sont **dans** leur carte, juste sous chaque tableau. La ligne « Total perçu » de la carte du bas passe donc **sous le trait**, comme une légende (voir 13.26).
+- Le titre, le sous-titre et les boutons d'en-tête sont au-dessus du trait du haut.
 
 **Règles.**
 - **Tarif :** le tarif du patient s'applique sans exception. Si le tarif change, les séances passées gardent l'ancien tarif.
@@ -440,6 +455,8 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 - **Début et fin :** l'heure de début est l'heure de la ligne dans Consultations du jour ; l'heure de fin est l'heure de début de la dernière séance, plus 20 minutes (durée d'une séance).
 - **Mise à jour :** automatique, dès qu'une case change dans Consultations du jour.
 
+**Règles d'or sur la Rétrospective.** Elle n'a pas de tableau. Le titre et le sous-titre sont au-dessus du trait doré du haut ; les six cartes sont à 16 px sous le sous-titre ; les légendes des graphiques peuvent passer sous le trait du bas.
+
 **Autres règles.**
 - **Choix de la semaine :** les semaines passées restent consultables et **modifiables**.
 - **« À reporter » :** cette case ajoute un astérisque rouge dans l'Agenda et les Consultations de la semaine suivante. Elle se trouve dans un tableau « Sommes dues », sous les cartes.
@@ -500,7 +517,7 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
   - 6 dernières consultations ;
   - modification directe, puis « Enregistrer ».
 - **Net perçu :** case « Taux » modifiable dans la Rétrospective, 0,37 par défaut. Pas de carte Net perçu en Comptabilité.
-- **Agenda :** toutes les séances à distance en vert, celles au cabinet en bleu.
+- **Agenda :** toutes les séances au cabinet en vert, celles à distance en bleu (règle inversée par Danny le 28/11/2026, voir 13.28).
 - **Accueil :** le bloc « Actualités » est conservé.
 - **Type d'application :** site web local lancé par double-clic, selon la décision de la section 1.
 
@@ -537,6 +554,9 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 | N° | Sujet | Question | Proposition |
 |---|---|---|---|
 | 13.24 | Installation de Mme LAMBOULEY | Quel ordinateur (Windows ou Mac, version), quel navigateur, et quelles couleurs ? | Danny attend ces informations. En attendant : même code, couleurs à choisir ensuite. |
+| 13.26 | Comptabilité : ligne « Total perçu » | Avec les règles d'or, le tableau du bas finit au trait doré ; la ligne « Total perçu » est dessous. | Validé par Danny le 28/11/2026 : oui, elle compte comme une légende. |
+| 13.27 | Comptabilité : résumé de la période | Le résumé n'est pas sur la maquette. | Validé par Danny le 28/11/2026 : il n'est pas affiché. |
+| 13.28 | Agenda : couleurs des rendez-vous | Quelle couleur pour le cabinet et pour la distance ? | Validé par Danny le 28/11/2026 : **vert pour au cabinet, bleu pour en distanciel**. |
 | 13.21 | Colonne Solde en séances | Combien de décimales afficher ? | Validé par Danny le 27/11/2026 : 2 décimales (« 0,50 »), case vide si le solde est 0. |
 | 13.22 | Rendement et revenu par jour | Que veut dire « perçu dans la journée » et comment calculer l'heure de fin de la dernière séance ? | Validé par Danny le 27/11/2026 : perçu = séances du jour cochées « Réglé » + « En sus », sans aucun règlement de la Comptabilité ; heure de fin = heure de début de la dernière séance + 20 minutes. |
 | 13.15 | Règlement partiel | Exemple : 2 séances à 60 € dues, le patient paie 90 €. | Tranché par Danny le 27/11/2026 : la Comptabilité calcule le solde restant ; la date de la séance la plus ancienne n’est retirée qu’une fois cette séance entièrement payée. |
