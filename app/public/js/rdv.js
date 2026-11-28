@@ -94,9 +94,9 @@ export function ouvrirModification({ rdvId, nom, prenom, date, heure, statut, su
   champDate.addEventListener('change', chargerCreneaux);
   const bloque = statut !== null && statut !== undefined;
   const f = fenetre({
-    titre: `${nom} ${prenom}`,
+    titre: `${nom} ${prenom}`, classe: 'modif-rdv',
     corps: [
-      h('p', { texte: `Rendez-vous du ${date.slice(8)}/${date.slice(5, 7)}/${date.slice(0, 4)} à ${heure}.` }),
+      h('div', { class: 'modif-resume' }, 'Rendez-vous du ', h('b', { texte: `${date.slice(8)}/${date.slice(5, 7)}/${date.slice(0, 4)}` }), ' à ', h('b', { texte: heure })),
       bloque
         ? h('p', { class: 'msg-ok', texte: 'Cette consultation a déjà un statut dans « Consultations du jour » : elle ne peut plus être déplacée ni annulée.' })
         : h('div', {},
@@ -106,11 +106,11 @@ export function ouvrirModification({ rdvId, nom, prenom, date, heure, statut, su
       msg
     ],
     boutons: (fermer) => bloque ? [h('button', { class: 'btn', type: 'button', texte: 'Fermer', on: { click: fermer } })] : [
-      h('button', { class: 'btn annuler petit', type: 'button', texte: 'Annuler ce rendez-vous', on: { click: async () => {
+      h('button', { class: 'btn annuler', type: 'button', texte: 'Annuler', on: { click: async () => {
         if (!await confirmer('Annuler ce rendez-vous ? Il reste dans l\'historique.', { oui: 'Annuler le rendez-vous', danger: true })) return;
         try { await post(`/api/rdv/${rdvId}/annuler`); fermer(); toast('Rendez-vous annulé'); surChange(); } catch (e) { msg.textContent = e.message; }
       } } }),
-      h('button', { class: 'btn vert', type: 'button', texte: 'Déplacer / Valider', on: { click: async () => {
+      h('button', { class: 'btn vert', type: 'button', texte: 'Valider', on: { click: async () => {
         msg.textContent = '';
         if (!champDate.value) { msg.textContent = 'Choisissez la nouvelle date.'; champDate.focus(); return; }
         if (!selectHeure.value) { msg.textContent = 'Choisissez le nouveau créneau.'; selectHeure.focus(); return; }

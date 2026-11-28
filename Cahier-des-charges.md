@@ -199,8 +199,10 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 **Modifier un rendez-vous** (règle de Danny du 29/11/2026). Un clic sur une étiquette ouvre une fenêtre qui rappelle « Rendez-vous du 03/12/2026 à 09:00 », puis propose :
 - une case **Nouvelle date** : on y choisit la nouvelle date ;
 - une case **Nouveau créneau** : elle propose **seulement les créneaux de 20 minutes encore libres** dans l'agenda à cette date (elle reste grisée tant que la date n'est pas choisie) ;
-- le bouton **« Déplacer / Valider »** ;
-- le bouton rouge **« Annuler ce rendez-vous »** (le rendez-vous reste dans l'historique).
+- le bouton vert **« Valider »** : il déplace le rendez-vous ;
+- le bouton rouge **« Annuler »** : il annule le rendez-vous après une confirmation (le rendez-vous reste dans l'historique).
+
+La fenêtre est **étroite** (380 px), avec un rappel du rendez-vous dans un cadre beige, des libellés en petites capitales et deux boutons de même taille côte à côte.
 
 Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consultation qui a déjà un statut dans Consultations du jour ne peut plus être déplacée ni annulée.
 
