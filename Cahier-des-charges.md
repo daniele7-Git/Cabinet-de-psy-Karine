@@ -178,7 +178,12 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 **En-tête.**
 - Titre « Consultations du jour ».
 - Sous-titre « [Jour date] · cases de statut exclusives ».
-- Boutons de jour « Lun 23 … Sam 28 » ; le jour affiché est sur fond bleu nuit. Par défaut, c'est la date du jour.
+- **Sous-titre :** la date **complète** du jour affiché, puis « · cases de statut exclusives » (exemple : « Lundi 23 novembre 2026 · cases de statut exclusives »). Il change quand on change de jour.
+- **Boutons de jour :** une rangée de 6 boutons, du lundi au samedi, avec le **numéro du jour du mois** (« Lun 23 », « Mar 24 », « Mer 25 », « Jeu 26 », « Ven 27 », « Sam 28 »). Ce sont les dates réelles de la semaine affichée.
+  - le jour affiché est sur **fond bleu nuit avec texte blanc** ; les autres sont blancs, avec un fin contour ;
+  - par défaut, c'est la date du jour (si on est dimanche, la semaine qui commence le lendemain) ;
+  - la rangée se place **16 px sous le sous-titre** (règle d'or de la section 2), à gauche ; le bouton vert « + Consultation » est sur la même ligne, à droite.
+- **Bouton « Enregistrer » :** en haut à droite, à la hauteur du titre, sur fond bleu nuit.
 - Bouton « + Consultation » : ajoute une consultation au jour choisi. Pour un patient qui n'a pas encore de fiche, la fiche médicale complète s'ouvre pour le créer.
 - Bouton « Enregistrer ».
 
@@ -192,6 +197,14 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 - **Mise à jour automatique :** la colonne se recalcule dès qu'un règlement est saisi dans la Comptabilité, dans les deux sens. Elle se met aussi à jour quand une case est cochée.
 - Les lignes sont triées par heure.
 - Après le nom, un astérisque rouge est affiché par consultation antérieure encore due.
+
+**Couleurs de la page (maquette du 27/11/2026).**
+- **Case cochée :** rond avec un point **vert foncé** au centre. **Case non cochée :** rond vide, gris très clair.
+- **Astérisques rouges :** après le nom, un astérisque rouge par consultation antérieure encore due (deux astérisques = deux séances dues).
+- **Icônes de colonne :** dossier (colonne Dossier) et caducée (colonne Prescription), en vert foncé.
+- **Boutons :** « Enregistrer » en bleu nuit ; « + Consultation » en vert sauge. **Tableau :** fond blanc, en-tête beige clair avec les titres de colonnes en gras, lignes séparées par un filet gris très clair, noms en gras et prénoms en texte normal.
+- **Les couleurs exactes** (valeurs hexadécimales) seront relevées sur les images au moment de coder, une seule fois, dans le réglage unique des couleurs (section 2).
+- **Cette maquette est antérieure aux règles d'or :** son tableau s'arrête avant le trait doré du bas. Ce qui compte, c'est la règle d'or : le tableau est agrandi jusqu'à ce trait. La phrase « SMS simulé… » sous le tableau est une légende du prototype et peut rester sous le trait.
 
 **Règles des cases** (boutons ronds) :
 
