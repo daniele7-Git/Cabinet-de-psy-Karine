@@ -252,3 +252,21 @@ test('déplacer un rendez-vous vers un créneau libre proposé par le serveur', 
     assert.ok((await client.appel('GET', '/api/creneaux-libres?date=2026-12-03')).json.libres.includes('09:00'));
   } finally { await app.arreter(); }
 });
+test('synchronisation : empreinte du code, mise à jour détectée, redémarrage réservé au lanceur', async () => {
+  const { empreinteCode } = require('../server/app.js');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cabinet-code-'));
+  fs.writeFileSync(path.join(tmp, 'a.js'), 'let a = 1;');
+  const avant = empreinteCode([tmp]);
+  assert.strictEqual(empreinteCode([tmp]), avant);
+  fs.writeFileSync(path.join(tmp, 'a.js'), 'let a = 22;');
+  fs.utimesSync(path.join(tmp, 'a.js'), new Date(), new Date(Date.now() + 5000));
+  assert.notStrictEqual(empreinteCode([tmp]), avant);
+  const { app, client } = await demarrer();
+  try {
+    const e = await client.appel('GET', '/api/etat');
+    assert.strictEqual(e.json.miseAJour, false);
+    assert.strictEqual(e.json.redemarrageAuto, false);
+    const r = await client.appel('POST', '/api/redemarrer', {});
+    assert.strictEqual(r.statut, 409); // hors lanceur : jamais d'arrêt du serveur
+  } finally { await app.arreter(); }
+});

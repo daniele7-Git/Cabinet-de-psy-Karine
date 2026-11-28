@@ -29,6 +29,22 @@ function dossierSauvegardes(demo) {
   return path.join(os.homedir(), 'Documents', demo ? 'Cabinet-Sauvegardes-Demo' : 'Cabinet-Sauvegardes');
 }
 
+// Empreinte du code du serveur : change dès qu'un fichier de core/ ou server/ est modifié.
+function empreinteCode(dossiers) {
+  const h = crypto.createHash('sha1');
+  const parcourir = (d) => {
+    if (!fs.existsSync(d)) return;
+    for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) parcourir(p);
+      else if (e.name.endsWith('.js')) { const st = fs.statSync(p); h.update(`${p}:${st.size}:${Math.round(st.mtimeMs)};`); }
+    }
+  };
+  dossiers.forEach(parcourir);
+  return h.digest('hex');
+}
+const DOSSIERS_CODE = [path.join(__dirname, '..', 'core'), __dirname];
+
 class ErreurHttp extends Error {
   constructor(statut, message, extra) { super(message); this.statut = statut; this.extra = extra || {}; }
 }
@@ -38,7 +54,7 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
   sauvegardes = sauvegardes || dossierSauvegardes(demo);
   const fichier = path.join(dossier, 'cabinet.enc');
   const publicDir = path.join(__dirname, '..', 'public');
-  const etat = { store: null, session: null, echecs: 0, bloqueJusqua: 0, port, derniereSauvegarde: 0 };
+  const etat = { store: null, session: null, echecs: 0, bloqueJusqua: 0, port, derniereSauvegarde: 0, codeDemarrage: empreinteCode(DOSSIERS_CODE) };
 
   const aujourdhui = () => D.aujourdhui(horloge());
   const maintenant = () => horloge().getTime();
@@ -58,7 +74,8 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
   }
   function etatPublic() {
     const existe = Store.existe(fichier);
-    const base = { demo, delaiVerrouillage, port, identifiantsDemo: demo ? DEMO : undefined };
+    // miseAJour : le code a changé depuis le démarrage du serveur ; il faut redémarrer pour rester synchronisé avec les pages.
+    const base = { demo, delaiVerrouillage, port, identifiantsDemo: demo ? DEMO : undefined, miseAJour: empreinteCode(DOSSIERS_CODE) !== etat.codeDemarrage, redemarrageAuto: process.env.CABINET_RELANCE === '1' };
     if (!existe) return { ...base, etat: 'creation' };
     const email = Store.lireEntete(fichier).email;
     if (etat.session && etat.store) return { ...base, etat: 'ouvert', email, reference: etat.session.reference };
@@ -97,6 +114,14 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
 
   route('GET', '/api/etat', true, () => etatPublic());
   route('POST', '/api/ping', false, (req) => { exigerSession(req); return { ok: true }; });
+  // Redémarrage demandé depuis la page après une mise à jour : le lanceur relance le serveur (code 42).
+  route('POST', '/api/redemarrer', true, (req, c, res) => {
+    if (process.env.CABINET_RELANCE !== '1') throw new ErreurHttp(409, 'Redémarrage automatique indisponible : fermez la fenêtre noire du lanceur, puis relancez-le.');
+    verrouiller();
+    effacerCookie(res);
+    setTimeout(() => process.exit(42), 400);
+    return { ok: true };
+  });
 
   route('POST', '/api/creer', true, (req, corps, res) => {
     if (Store.existe(fichier)) throw new ErreurHttp(409, 'Un compte existe déjà');
@@ -295,4 +320,4 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
   return { serveur, demarrer, arreter, fichier, etat, verrouiller, demoIdentifiants: demo ? DEMO : null };
 }
 
-module.exports = { creerApp, DEMO, dossierDonnees, dossierSauvegardes };
+module.exports = { creerApp, DEMO, dossierDonnees, dossierSauvegardes, empreinteCode };

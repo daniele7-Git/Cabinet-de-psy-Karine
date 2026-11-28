@@ -4,6 +4,8 @@ export class ErreurApi extends Error {
 }
 let auVerrouillage = () => {};
 export function surVerrouillage(fn) { auVerrouillage = fn; }
+let auCodeObsolete = () => {};
+export function surCodeObsolete(fn) { auCodeObsolete = fn; }
 
 export async function api(methode, chemin, corps) {
   let res;
@@ -19,6 +21,7 @@ export async function api(methode, chemin, corps) {
   let donnees = null;
   try { donnees = await res.json(); } catch { donnees = null; }
   if (res.status === 401 && donnees && donnees.verrouille) { auVerrouillage(); throw new ErreurApi('Session verrouillée', 401, donnees); }
+  if (res.status === 404 && donnees && donnees.erreur === 'Page inconnue') { auCodeObsolete(); throw new ErreurApi("Le site n'est plus à jour avec cette page : il doit être redémarré.", 404, donnees); }
   if (!res.ok) throw new ErreurApi((donnees && donnees.erreur) || 'Erreur inattendue', res.status, donnees);
   return donnees;
 }

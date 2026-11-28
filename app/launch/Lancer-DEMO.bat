@@ -11,5 +11,8 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-node server\index.js --demo
+set CABINET_RELANCE=1
+:debut
+node server\index.js
+if %errorlevel%==42 goto debut
 if errorlevel 1 pause

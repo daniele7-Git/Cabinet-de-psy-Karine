@@ -512,6 +512,7 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Transfert vers le Mac :**
   - l'**export** produit un fichier chiffré unique, protégé par un mot de passe d'export ;
   - la **restauration** se fait sur l'autre ordinateur et a été testée.
+- **Synchronisation du site et de ses pages (Danny, 29/11/2026) :** si le code du serveur change pendant qu'il tourne, ou si une page demande une fonction que le serveur ne connaît pas encore (message « Page inconnue »), une fenêtre « Mise à jour installée » propose **« Redémarrer maintenant »**. Le lanceur relance le serveur tout seul et la page se recharge. Sans lanceur, la fenêtre demande de fermer la fenêtre noire et de la relancer.
 - **Historique :** rien n'est supprimé définitivement. Les rendez-vous annulés et les patients archivés sont conservés.
 
 ## 12. Qualité, compatibilité et tests

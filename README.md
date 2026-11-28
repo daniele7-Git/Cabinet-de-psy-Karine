@@ -19,6 +19,10 @@ Une fenêtre noire s'ouvre et le navigateur affiche le site. **Gardez la fenêtr
 
 La **première fois**, le site demande de créer le compte (identifiant, mot de passe d'au moins 10 caractères). Il affiche alors une **clé de secours** : imprimez-la et rangez-la sous clé. Elle permet de retrouver les données si le mot de passe est oublié.
 
+## Mises à jour
+
+Quand le site a été mis à jour pendant qu'il tourne, une fenêtre « Mise à jour installée » apparaît. Cliquez sur **Redémarrer maintenant** : le site se relance tout seul (via le lanceur) et la page se recharge. Il faut ensuite se reconnecter.
+
 ## Mode démonstration
 
 `Lancer-DEMO.bat` (ou `.command`) ouvre une copie séparée du site avec des patients **fictifs** (« DÉMO »). Ses données sont à part : elles ne touchent jamais aux vraies données. L'identifiant et le mot de passe de démonstration sont affichés sur la page de connexion.

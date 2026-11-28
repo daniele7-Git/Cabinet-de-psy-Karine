@@ -1,7 +1,7 @@
 // Démarrage, navigation et verrouillage.
 import { h, monter } from './dom.js';
-import { get, post, surVerrouillage } from './api.js';
-import { menu, toast } from './ui.js';
+import { get, post, surVerrouillage, surCodeObsolete } from './api.js';
+import { menu, toast, fenetre } from './ui.js';
 import { ecranConnexion } from './connexion.js';
 
 const PAGES = {
@@ -47,15 +47,45 @@ export async function afficher(conserverDefilement = true) {
   }
 }
 
+let miseAJourAffichee = false;
+// Le code du serveur a changé : il faut le redémarrer pour qu'il soit synchronisé avec les pages.
+function afficherMiseAJour() {
+  if (miseAJourAffichee) return;
+  miseAJourAffichee = true;
+  const auto = !!(etat && etat.redemarrageAuto);
+  const msg = h('div', { class: 'msg-ok', role: 'status' });
+  const f = fenetre({
+    titre: 'Mise à jour installée', classe: 'confirmation', onFermer: () => { miseAJourAffichee = false; },
+    corps: [
+      h('p', { texte: 'Le site a été mis à jour. Il doit redémarrer pour que toutes les pages fonctionnent ensemble.' }),
+      auto ? null : h('p', { texte: 'Fermez la fenêtre noire du lanceur, puis relancez-le.' }), msg
+    ],
+    boutons: (fermer) => auto ? [
+      h('button', { class: 'btn blanc', type: 'button', texte: 'Plus tard', on: { click: fermer } }),
+      h('button', { class: 'btn vert', type: 'button', texte: 'Redémarrer maintenant', on: { click: async (e) => {
+        e.target.disabled = true; msg.textContent = 'Redémarrage en cours…';
+        try { await post('/api/redemarrer'); } catch { /* le serveur s'arrête pendant la réponse */ }
+        const attendre = async () => { try { const r = await fetch('/api/etat'); if (r.ok) { location.reload(); return; } } catch { /* pas encore reparti */ } setTimeout(attendre, 800); };
+        setTimeout(attendre, 1800);
+      } } })
+    ] : [h('button', { class: 'btn', type: 'button', texte: 'Fermer', on: { click: fermer } })]
+  });
+  return f;
+}
+surCodeObsolete(() => afficherMiseAJour());
+
 async function ouvrirSession() {
   etat = await get('/api/etat');
-  if (etat.etat !== 'ouvert') return afficherConnexion();
-  if (!location.hash) location.hash = '#/accueil';
-  derniereActivite = Date.now();
-  afficher(false);
+  if (etat.etat !== 'ouvert') afficherConnexion();
+  else {
+    if (!location.hash) location.hash = '#/accueil';
+    derniereActivite = Date.now();
+    afficher(false);
+  }
+  if (etat.miseAJour) afficherMiseAJour();
 }
 function afficherConnexion() {
-  jeton++; pageCourante = null;
+  jeton++; pageCourante = null; miseAJourAffichee = false;
   monter(document.getElementById('impression'));
   for (const v of document.querySelectorAll('.voile, .toast')) v.remove();
   ecranConnexion(racine, etat || { etat: 'verrouille' }, { surOuvert: ouvrirSession });
@@ -69,6 +99,9 @@ surVerrouillage(async () => { try { etat = await get('/api/etat'); } catch { /* 
 
 window.addEventListener('hashchange', () => { if (etat && etat.etat === 'ouvert') afficher(false); });
 for (const evt of ['pointerdown', 'keydown', 'wheel', 'touchstart']) window.addEventListener(evt, () => { derniereActivite = Date.now(); activiteDepuisPing = true; }, { passive: true });
+
+// Vérifie toutes les minutes si le site a été mis à jour.
+setInterval(async () => { try { const e = await get('/api/etat'); if (e.miseAJour) { if (etat) { etat.miseAJour = true; etat.redemarrageAuto = e.redemarrageAuto; } afficherMiseAJour(); } } catch { /* serveur arrêté ou verrouillé */ } }, 60000);
 
 // Verrouillage côté écran : l'écran est vidé dès que le délai est écoulé.
 setInterval(async () => {
