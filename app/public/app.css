@@ -142,7 +142,7 @@ textarea.entree { height: 74px; padding: 8px 12px; resize: vertical; }
 .accueil-bandeau h1 { margin: 0; font: bold 34px/1.15 var(--serif); color: var(--nuit); white-space: nowrap; }
 .accueil-bandeau .filet-dore { width: 118px; height: 3px; background: var(--dore); margin: 6px 0 8px; }
 .accueil-bandeau .cabinet { margin: 0; font: italic 19px var(--serif); color: #333; }
-.accueil-bandeau img { position: absolute; right: 200px; top: 2px; height: 100px; width: auto; }
+.accueil-bandeau img { position: absolute; right: 32px; top: 0; height: var(--bande-haute); width: auto; }
 .tuiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-top: 8px; }
 .tuile { border-radius: 14px; background: var(--tuile); padding: 8px 10px; min-height: 92px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 .tuile .grand { font: bold 28px var(--serif); color: var(--nuit); }
