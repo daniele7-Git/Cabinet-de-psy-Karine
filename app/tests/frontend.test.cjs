@@ -53,3 +53,31 @@ test('chaque fichier JavaScript de l\'interface est syntaxiquement valide', () =
     fs.unlinkSync(copie);
   }
 });
+test('téléphone : chiffres 2 par 2 séparés par un espace', async () => {
+  const { formaterTelephone, positionCurseur } = await import(require('node:url').pathToFileURL(path.join(PUBLIC, 'js', 'format.js')).href);
+  assert.strictEqual(formaterTelephone('0612345678'), '06 12 34 56 78');
+  assert.strictEqual(formaterTelephone('06'), '06');
+  assert.strictEqual(formaterTelephone('061'), '06 1');
+  assert.strictEqual(formaterTelephone('0612'), '06 12');
+  assert.strictEqual(formaterTelephone('06-12.34 56 78'), '06 12 34 56 78');
+  assert.strictEqual(formaterTelephone('+33 6 12 34 56 78'), '06 12 34 56 78');
+  assert.strictEqual(formaterTelephone('+33 (0)6 12 34 56 78'), '06 12 34 56 78');
+  assert.strictEqual(formaterTelephone('0033612345678'), '06 12 34 56 78');
+  assert.strictEqual(formaterTelephone('061234567899999'), '06 12 34 56 78');
+  // frappe caractère par caractère d'un numéro international
+  let saisie = '';
+  for (const c of '+33 6 98 76 54 32') saisie = formaterTelephone(saisie + c);
+  assert.strictEqual(saisie, '06 98 76 54 32');
+  saisie = '';
+  for (const c of '0033698765432') saisie = formaterTelephone(saisie + c);
+  assert.strictEqual(saisie, '06 98 76 54 32');
+  saisie = '';
+  for (const c of '0698765432') saisie = formaterTelephone(saisie + c);
+  assert.strictEqual(saisie, '06 98 76 54 32');
+  assert.strictEqual(formaterTelephone('abc'), '');
+  assert.strictEqual(formaterTelephone(''), '');
+  assert.strictEqual(formaterTelephone(null), '');
+  assert.strictEqual(positionCurseur('06 12 34', 3), 4);
+  assert.strictEqual(positionCurseur('06 12 34', 0), 0);
+  assert.strictEqual(positionCurseur('06 12 34', 6), 8);
+});

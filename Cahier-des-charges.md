@@ -316,7 +316,7 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 ### 8.1 Bloc « Identité »
 - **Nom** (obligatoire).
 - **Prénom** (obligatoire).
-- **Téléphone** (obligatoire, format français contrôlé).
+- **Téléphone** (obligatoire, format français contrôlé). **Mise en forme automatique (Danny, 29/11/2026) :** dès qu'un numéro est saisi, les chiffres sont regroupés **2 par 2, séparés par un espace** (« 06 12 34 56 78 »). Un numéro tapé ou collé au format international (« +33 6 12 34 56 78 ») est converti en « 06 12 34 56 78 ». Seuls les chiffres sont gardés, dans la limite de 10.
 - **N° Sécurité sociale** (obligatoire) : affiché en **15 petites cases d'un caractère**, groupées par de petits traits de séparation, comme sur l'exemple fourni par Danny le 28/11/2026 (il remplace le champ unique de la maquette) :
 
   | Groupe | 1 | 2 | 3 | 4 | 5 | 6 | 7 |

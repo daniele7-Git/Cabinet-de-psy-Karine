@@ -3,6 +3,7 @@ import { h } from './dom.js';
 import { get, post, put } from './api.js';
 import { fenetre, confirmer, toast } from './ui.js';
 import { ouvrirOrdonnance } from './ordonnance.js';
+import { formaterTelephone, positionCurseur } from './format.js';
 
 const PATHOLOGIES = [
   'Troubles dépressifs', 'Troubles bipolaires', 'Troubles anxieux ou liés à la peur', 'Troubles obsessionnels compulsifs et apparentés',
@@ -33,7 +34,15 @@ export async function ouvrirFiche({ id, surEnregistre }) {
   // --- Identité ---
   const nom = entree('nom', patient.nom, { 'aria-required': 'true' });
   const prenom = entree('prenom', patient.prenom, { 'aria-required': 'true' });
-  const tel = entree('tel', patient.tel, { placeholder: '06 12 34 56 78', inputmode: 'tel' });
+  const tel = entree('tel', formaterTelephone(patient.tel), { placeholder: '06 12 34 56 78', inputmode: 'tel', maxlength: 14 });
+  // Dès qu'un numéro est saisi, les chiffres sont groupés 2 par 2, séparés par un espace.
+  tel.addEventListener('input', () => {
+    const avant = tel.value.slice(0, tel.selectionStart || 0).replace(/D/g, '').length;
+    const fin = (tel.selectionStart || 0) >= tel.value.length;
+    tel.value = formaterTelephone(tel.value);
+    const pos = fin ? tel.value.length : positionCurseur(tel.value, avant);
+    tel.setSelectionRange(pos, pos);
+  });
   const email = entree('email', patient.email, { type: 'email' });
   const mutuelle = (v) => h('label', { class: 'cb' }, h('input', { type: 'radio', name: 'mutuelle', value: v, checked: patient.mutuelle === v, on: { change: marquer } }), v === 'oui' ? 'Oui' : 'Non');
   const radiosMutuelle = [mutuelle('oui'), mutuelle('non')];
