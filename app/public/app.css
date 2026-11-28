@@ -156,7 +156,7 @@ textarea.entree { height: 74px; padding: 8px 12px; resize: vertical; }
 .carte-semaine .t span { color: #444; font-size: 17px; }
 .lien-carte { display: block; text-align: right; margin-top: 4px; color: var(--sauge-fonce); font-weight: bold; text-decoration: underline; background: none; border: 0; margin-left: auto; font-size: 14.5px; cursor: pointer; }
 .contenu-accueil { overflow: hidden; gap: 32px; }
-.rangee-basse { display: grid; grid-template-columns: minmax(0, 3fr) minmax(250px, 1fr); gap: 16px; flex: none; }
+.rangee-basse { display: grid; grid-template-columns: minmax(0, 3fr) minmax(250px, 1fr); gap: 16px; flex: 1; min-height: 0; }
 .actualites { padding: 12px 20px; overflow: auto; min-height: 0; }
 .actualites .colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 8px; }
 .actualites .col { padding: 0 20px 0 0; }

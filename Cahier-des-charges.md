@@ -127,7 +127,7 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 
 **Règles d'or sur l'Accueil.**
 - Le titre, le filet et le sous-titre sont au-dessus du trait doré du haut ; les cartes commencent 16 px plus bas.
-- L'Accueil n'a pas de tableau : la règle de hauteur des tableaux ne s'applique pas. Les deux cartes du bas (« Actualités » et « Aujourd'hui ») gardent la hauteur de la maquette et ne descendent pas plus bas que le trait doré du bas du menu.
+- L'Accueil n'a pas de tableau : la règle de hauteur des tableaux ne s'applique pas. Les deux cartes du bas (« Actualités » et « Aujourd'hui ») sont **agrandies jusqu'en bas** : leur bas est exactement au niveau du trait doré du bas du menu (décision de Danny du 29/11/2026). Un espace de 32 px sépare la carte « Cette semaine » de ces deux cartes.
 - Les mentions de prototype de la maquette (« Prototype local · données fictives ») n'apparaissent que dans le mode DÉMO.
 
 ## 5. Agenda (maquette « Agenda »)
