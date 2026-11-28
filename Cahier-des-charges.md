@@ -343,6 +343,7 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 ### 8.4 Bloc « Dernières consultations »
 - **Trois blocs côte à côte** de 3 lignes, soit les **9 dernières consultations** (maquette), de la plus récente à la plus ancienne. Un tiret signale une case vide.
 - Chaque bloc a trois colonnes : DATE (« JJ/MM/AAAA »), LIEU (cabinet / distanciel / indisponible → SMS) et STATUT (réglé / en sus).
+- **Séparation blanche (Danny, 28/11/2026) :** les trois blocs sont séparés par un **espace blanc** bien visible, y compris entre le 2ᵉ et le 3ᵉ bloc : la barre beige d'en-tête (DATE · LIEU · STATUT) de chaque bloc s'arrête avant la barre du bloc suivant.
 - La date de première consultation est calculée depuis l'historique.
 
 ### 8.5 Ordonnance
