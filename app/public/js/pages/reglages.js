@@ -8,6 +8,12 @@ function telecharger(nom, contenu) {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
+// « cabinet-20261128-185447.enc » -> « 28/11/2026 à 18:54 »
+function dateSauvegarde(nom) {
+  const m = /^cabinet-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})/.exec(nom);
+  return m ? `${m[3]}/${m[2]}/${m[1]} à ${m[4]}:${m[5]}` : nom;
+}
+
 export async function rendre(ctx) {
   const [V, B] = await Promise.all([get('/api/reglages/vacances'), get('/api/sauvegardes')]);
 
@@ -35,7 +41,7 @@ export async function rendre(ctx) {
   const blocSauv = h('section', { class: 'carte bloc-reglage' },
     h('h2', { texte: 'Sauvegardes' }),
     h('p', { texte: `Une sauvegarde chiffrée est faite automatiquement toutes les 30 minutes dans le dossier « ${B.dossier} ». Toutes les sauvegardes des 7 derniers jours sont gardées, puis une par jour pendant 2 ans.` }),
-    h('p', { texte: B.liste.length ? `Dernière sauvegarde : ${B.liste[0]}` : 'Aucune sauvegarde pour le moment.' }),
+    h('p', { texte: B.liste.length ? `Dernière sauvegarde : ${dateSauvegarde(B.liste[0])} (${B.liste.length} sauvegarde${B.liste.length > 1 ? 's' : ''} récentes)` : 'Aucune sauvegarde pour le moment.' }),
     h('div', { class: 'rang' }, h('button', { class: 'btn vert petit', type: 'button', texte: 'Sauvegarder maintenant', on: { click: async () => { try { const r = await post('/api/sauvegarde'); toast('Sauvegarde faite : ' + r.fichier); ctx.rafraichir(); } catch (e) { toast(e.message, true); } } } })));
 
   // ----- Export -----
