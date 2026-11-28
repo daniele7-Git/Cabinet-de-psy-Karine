@@ -2,6 +2,7 @@
 :root {
   --nuit: #0f3556;
   --nuit-2: #143a5c;
+  --bleu-enregistrer: #215e99; /* bouton « Enregistrer » */
   --sauge: #587a45;
   --sauge-fonce: #4d6b3c;
   --dore: #b99a4e;
@@ -292,3 +293,4 @@ input.reglement { width: 110px; height: 36px; text-align: right; padding: 0 10px
   .actualites .article:nth-of-type(n+2) { display: none; }
   .accueil-bandeau h1 { font-size: 30px; }
 }
+.btn.enregistrer { background: var(--bleu-enregistrer); }

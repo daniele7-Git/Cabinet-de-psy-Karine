@@ -32,7 +32,8 @@ Version 2 — 26 novembre 2026. Réécrite à partir des 8 maquettes (Connexion,
 - **Deux thèmes de couleurs :** les couleurs ci-dessous sont celles du **docteur**. L'installation de Mme LAMBOULEY utilise des **couleurs différentes**, à choisir (voir 13.24). Les couleurs sont regroupées dans un seul réglage, pour que le changement de thème ne touche pas le reste du site.
 
 - **Couleurs :**
-  - bleu nuit pour le menu latéral et les boutons principaux (« Enregistrer », bouton actif) ;
+  - bleu nuit pour le menu latéral et le bouton actif ;
+  - **bleu `#215e99`** pour tous les boutons « Enregistrer » (décision de Danny du 29/11/2026) ;
   - vert sauge pour les boutons d'action (« + Nouveau patient », « + Rendez-vous », « Imprimer / Export PDF ») et pour l'élément actif du menu ;
   - doré pour les icônes de titre et les filets ;
   - fond crème ;
@@ -225,7 +226,7 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 - **Case cochée :** rond avec un point **vert foncé** au centre. **Case non cochée :** rond vide, gris très clair.
 - **Astérisques rouges :** après le nom, un astérisque rouge par consultation antérieure encore due (deux astérisques = deux séances dues).
 - **Icônes de colonne :** dossier (colonne Dossier) et caducée (colonne Prescription), en vert foncé.
-- **Boutons :** « Enregistrer » en bleu nuit ; « + Consultation » en vert sauge. **Tableau :** fond blanc, en-tête beige clair avec les titres de colonnes en gras, lignes séparées par un filet gris très clair, noms en gras et prénoms en texte normal.
+- **Boutons :** « Enregistrer » en bleu `#215e99` ; « + Consultation » en vert sauge. **Tableau :** fond blanc, en-tête beige clair avec les titres de colonnes en gras, lignes séparées par un filet gris très clair, noms en gras et prénoms en texte normal.
 - **Les couleurs exactes** (valeurs hexadécimales) seront relevées sur les images au moment de coder, une seule fois, dans le réglage unique des couleurs (section 2).
 - **Cette maquette est antérieure aux règles d'or :** son tableau s'arrête avant le trait doré du bas. Ce qui compte, c'est la règle d'or : le tableau est agrandi jusqu'à ce trait. La phrase « SMS simulé… » sous le tableau est une légende du prototype et peut rester sous le trait.
 
@@ -291,7 +292,7 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 
 **Fenêtre.**
 - Fenêtre au-dessus de la page, intitulée « Fiche médicale — [NOM Prénom] ».
-- Boutons « Enregistrer » (bleu nuit) et « Fermer ».
+- Boutons « Enregistrer » (bleu `#215e99`) et « Fermer ».
 - **Fond des encarts (Danny, 28/11/2026) :** la fenêtre garde son fond crème rosé, mais les **quatre encarts** situés sous les titres « Identité », « Consultation », « Suivi thérapeutique » et « Dernières consultations » ont un **fond blanc**. Les champs à l'intérieur sont aussi blancs, avec un fin contour.
 - **Couleurs de la fiche (Danny, 28/11/2026) :** ce sont celles du projet (section 2), comme sur la maquette de Consultations du jour : fenêtre sur **fond crème**, titres et bouton « Enregistrer » en **bleu nuit**, bouton « Imprimer Ordonnance » en **vert sauge**, onglets des titres de blocs et en-têtes de colonnes en **beige clair**, filets et contours en gris-beige clair, mention « Prototype - données fictives » en gris. Le bleu vif et le rose de l'ancienne maquette de la fiche ne sont plus utilisés.
 - **Onglets collés (Danny, 28/11/2026) :** le titre de chaque bloc (« Identité », « Consultation », « Suivi thérapeutique », « Dernières consultations ») est un onglet **collé** à l'encart blanc qui est dessous, sans espace entre les deux, comme un intercalaire.

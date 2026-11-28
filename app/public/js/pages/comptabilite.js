@@ -58,7 +58,7 @@ export async function rendre(ctx) {
 
   return page({
     titre: 'Comptabilité', icone: 'euro', sousTitre: 'Règlements reçus et sommes restant à percevoir',
-    actions: [selection, h('button', { class: 'btn', type: 'button', texte: 'Enregistrer', on: { click: () => toast('Tout est enregistré') } })],
+    actions: [selection, h('button', { class: 'btn enregistrer', type: 'button', texte: 'Enregistrer', on: { click: () => toast('Tout est enregistré') } })],
     contenu: h('div', { class: 'compta-corps' }, carte('Règlement en attente', tabAttente, `Total : ${euro(K.attente.total)}`, impAttente), carte('Consultations réglées', tabRegles, `Total perçu : ${euro(K.regles.total)}`, impRegles)),
     bas: null
   });

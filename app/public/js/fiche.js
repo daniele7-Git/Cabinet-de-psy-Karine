@@ -143,7 +143,7 @@ export async function ouvrirFiche({ id, surEnregistre }) {
     h('h2', { class: 'titre-fiche', texte: idCourant ? `Fiche médicale — ${patient.nom} ${patient.prenom}` : 'Fiche médicale — nouveau patient' }),
     h('p', { class: 'proto', texte: idCourant ? '' : 'Les champs marqués d\'une étoile sont obligatoires.' }),
     h('div', { class: 'boutons-fiche' },
-      h('button', { class: 'btn', type: 'button', texte: 'Enregistrer', on: { click: enregistrer } }),
+      h('button', { class: 'btn enregistrer', type: 'button', texte: 'Enregistrer', on: { click: enregistrer } }),
       h('button', { class: 'btn blanc', type: 'button', texte: 'Fermer', on: { click: fermerAvecControle } })));
 
   const identite = h('div', {},
