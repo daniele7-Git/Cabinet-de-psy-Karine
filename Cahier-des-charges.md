@@ -292,6 +292,7 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 - Boutons « Enregistrer » (bleu nuit) et « Fermer ».
 - **Fond des encarts (Danny, 28/11/2026) :** la fenêtre garde son fond crème rosé, mais les **quatre encarts** situés sous les titres « Identité », « Consultation », « Suivi thérapeutique » et « Dernières consultations » ont un **fond blanc**. Les champs à l'intérieur sont aussi blancs, avec un fin contour.
 - **Couleurs de la fiche (Danny, 28/11/2026) :** ce sont celles du projet (section 2), comme sur la maquette de Consultations du jour : fenêtre sur **fond crème**, titres et bouton « Enregistrer » en **bleu nuit**, bouton « Imprimer Ordonnance » en **vert sauge**, onglets des titres de blocs et en-têtes de colonnes en **beige clair**, filets et contours en gris-beige clair, mention « Prototype - données fictives » en gris. Le bleu vif et le rose de l'ancienne maquette de la fiche ne sont plus utilisés.
+- **Onglets collés (Danny, 28/11/2026) :** le titre de chaque bloc (« Identité », « Consultation », « Suivi thérapeutique », « Dernières consultations ») est un onglet **collé** à l'encart blanc qui est dessous, sans espace entre les deux, comme un intercalaire.
 
 ### 8.1 Bloc « Identité »
 - **Nom** (obligatoire).
