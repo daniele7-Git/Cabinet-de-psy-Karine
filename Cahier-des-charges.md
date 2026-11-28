@@ -44,6 +44,8 @@ Version 2 — 26 novembre 2026. Réécrite à partir des 8 maquettes (Connexion,
   - en bas : un lien « Verrouiller » qui verrouille immédiatement. La mention « Prototype local · données fictives » n'apparaît que dans le mode DÉMO.
 - **En-tête de page :** icône dorée, grand titre, sous-titre gris, boutons d'action à droite.
 - **Règle d'or de l'en-tête (Danny, 28/11/2026) :** dans la partie beige, le titre et le sous-titre de chaque page doivent tenir **au-dessus du trait doré** du haut du menu bleu nuit, c'est-à-dire que leur bas ne descend jamais plus bas que ce trait. Le contenu de la page (cartes, tableaux, graphiques) commence au niveau de ce trait ou en dessous. Cette hauteur est la même sur toutes les pages. Si un titre ou un sous-titre est trop long, il est raccourci ou réduit, jamais passé à la ligne au-delà du trait.
+- **Règle d'or de l'espacement (Danny, 28/11/2026) :** il y a **toujours 16 px** entre un sous-titre et le contenu qui se trouve juste dessous.
+- **Règle d'or de la hauteur des tableaux (Danny, 28/11/2026) :** dans la partie beige, le bas de chaque tableau ne descend jamais plus bas que le **trait doré du bas** du menu bleu nuit (celui qui est au-dessus de « Verrouiller »). Quand la liste est plus longue, le tableau défile à l'intérieur. Seule la **légende** d'un tableau (ou d'un graphique) peut se trouver sous ce trait. Cette règle ne s'applique **pas à la fiche médicale du patient**.
 - **Tableaux :**
   - en-têtes en petites capitales grises sur fond beige ;
   - défilement interne quand la liste est longue ;
