@@ -34,6 +34,7 @@ Version 2 — 26 novembre 2026. Réécrite à partir des 8 maquettes (Connexion,
 - **Couleurs :**
   - bleu nuit pour le menu latéral et le bouton actif ;
   - **bleu `#215e99`** pour tous les boutons « Enregistrer » (décision de Danny du 29/11/2026) ;
+  - **rouge `#FF4F4F`** pour tous les boutons « Annuler » (« Annuler », « Annuler ce rendez-vous », « Annuler la série ») (décision de Danny du 29/11/2026) ;
   - vert sauge pour les boutons d'action (« + Nouveau patient », « + Rendez-vous », « Imprimer / Export PDF ») et pour l'élément actif du menu ;
   - doré pour les icônes de titre et les filets ;
   - fond crème ;

@@ -84,7 +84,7 @@ function motDePasseOublie(surOuvert) {
       msg
     ],
     boutons: (fermer) => [
-      h('button', { class: 'btn blanc', type: 'button', texte: 'Annuler', on: { click: fermer } }),
+      h('button', { class: 'btn annuler', type: 'button', texte: 'Annuler', on: { click: fermer } }),
       h('button', { class: 'btn vert', type: 'button', texte: 'Changer le mot de passe', on: { click: async () => {
         msg.textContent = '';
         try { await post('/api/secours', { cleSecours: cle.value, nouveauMotDePasse: nouveau.value }); fermer(); surOuvert(); } catch (err) { msg.textContent = err.message; }
@@ -111,7 +111,7 @@ function importer(surOuvert) {
       msg
     ],
     boutons: (fermer) => [
-      h('button', { class: 'btn blanc', type: 'button', texte: 'Annuler', on: { click: fermer } }),
+      h('button', { class: 'btn annuler', type: 'button', texte: 'Annuler', on: { click: fermer } }),
       h('button', { class: 'btn vert', type: 'button', texte: 'Importer', on: { click: async () => {
         msg.textContent = '';
         const f = fichier.files && fichier.files[0];

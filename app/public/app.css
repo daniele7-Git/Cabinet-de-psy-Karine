@@ -3,6 +3,7 @@
   --nuit: #0f3556;
   --nuit-2: #143a5c;
   --bleu-enregistrer: #215e99; /* bouton « Enregistrer » */
+  --rouge-annuler: #ff4f4f; /* boutons « Annuler » */
   --sauge: #587a45;
   --sauge-fonce: #4d6b3c;
   --dore: #b99a4e;
@@ -303,3 +304,4 @@ table.consult th:is(:nth-child(1), :nth-child(3), :nth-child(5), :nth-child(6), 
 table.consult td:is(:nth-child(1), :nth-child(3), :nth-child(5), :nth-child(6), :nth-child(8), :nth-child(9), :nth-child(10)) { border-right: 1px solid var(--bord); }
 table.tab-patients th:is(:nth-child(2), :nth-child(3), :nth-child(4)),
 table.tab-patients td:is(:nth-child(2), :nth-child(3), :nth-child(4)) { border-right: 1px solid var(--bord); }
+.btn.annuler { background: var(--rouge-annuler); color: #fff; }

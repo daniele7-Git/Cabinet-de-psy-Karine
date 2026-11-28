@@ -79,8 +79,8 @@ export function confirmer(message, { oui = 'Confirmer', non = 'Annuler', danger 
       titre: 'Confirmation', corps: h('p', { texte: message }), fermable: true,
       onFermer: () => resolve(false),
       boutons: (fermer) => [
-        h('button', { class: 'btn blanc', type: 'button', texte: non, on: { click: () => fermer() } }),
-        h('button', { class: 'btn ' + (danger ? 'rouge' : ''), type: 'button', texte: oui, on: { click: () => { resolve(true); fermer(); } } })
+        h('button', { class: 'btn ' + (/^Annuler/.test(non) ? 'annuler' : 'blanc'), type: 'button', texte: non, on: { click: () => fermer() } }),
+        h('button', { class: 'btn ' + (/^Annuler/.test(oui) ? 'annuler' : (danger ? 'rouge' : '')), type: 'button', texte: oui, on: { click: () => { resolve(true); fermer(); } } })
       ]
     });
   });

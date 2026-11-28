@@ -54,7 +54,7 @@ export async function ouvrirRendezVous({ date, heure, patientId, surCree }) {
       msg
     ],
     boutons: (fermer) => [
-      h('button', { class: 'btn blanc', type: 'button', texte: 'Annuler', on: { click: fermer } }),
+      h('button', { class: 'btn annuler', type: 'button', texte: 'Annuler', on: { click: fermer } }),
       h('button', { class: 'btn vert', type: 'button', texte: 'Ajouter', on: { click: async () => {
         msg.textContent = '';
         if (!selection.value) { msg.textContent = 'Choisissez un patient.'; return; }
@@ -88,11 +88,11 @@ export function ouvrirModification({ rdvId, nom, prenom, date, heure, serie, sta
       msg
     ],
     boutons: (fermer) => bloque ? [h('button', { class: 'btn', type: 'button', texte: 'Fermer', on: { click: fermer } })] : [
-      serie ? h('button', { class: 'btn rouge petit', type: 'button', texte: 'Annuler la série', on: { click: async () => {
+      serie ? h('button', { class: 'btn annuler petit', type: 'button', texte: 'Annuler la série', on: { click: async () => {
         if (!await confirmer(`Annuler cette séance et toutes les suivantes pour ${nom} ${prenom} ? L'historique est conservé.`, { oui: 'Annuler la série', danger: true })) return;
         try { await post(`/api/series/${serie}/annuler`, { aPartirDe: date }); fermer(); toast('Série annulée'); surChange(); } catch (e) { msg.textContent = e.message; }
       } } }) : null,
-      h('button', { class: 'btn rouge petit', type: 'button', texte: 'Annuler ce rendez-vous', on: { click: async () => {
+      h('button', { class: 'btn annuler petit', type: 'button', texte: 'Annuler ce rendez-vous', on: { click: async () => {
         if (!await confirmer('Annuler ce rendez-vous ? Il reste dans l\'historique.', { oui: 'Annuler le rendez-vous', danger: true })) return;
         try { await post(`/api/rdv/${rdvId}/annuler`); fermer(); toast('Rendez-vous annulé'); surChange(); } catch (e) { msg.textContent = e.message; }
       } } }),
