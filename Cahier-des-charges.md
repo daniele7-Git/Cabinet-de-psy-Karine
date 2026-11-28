@@ -493,7 +493,7 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 
 **Autres règles.**
 - **Choix de la semaine :** les semaines passées restent consultables et **modifiables**.
-- **« À reporter » :** cette case ajoute un astérisque rouge dans l'Agenda et les Consultations de la semaine suivante. Elle se trouve dans un tableau « Sommes dues », sous les cartes.
+- **Encart « Sommes dues » supprimé (Danny, 29/11/2026) :** la Rétrospective n'a plus de tableau « Sommes dues » ni de case « À reporter ». Les astérisques rouges de l'Agenda et des Consultations ne viennent plus que des consultations antérieures encore dues.
 
 ## 11. Données, stockage et sauvegardes
 
@@ -559,7 +559,7 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 **Réponses de Danny, le 26/11/2026 :**
 - **13.1 :** « Absent » est supprimé et remplacé par « Indisponible → SMS ».
 - **13.2 :** la date de naissance est supprimée de la liste Patients.
-- **13.3 :** case « À reporter » dans un tableau « Sommes dues », sous les cartes de la Rétrospective.
+- **13.3 (remplacé le 29/11/2026) :** la case « À reporter » et le tableau « Sommes dues » sont supprimés de la Rétrospective.
 - **13.4 :** enregistrement automatique et immédiat ; le bouton « Enregistrer » confirme « Tout est enregistré ».
 - **13.5 :** tarifs de 30 € à 150 € par pas de 5 €, plus « Autre montant ».
 - **13.6 :** une séance par semaine ; la fréquence fixe les semaines au cabinet, les autres se font par téléphone. Les détails a à f sont tranchés (voir section 5).

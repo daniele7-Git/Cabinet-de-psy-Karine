@@ -76,13 +76,6 @@ export async function rendre(ctx) {
       axeTitre: 'Euros', graduations: (m) => Math.max(10, Math.ceil(m / 10) * 10), pas: (m) => (m > 100 ? Math.ceil(m / 80) * 10 : 10), formater: { axe: (v) => v + ' €', valeur: (v, sr) => decimal2(v) + (sr.unite || '') }, hauteur: 320 }),
     legende([{ couleur: '#10a083', libelle: 'Rendement horaire (€/h)' }, { couleur: '#cdaa45', libelle: 'Revenu moyen par séance (€)' }]));
 
-  const dues = h('section', { class: 'carte graphique', 'aria-label': 'Sommes dues' },
-    h('h2', { texte: 'Sommes dues' }),
-    R.sommesDues.length ? h('table', { class: 'tab tab-dues' },
-      h('thead', {}, h('tr', {}, h('th', { texte: 'Patient' }), h('th', { class: 'n', texte: 'Somme due' }), h('th', { class: 'c', texte: 'À reporter' }))),
-      h('tbody', {}, R.sommesDues.map(d => h('tr', {}, h('td', {}, h('span', { class: 'nom-gras', texte: d.nom }), ' ' + d.prenom), h('td', { class: 'n montant-du', texte: euro(d.du) }),
-        h('td', { class: 'c' }, h('input', { type: 'checkbox', class: 'rond', checked: d.reporte, 'aria-label': `Reporter la somme due de ${d.nom} ${d.prenom} à la semaine suivante`, on: { click: async (e) => { e.preventDefault(); try { await post('/api/retrospective/reporter', { lundi: R.lundi, patientId: d.patientId, reporte: !d.reporte }); ctx.rafraichir(); } catch (er) { toast(er.message, true); } } } })))))) : h('p', { class: 'info-semaine', texte: 'Aucune somme due cette semaine.' }));
-
   const nav = [
     h('button', { class: 'pastille', type: 'button', texte: '‹', 'aria-label': 'Semaine précédente', on: { click: () => { lundiAffiche = decaler(R.lundi, -7); ctx.rafraichir(); } } }),
     h('button', { class: 'pastille' + (R.lundi === lundiDe(ref) ? ' actif' : ''), type: 'button', texte: 'Cette semaine', on: { click: () => { lundiAffiche = lundiDe(ref); ctx.rafraichir(); } } }),
@@ -91,6 +84,6 @@ export async function rendre(ctx) {
   ];
   return page({
     titre: R.titre, icone: 'horloge', sousTitre: R.sousTitre, actions: nav,
-    contenu: [cartes, h('div', { class: 'graphiques' }, g1, g2, dues)], bas: null
+    contenu: [cartes, h('div', { class: 'graphiques' }, g1, g2)], bas: null
   });
 }
