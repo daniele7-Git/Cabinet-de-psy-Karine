@@ -9,7 +9,7 @@ function dateOrdonnance(iso) { return `${iso.slice(8, 10)} / ${iso.slice(5, 7)} 
 export function construireOrdonnance({ date, nom, prenom, lignes }) {
   return h('div', { class: 'ordonnance' },
     h('img', { class: 'o-entete', src: '/assets/ordo-entete.png', alt: 'En-tête du Dr Patrick LAMBOULEY' }),
-    h('div', { class: 'o-date' }, h('div', { class: 'jour', texte: dateOrdonnance(date) }), h('div', { html: null }, ' '), h('div', {}, ' '), h('div', {}, h('strong', { texte: nom }), ' ' + prenom)),
+    h('div', { class: 'o-date' }, h('div', { class: 'jour', texte: dateOrdonnance(date) }), h('div', {}, ' '), h('div', {}, ' '), h('div', {}, h('strong', { texte: nom }), ' ' + prenom)),
     h('div', { class: 'o-titre' }, h('span', { texte: 'Ordonnance' })),
     h('div', { class: 'o-traitements' }, h('ul', {}, lignes.map(l => h('li', { texte: l })))),
     h('img', { class: 'o-rpps', src: '/assets/ordo-rpps.png', alt: 'N° RPPS' }),

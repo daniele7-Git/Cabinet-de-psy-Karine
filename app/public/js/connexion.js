@@ -39,6 +39,7 @@ export function ecranConnexion(racine, etat, { surOuvert }) {
     h('label', { for: 'mdp', texte: 'Mot de passe' }), entreeMdp,
     creation ? [h('label', { for: 'conf', texte: 'Confirmer le mot de passe' }), entreeConf, h('p', { class: 'mention', texte: '10 caractères au minimum. Choisissez une phrase facile à retenir.' })] : null,
     creation ? null : h('button', { class: 'oublie', type: 'button', texte: 'Mot de passe oublié →', on: { click: () => motDePasseOublie(surOuvert) } }),
+    creation ? h('button', { class: 'oublie', type: 'button', texte: 'Importer une sauvegarde →', on: { click: () => importer(surOuvert) } }) : null,
     msg, bouton,
     h('p', { class: 'mention', texte: 'Accès réservé · données de santé confidentielles' }),
     etat.identifiantsDemo ? h('div', { class: 'aide-demo' }, h('b', { texte: 'Mode démonstration. ' }), `Identifiant : ${etat.identifiantsDemo.email} · mot de passe : ${etat.identifiantsDemo.motDePasse}`) : null
@@ -91,4 +92,36 @@ function motDePasseOublie(surOuvert) {
     ]
   });
   return f;
+}
+
+function importer(surOuvert) {
+  const fichier = h('input', { class: 'entree', id: 'imp-fichier', type: 'file', accept: '.cabinet,application/octet-stream', style: { height: 'auto', padding: '8px' } });
+  const mdpExport = h('input', { class: 'entree', id: 'imp-mdp-export', type: 'password', autocomplete: 'off' });
+  const email = h('input', { class: 'entree', id: 'imp-email', type: 'email', autocomplete: 'username' });
+  const mdp = h('input', { class: 'entree', id: 'imp-mdp', type: 'password', autocomplete: 'new-password' });
+  const msg = h('div', { class: 'msg-erreur', role: 'alert' });
+  fenetre({
+    titre: 'Importer une sauvegarde',
+    corps: [
+      h('p', { texte: "Choisissez le fichier exporté depuis l'autre ordinateur, saisissez son mot de passe d'export, puis créez l'identifiant et le mot de passe de cet ordinateur." }),
+      h('div', { class: 'champ' }, h('label', { for: 'imp-fichier', texte: "Fichier d'export (.cabinet)" }), fichier),
+      h('div', { class: 'champ' }, h('label', { for: 'imp-mdp-export', texte: "Mot de passe d'export" }), mdpExport),
+      h('div', { class: 'champ' }, h('label', { for: 'imp-email', texte: 'Identifiant de cet ordinateur (e-mail)' }), email),
+      h('div', { class: 'champ' }, h('label', { for: 'imp-mdp', texte: 'Mot de passe de cet ordinateur (10 caractères minimum)' }), mdp),
+      msg
+    ],
+    boutons: (fermer) => [
+      h('button', { class: 'btn blanc', type: 'button', texte: 'Annuler', on: { click: fermer } }),
+      h('button', { class: 'btn vert', type: 'button', texte: 'Importer', on: { click: async () => {
+        msg.textContent = '';
+        const f = fichier.files && fichier.files[0];
+        if (!f) { msg.textContent = "Choisissez le fichier d'export."; return; }
+        try {
+          const contenu = await f.text();
+          const r = await post('/api/import', { contenu, motDePasseExport: mdpExport.value, email: email.value, motDePasse: mdp.value });
+          fermer(); montrerCleSecours(r.cleSecours, surOuvert);
+        } catch (e) { msg.textContent = e.message; }
+      } } })
+    ]
+  });
 }

@@ -1,4 +1,4 @@
-// Fabrique d'éléments : aucun innerHTML, tout le texte passe par textContent.
+// Fabrique d'éléments : le texte passe toujours par textContent, jamais par du HTML brut.
 const SVG = 'http://www.w3.org/2000/svg';
 
 export function h(tag, props, ...enfants) {

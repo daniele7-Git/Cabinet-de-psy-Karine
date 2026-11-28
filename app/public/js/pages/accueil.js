@@ -48,7 +48,7 @@ export async function rendre(ctx) {
     c.articles.map(a => h('div', { class: 'article' }, h('h4', { texte: a.titre }), h('p', { texte: a.resume }),
       h('a', { class: 'lire', href: c.lien, target: '_blank', rel: 'noopener noreferrer', texte: 'Lire l\'article →' }))));
   const actus = h('section', { class: 'carte actualites', 'aria-label': 'Actualités' }, h('h2', { texte: 'Actualités' }), h('div', { class: 'colonnes' }, ACTUALITES.map(colonne)),
-    h('p', { class: 'info-semaine', id: 'info-internet', hidden: true, texte: 'Les liens ouvrent des sites externes : ils demandent une connexion Internet.' }));
+    navigator.onLine === false ? h('p', { class: 'info-semaine', texte: "Pas de connexion Internet : les liens ne s'ouvriront pas." }) : null);
 
   const aj = A.aujourdhui;
   const ouvrirDettes = () => fenetre({
@@ -72,6 +72,6 @@ export async function rendre(ctx) {
       h('div', { class: 'filet-dore' }),
       h('p', { class: 'cabinet', texte: 'Cabinet de Psychiatrie & Psychanalyse' }),
       h('img', { src: '/assets/illustration-accueil.jpeg', alt: '' })),
-    h('div', { class: 'contenu' }, avert, carteSemaine, h('div', { class: 'rangee-basse' }, actus, carteAuj)),
-    h('div', { class: 'zone-bas' }));
+    h('div', { class: 'contenu' }, carteSemaine, h('div', { class: 'rangee-basse' }, actus, carteAuj)),
+    h('div', { class: 'zone-bas' }, avert));
 }

@@ -197,12 +197,14 @@ table.consult th, table.consult td { padding-left: 12px; padding-right: 12px; }
 .total-bas { text-align: right; font: bold 17px var(--sans); color: var(--texte); }
 
 /* ---------- Fiche médicale ---------- */
-.fiche { width: min(1331px, 100%); padding: 20px 26px 22px; position: relative; }
+.fiche { width: min(1331px, 100%); padding: 16px 26px 16px; position: relative; }
+.fiche .entree { height: 34px; }
+.fiche .champ { gap: 2px; }
 .fiche h2.titre-fiche { margin: 0; font: bold 30px var(--serif); color: #0f2a45; }
 .fiche .proto { color: var(--gris); font-size: 16px; margin: 4px 0 0; }
 .fiche .boutons-fiche { position: absolute; right: 26px; top: 22px; display: flex; gap: 12px; }
-.bloc-titre { display: inline-block; background: var(--beige-onglet); border-radius: 18px 18px 0 0; padding: 8px 24px; font: bold 26px var(--sans); letter-spacing: -1px; color: var(--nuit); margin: 12px 0 -1px; position: relative; }
-.bloc-corps { background: #fff; border: 1px solid var(--bord); border-radius: 0 14px 14px 14px; padding: 12px 12px 10px; }
+.bloc-titre { display: inline-block; background: var(--beige-onglet); border-radius: 18px 18px 0 0; padding: 6px 24px; font: bold 24px var(--sans); letter-spacing: -1px; color: var(--nuit); margin: 8px 0 -1px; position: relative; }
+.bloc-corps { background: #fff; border: 1px solid var(--bord); border-radius: 0 14px 14px 14px; padding: 8px 12px 8px; }
 .rangee-haut { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 0 20px; align-items: start; }
 .grille-ident { display: grid; grid-template-columns: 1.7fr 1fr 1.3fr; gap: 8px 14px; }
 .grille-conso { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
