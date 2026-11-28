@@ -295,7 +295,19 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 - **Nom** (obligatoire).
 - **Prénom** (obligatoire).
 - **Téléphone** (obligatoire, format français contrôlé).
-- **N° Sécurité sociale** (obligatoire) : sur la maquette, c'est **un seul champ** large. Le site accepte 15 chiffres, ajoute les espaces tout seul pour la lecture, et contrôle la clé.
+- **N° Sécurité sociale** (obligatoire) : affiché en **15 petites cases d'un caractère**, groupées par de petits traits de séparation, comme sur l'exemple fourni par Danny le 28/11/2026 (il remplace le champ unique de la maquette) :
+
+  | Groupe | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+  |---|---|---|---|---|---|---|---|
+  | Cases | 1 | 2 | 2 | 2 | 3 | 3 | 2 |
+  | Exemple | 1 | 54 | 02 | 50 | 025 | 005 | 72 |
+  | Sens | sexe | année | mois | département | commune | ordre | clé |
+
+  - on tape au clavier ; le curseur passe **tout seul à la case suivante**, et la touche « Retour arrière » revient à la case précédente ;
+  - on peut aussi **coller** un numéro entier : les espaces sont ignorés et les cases se remplissent ;
+  - seuls les **chiffres** sont acceptés ; exception : les départements de Corse, « 2A » et « 2B », acceptent la lettre A ou B dans la case concernée ;
+  - la **clé** (les 2 dernières cases) est contrôlée à partir des 13 premiers chiffres (clé = 97 − le reste de la division par 97) ; en cas d'erreur, les cases sont encadrées en rouge, avec un message ;
+  - les 15 cases tiennent sur une seule ligne dans la fenêtre de la fiche, à la place du champ large.
 - **Mutuelle** (obligatoire) : cases Oui / Non, une seule possible.
 - **E-mail** (facultatif, format contrôlé).
 
