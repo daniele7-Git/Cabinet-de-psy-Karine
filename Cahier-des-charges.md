@@ -43,6 +43,7 @@ Version 2 — 26 novembre 2026. Réécrite à partir des 8 maquettes (Connexion,
   - au milieu, dans l'ordre : Accueil, Agenda, Consultations, Patients, Comptabilité, Rétrospective hebdo. L'élément actif est sur fond vert ;
   - en bas : un lien « Verrouiller » qui verrouille immédiatement. La mention « Prototype local · données fictives » n'apparaît que dans le mode DÉMO.
 - **En-tête de page :** icône dorée, grand titre, sous-titre gris, boutons d'action à droite.
+- **Règle d'or de l'en-tête (Danny, 28/11/2026) :** dans la partie beige, le titre et le sous-titre de chaque page doivent tenir **au-dessus du trait doré** du haut du menu bleu nuit, c'est-à-dire que leur bas ne descend jamais plus bas que ce trait. Le contenu de la page (cartes, tableaux, graphiques) commence au niveau de ce trait ou en dessous. Cette hauteur est la même sur toutes les pages. Si un titre ou un sous-titre est trop long, il est raccourci ou réduit, jamais passé à la ligne au-delà du trait.
 - **Tableaux :**
   - en-têtes en petites capitales grises sur fond beige ;
   - défilement interne quand la liste est longue ;
