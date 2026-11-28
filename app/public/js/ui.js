@@ -94,10 +94,11 @@ export function toast(message, erreur = false) {
 }
 
 // Impression : on construit le contenu dans #impression, puis on lance l'impression du navigateur.
-export function imprimer(noeud) {
+export function imprimer(noeud, { pleinePage = false } = {}) {
   const zone = document.getElementById('impression');
   monter(zone, noeud);
-  const nettoyer = () => { monter(zone); window.removeEventListener('afterprint', nettoyer); };
+  zone.className = pleinePage ? 'pleine-page' : '';
+  const nettoyer = () => { monter(zone); zone.className = ''; window.removeEventListener('afterprint', nettoyer); };
   window.addEventListener('afterprint', nettoyer);
   window.print();
 }

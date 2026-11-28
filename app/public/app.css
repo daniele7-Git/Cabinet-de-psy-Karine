@@ -255,8 +255,10 @@ input.reglement { width: 110px; height: 36px; text-align: right; padding: 0 10px
 /* ---------- Impression ---------- */
 #impression { display: none; }
 @media print {
-  @page { size: A4 portrait; margin: 12mm; }
+  @page { size: A4 portrait; margin: 0; }
   body { background: #fff; }
+  #impression { padding: 12mm; }
+  #impression.pleine-page { padding: 0; }
   #app { display: none !important; }
   #impression { display: block !important; }
   .voile, .toast { display: none !important; }
@@ -264,11 +266,9 @@ input.reglement { width: 110px; height: 36px; text-align: right; padding: 0 10px
   .impr-sous { color: #444; margin: 0 0 12px; font-size: 13px; }
   #impression table.tab th { position: static; }
 }
-@page ordonnance { size: A4 portrait; margin: 0; }
-@media print { #impression .ordonnance { page: ordonnance; } }
 
 /* ---------- Ordonnance (A4) ---------- */
-.ordonnance { position: relative; width: 210mm; height: 297mm; background: #fff; color: #1f3f93; font-family: "Times New Roman", Times, serif; overflow: hidden; }
+.ordonnance { position: relative; width: 210mm; height: 296mm; background: #fff; color: #1f3f93; font-family: "Times New Roman", Times, serif; overflow: hidden; }
 .ordonnance .o-entete { position: absolute; top: 17.5mm; left: 15mm; width: 61.4mm; height: 46.1mm; }
 .ordonnance .o-date { position: absolute; top: 22mm; right: 25mm; font-size: 13pt; line-height: 1.5; text-align: left; }
 .ordonnance .o-date .jour { margin-top: 1.5em; }

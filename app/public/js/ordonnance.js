@@ -35,7 +35,7 @@ export async function ouvrirOrdonnance(patientId, { selection } = {}) {
     corps: h('div', { class: 'ordonnance-zone' }, apercu, h('div', {}, h('p', { class: 'info-semaine', texte: 'Cochez les traitements à imprimer. Ils sont écrits dans l\'ordre de leur numéro, sans chiffre devant. La signature se fait à la main.' }), h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } }, cases))),
     boutons: (fermer) => [
       h('button', { class: 'btn blanc', type: 'button', texte: 'Fermer', on: { click: fermer } }),
-      h('button', { class: 'btn vert', type: 'button', texte: 'Imprimer / PDF', on: { click: () => imprimer(page()) } })
+      h('button', { class: 'btn vert', type: 'button', texte: 'Imprimer / PDF', on: { click: () => imprimer(page(), { pleinePage: true }) } })
     ]
   });
 }

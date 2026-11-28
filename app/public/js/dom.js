@@ -21,7 +21,9 @@ function appliquer(el, props) {
     else if (k === 'on') for (const [evt, fn] of Object.entries(v)) el.addEventListener(evt, fn);
     else if (k === 'data') for (const [d, val] of Object.entries(v)) el.dataset[d] = val;
     else if (k === 'style') for (const [p, val] of Object.entries(v)) el.style.setProperty(p.startsWith('--') ? p : p.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase()), val);
-    else if (k === 'value' || k === 'checked' || k === 'disabled' || k === 'selected') el[k] = v;
+    else if (k === 'value') { el.value = v; el.setAttribute('value', String(v)); }
+    else if (k === 'checked' || k === 'selected') { el[k] = v; el.setAttribute(k, ''); }
+    else if (k === 'disabled') el.disabled = v;
     else el.setAttribute(k, v === true ? '' : String(v));
   }
 }

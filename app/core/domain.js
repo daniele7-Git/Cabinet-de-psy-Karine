@@ -129,13 +129,16 @@ function ajouterRdv(db, { patientId, date, heure, lieu, repeter }, aujourdhui) {
   db.series.push(serie);
   // La première séance est au cabinet, puis le rythme s'applique (règle 13.6).
   prolongerSeries(db, aujourdhui || date);
-  return { serie, rdv: db.rdvs.find(r => r.serieId === serie.id && r.indexSemaine === 0) };
+  const premier = db.rdvs.find(r => r.serieId === serie.id && r.indexSemaine === 0);
+  if (!premier) { db.series.pop(); throw ERREUR('DATE', 'Choisissez une date dans les 6 prochains mois pour une série'); }
+  return { serie, rdv: premier };
 }
 // Crée les séances manquantes de chaque série, jusqu'à 6 mois après `aujourdhui`.
 function prolongerSeries(db, aujourdhui) {
   const horizon = D.ajouterMois(aujourdhui, 6);
   for (const s of db.series) {
-    if (s.arret) continue;
+    const pt = db.patients.find(x => x.id === s.patientId);
+    if (s.arret || !pt || pt.archive) continue; // pas de nouvelles séances pour un patient archivé
     const dejaFaits = new Set(db.rdvs.filter(r => r.serieId === s.id).map(r => r.indexSemaine));
     for (let k = 0; ; k++) {
       const date = D.ajouterJours(s.debut, 7 * k);

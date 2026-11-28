@@ -208,3 +208,21 @@ test('arrondis monétaires : pas de dérive flottante', () => {
   Dm.enregistrerReglement(db, 1, 0.1, '2026-11-27'); Dm.enregistrerReglement(db, 1, 0.2, '2026-11-27');
   assert.strictEqual(Dm.soldePatientEuros(db, 1), 99.69);
 });
+
+test('série trop éloignée refusée, sans laisser de série vide', () => {
+  const db = base(); Dm.creerPatient(db, donnees());
+  assert.throws(() => Dm.ajouterRdv(db, { patientId: 1, date: '2027-12-06', heure: '10:00', lieu: 'cabinet', repeter: true }, '2026-11-23'), (e) => e.code === 'DATE');
+  assert.strictEqual(db.series.length, 0);
+  assert.strictEqual(db.rdvs.length, 0);
+});
+test('un patient archivé ne reçoit plus de nouvelles séances de série', () => {
+  const db = base(); Dm.creerPatient(db, donnees());
+  Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-23', heure: '10:00', lieu: 'cabinet', repeter: true }, '2026-11-23');
+  const n = db.rdvs.length;
+  Dm.archiverPatient(db, 1, true);
+  Dm.prolongerSeries(db, '2027-06-01');
+  assert.strictEqual(db.rdvs.length, n);
+  Dm.archiverPatient(db, 1, false);
+  Dm.prolongerSeries(db, '2027-06-01');
+  assert.ok(db.rdvs.length > n);
+});
