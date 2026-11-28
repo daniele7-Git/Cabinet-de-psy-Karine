@@ -76,7 +76,7 @@ export function fenetre({ titre, corps, boutons, classe = '', fermable = true, o
 export function confirmer(message, { oui = 'Confirmer', non = 'Annuler', danger = false } = {}) {
   return new Promise((resolve) => {
     fenetre({
-      titre: 'Confirmation', corps: h('p', { texte: message }), fermable: true,
+      titre: 'Confirmation', classe: 'confirmation', corps: h('p', { texte: message }), fermable: true,
       onFermer: () => resolve(false),
       boutons: (fermer) => [
         h('button', { class: 'btn ' + (/^Annuler/.test(non) ? 'annuler' : 'blanc'), type: 'button', texte: non, on: { click: () => fermer() } }),
