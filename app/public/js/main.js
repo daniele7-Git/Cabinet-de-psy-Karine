@@ -47,6 +47,25 @@ export async function afficher(conserverDefilement = true) {
   }
 }
 
+let versionPagesChargee = null;
+let pagesObsoletesAffichees = false;
+// Les fichiers des pages ont changé depuis l'ouverture de cet onglet : proposer d'actualiser.
+function verifierVersionPages(e) {
+  if (!e || !e.versionPages) return;
+  if (versionPagesChargee === null) { versionPagesChargee = e.versionPages; return; }
+  if (e.versionPages === versionPagesChargee || pagesObsoletesAffichees) return;
+  if (!e.etat || e.etat !== 'ouvert') { location.reload(); return; }
+  pagesObsoletesAffichees = true;
+  fenetre({
+    titre: 'Pages mises à jour', classe: 'confirmation', onFermer: () => { pagesObsoletesAffichees = false; },
+    corps: [h('p', { texte: 'Les pages du site ont été mises à jour. Actualisez pour afficher la dernière version.' })],
+    boutons: (fermer) => [
+      h('button', { class: 'btn blanc', type: 'button', texte: 'Plus tard', on: { click: fermer } }),
+      h('button', { class: 'btn vert', type: 'button', texte: 'Actualiser maintenant', on: { click: () => location.reload() } })
+    ]
+  });
+}
+
 let miseAJourAffichee = false;
 // Le code du serveur a changé : il faut le redémarrer pour qu'il soit synchronisé avec les pages.
 function afficherMiseAJour() {
@@ -76,6 +95,7 @@ surCodeObsolete(() => afficherMiseAJour());
 
 async function ouvrirSession() {
   etat = await get('/api/etat');
+  verifierVersionPages(etat);
   if (etat.etat !== 'ouvert') afficherConnexion();
   else {
     if (!location.hash) location.hash = '#/accueil';
@@ -101,7 +121,7 @@ window.addEventListener('hashchange', () => { if (etat && etat.etat === 'ouvert'
 for (const evt of ['pointerdown', 'keydown', 'wheel', 'touchstart']) window.addEventListener(evt, () => { derniereActivite = Date.now(); activiteDepuisPing = true; }, { passive: true });
 
 // Vérifie toutes les minutes si le site a été mis à jour.
-setInterval(async () => { try { const e = await get('/api/etat'); if (e.miseAJour) { if (etat) { etat.miseAJour = true; etat.redemarrageAuto = e.redemarrageAuto; } afficherMiseAJour(); } } catch { /* serveur arrêté ou verrouillé */ } }, 60000);
+setInterval(async () => { try { const e = await get('/api/etat'); verifierVersionPages(e); if (e.miseAJour) { if (etat) { etat.miseAJour = true; etat.redemarrageAuto = e.redemarrageAuto; } afficherMiseAJour(); } } catch { /* serveur arrêté ou verrouillé */ } }, 20000);
 
 // Verrouillage côté écran : l'écran est vidé dès que le délai est écoulé.
 setInterval(async () => {

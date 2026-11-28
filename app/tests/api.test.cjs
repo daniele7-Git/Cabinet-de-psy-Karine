@@ -270,3 +270,11 @@ test('synchronisation : empreinte du code, mise à jour détectée, redémarrage
     assert.strictEqual(r.statut, 409); // hors lanceur : jamais d'arrêt du serveur
   } finally { await app.arreter(); }
 });
+test('versionPages : change quand un fichier des pages change', async () => {
+  const { app, client } = await demarrer();
+  try {
+    const a = (await client.appel('GET', '/api/etat')).json.versionPages;
+    assert.match(a, /^[0-9a-f]{40}$/);
+    assert.strictEqual((await client.appel('GET', '/api/etat')).json.versionPages, a);
+  } finally { await app.arreter(); }
+});

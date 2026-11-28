@@ -30,14 +30,14 @@ function dossierSauvegardes(demo) {
 }
 
 // Empreinte du code du serveur : change dès qu'un fichier de core/ ou server/ est modifié.
-function empreinteCode(dossiers) {
+function empreinteCode(dossiers, extensions = ['.js']) {
   const h = crypto.createHash('sha1');
   const parcourir = (d) => {
     if (!fs.existsSync(d)) return;
     for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
       const p = path.join(d, e.name);
       if (e.isDirectory()) parcourir(p);
-      else if (e.name.endsWith('.js')) { const st = fs.statSync(p); h.update(`${p}:${st.size}:${Math.round(st.mtimeMs)};`); }
+      else if (extensions.some(x => e.name.endsWith(x))) { const st = fs.statSync(p); h.update(`${p}:${st.size}:${Math.round(st.mtimeMs)};`); }
     }
   };
   dossiers.forEach(parcourir);
@@ -75,7 +75,7 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
   function etatPublic() {
     const existe = Store.existe(fichier);
     // miseAJour : le code a changé depuis le démarrage du serveur ; il faut redémarrer pour rester synchronisé avec les pages.
-    const base = { demo, delaiVerrouillage, port, identifiantsDemo: demo ? DEMO : undefined, miseAJour: empreinteCode(DOSSIERS_CODE) !== etat.codeDemarrage, redemarrageAuto: process.env.CABINET_RELANCE === '1' };
+    const base = { versionPages: empreinteCode([publicDir], ['.js', '.css', '.html', '.png', '.jpeg', '.jpg', '.webp']), demo, delaiVerrouillage, port, identifiantsDemo: demo ? DEMO : undefined, miseAJour: empreinteCode(DOSSIERS_CODE) !== etat.codeDemarrage, redemarrageAuto: process.env.CABINET_RELANCE === '1' };
     if (!existe) return { ...base, etat: 'creation' };
     const email = Store.lireEntete(fichier).email;
     if (etat.session && etat.store) return { ...base, etat: 'ouvert', email, reference: etat.session.reference };

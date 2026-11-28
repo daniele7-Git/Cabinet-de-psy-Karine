@@ -21,6 +21,8 @@ La **première fois**, le site demande de créer le compte (identifiant, mot de 
 
 ## Mises à jour
 
+Quand les pages ont changé, une fenêtre « Pages mises à jour » propose **Actualiser maintenant** : cliquez dessus pour voir la dernière version sans rien perdre.
+
 Quand le site a été mis à jour pendant qu'il tourne, une fenêtre « Mise à jour installée » apparaît. Cliquez sur **Redémarrer maintenant** : le site se relance tout seul (via le lanceur) et la page se recharge. Il faut ensuite se reconnecter.
 
 ## Mode démonstration
