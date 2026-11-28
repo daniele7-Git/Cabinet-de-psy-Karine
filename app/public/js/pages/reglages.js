@@ -17,15 +17,15 @@ export async function rendre(ctx) {
   function dessinerPerso() {
     zone.replaceChildren(...perso.map((p, i) => h('div', { class: 'rang' },
       h('div', { class: 'champ' }, h('label', { texte: 'Nom' }), h('input', { class: 'entree', value: p.nom, on: { input: (e) => { p.nom = e.target.value; } } })),
-      h('div', { class: 'champ' }, h('label', { texte: 'Premier jour' }), h('input', { class: 'entree', type: 'date', value: p.debut, on: { input: (e) => { p.debut = e.target.value; } } })),
-      h('div', { class: 'champ' }, h('label', { texte: 'Dernier jour' }), h('input', { class: 'entree', type: 'date', value: p.fin, on: { input: (e) => { p.fin = e.target.value; } } })),
+      h('div', { class: 'champ' }, h('label', { texte: 'Premier jour' }), h('input', { class: 'entree', type: 'date', min: V.fenetre.debut, max: V.fenetre.fin, value: p.debut, on: { input: (e) => { p.debut = e.target.value; } } })),
+      h('div', { class: 'champ' }, h('label', { texte: 'Dernier jour' }), h('input', { class: 'entree', type: 'date', min: V.fenetre.debut, max: V.fenetre.fin, value: p.fin, on: { input: (e) => { p.fin = e.target.value; } } })),
       h('button', { class: 'btn rouge petit', type: 'button', texte: 'Retirer', on: { click: () => { perso.splice(i, 1); dessinerPerso(); } } }))));
   }
   dessinerPerso();
   const liste = h('ul', {}, V.periodes.map(p => h('li', { texte: `${p.nom} : du ${p.debut.slice(8)}/${p.debut.slice(5, 7)}/${p.debut.slice(0, 4)} au ${p.fin.slice(8)}/${p.fin.slice(5, 7)}/${p.fin.slice(0, 4)} inclus${p.verifie === 'indicatif' ? ' (dates indicatives, à confirmer)' : ''}` })));
   const blocVacances = h('section', { class: 'carte bloc-reglage' },
     h('h2', { texte: 'Vacances scolaires zone C' }),
-    h('p', { texte: 'Périodes connues. L\'hiver et le printemps de 2028 ne sont pas encore intégrés : ajoutez-les ici quand ils sont publiés (education.gouv.fr).' }), liste,
+    h('p', { texte: `Les vacances se règlent sur 2 années seulement : de ${V.fenetre.debut.slice(0, 4)} à ${V.fenetre.fin.slice(0, 4)}. Si une période manque ou si une date est à corriger, ajoutez-la ici (calendrier officiel : education.gouv.fr).` }), liste,
     h('h2', { texte: 'Périodes ajoutées', style: { marginTop: '14px' } }), zone,
     h('div', { class: 'rang' },
       h('button', { class: 'btn blanc petit', type: 'button', texte: '+ Ajouter une période', on: { click: () => { perso.push({ nom: 'Vacances', debut: '', fin: '' }); dessinerPerso(); } } }),

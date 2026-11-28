@@ -65,19 +65,21 @@ function vacancesDuJour(dateIso, periodes) {
 function prochaineVacance(dateIso, periodes) {
   return periodes.find(p => p.fin >= dateIso) || null;
 }
-// Avertit quand l'hiver ou le printemps de l'année scolaire à venir manque.
+// Les réglages des vacances ne portent que sur 2 années civiles : l'année en cours et la suivante.
+function fenetreVacances(dateIso) {
+  const y = Number(dateIso.slice(0, 4));
+  return { debut: D.vers(y, 1, 1), fin: D.vers(y + 1, 12, 31) };
+}
+// Avertit quand l'hiver ou le printemps manque, sur ces 2 années seulement.
 function avertissementsVacances(dateIso, periodes) {
-  const y = Number(dateIso.slice(0, 4)), m = Number(dateIso.slice(5, 7));
-  const debutAnnee = m >= 9 ? y : y - 1; // année scolaire en cours
+  const y = Number(dateIso.slice(0, 4));
   const manquantes = [];
-  for (const a of [debutAnnee, debutAnnee + 1]) {
-    const fin = D.vers(a + 1, 8, 31);
-    if (fin < dateIso) continue;
-    const entre = (mois) => periodes.some(p => p.debut >= D.vers(a + 1, mois, 1) && p.debut <= D.vers(a + 1, mois, 28));
-    if (!entre(2)) manquantes.push("Vacances d'hiver " + (a + 1));
-    if (!entre(4) && !entre(3)) manquantes.push('Vacances de printemps ' + (a + 1));
+  for (const a of [y, y + 1]) {
+    const entre = (mois) => periodes.some(p => p.debut >= D.vers(a, mois, 1) && p.debut <= D.vers(a, mois, 28));
+    if (D.vers(a, 2, 28) >= dateIso && !entre(2)) manquantes.push("Vacances d'hiver " + a);
+    if (D.vers(a, 4, 30) >= dateIso && !entre(4) && !entre(3)) manquantes.push('Vacances de printemps ' + a);
   }
   return manquantes;
 }
 
-module.exports = { paques, joursFeries, nomJourFerie, VACANCES_PAR_DEFAUT, periodesVacances, vacancesDuJour, prochaineVacance, avertissementsVacances };
+module.exports = { paques, joursFeries, nomJourFerie, VACANCES_PAR_DEFAUT, periodesVacances, vacancesDuJour, prochaineVacance, avertissementsVacances, fenetreVacances };

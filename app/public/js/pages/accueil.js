@@ -71,7 +71,7 @@ export async function rendre(ctx) {
       h('h1', { texte: 'Bienvenue, Dr Patrick LAMBOULEY' }),
       h('div', { class: 'filet-dore' }),
       h('p', { class: 'cabinet', texte: 'Cabinet de Psychiatrie & Psychanalyse' }),
-      h('img', { src: '/assets/illustration-accueil.jpeg', alt: '' })),
-    h('div', { class: 'contenu' }, carteSemaine, h('div', { class: 'rangee-basse' }, actus, carteAuj)),
+      h('img', { src: '/assets/illustration-accueil.png', alt: '' })),
+    h('div', { class: 'contenu contenu-accueil' }, carteSemaine, h('div', { class: 'rangee-basse' }, actus, carteAuj)),
     h('div', { class: 'zone-bas' }, avert));
 }

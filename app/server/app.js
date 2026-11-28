@@ -9,6 +9,7 @@ const { Store, ErreurStore, exporter, importer } = require('./crypto-store.js');
 const Backup = require('./backup.js');
 const { remplirDemo } = require('./seed-demo.js');
 const D = require('../core/dates.js');
+const C = require('../core/calendars.js');
 const M = require('../core/domain.js');
 const V = require('../core/views.js');
 
@@ -190,10 +191,15 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
     if (c.reporte === true) liste.add(id); else liste.delete(id);
     st.db.reglages.reportes[lundi] = [...liste]; return { ok: true };
   }));
-  route('GET', '/api/reglages/vacances', false, lire(null, (st) => ({ periodes: V.periodes(st.db), perso: st.db.reglages.vacancesPerso })));
+  route('GET', '/api/reglages/vacances', false, lire(null, (st) => {
+    const fen = C.fenetreVacances(etat.session.reference);
+    return { fenetre: fen, periodes: V.periodes(st.db).filter(p => p.fin >= fen.debut && p.debut <= fen.fin), perso: st.db.reglages.vacancesPerso };
+  }));
   route('POST', '/api/reglages/vacances', false, ecrire(null, (st, c) => {
+    const fen = C.fenetreVacances(etat.session.reference);
     const liste = (Array.isArray(c.periodes) ? c.periodes : []).map(p => ({ nom: String(p.nom || 'Vacances').slice(0, 60), debut: p.debut, fin: p.fin }));
     for (const p of liste) if (!D.estDate(p.debut) || !D.estDate(p.fin) || p.debut > p.fin) throw new ErreurHttp(400, 'Dates de vacances invalides');
+    for (const p of liste) if (p.debut < fen.debut || p.fin > fen.fin) throw new ErreurHttp(400, `Les vacances se règlent sur 2 années seulement : du ${fen.debut.slice(8)}/${fen.debut.slice(5, 7)}/${fen.debut.slice(0, 4)} au ${fen.fin.slice(8)}/${fen.fin.slice(5, 7)}/${fen.fin.slice(0, 4)}.`);
     st.db.reglages.vacancesPerso = liste; return { ok: true };
   }));
 

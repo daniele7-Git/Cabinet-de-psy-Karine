@@ -221,3 +221,17 @@ test('mode DÉMO : compte et jeu fictif préparés, noms préfixés DÉMO', asyn
     assert.ok(p.json.patients.every(x => x.nom === 'DÉMO'));
   } finally { await app.arreter(); }
 });
+test('vacances zone C : réglages limités à 2 années', async () => {
+  const { app, client } = await demarrer();
+  try {
+    await creerCompte(client);
+    let r = await client.appel('GET', '/api/reglages/vacances');
+    assert.deepStrictEqual(r.json.fenetre, { debut: '2026-01-01', fin: '2027-12-31' });
+    assert.ok(r.json.periodes.every(p => p.fin >= '2026-01-01' && p.debut <= '2027-12-31'));
+    r = await client.appel('POST', '/api/reglages/vacances', { periodes: [{ nom: 'Hiver 2029', debut: '2029-02-10', fin: '2029-02-25' }] });
+    assert.strictEqual(r.statut, 400);
+    r = await client.appel('POST', '/api/reglages/vacances', { periodes: [{ nom: 'Ajout', debut: '2027-06-01', fin: '2027-06-05' }] });
+    assert.strictEqual(r.statut, 200);
+    assert.strictEqual((await client.appel('GET', '/api/accueil')).json.avertissements.length, 0);
+  } finally { await app.arreter(); }
+});

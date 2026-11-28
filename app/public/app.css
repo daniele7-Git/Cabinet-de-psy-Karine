@@ -36,7 +36,7 @@ button { cursor: pointer; }
 .cache-ecran { position: absolute; left: -9999px; }
 
 /* ---------- Mise en page générale ---------- */
-.coque { display: grid; grid-template-columns: 294px minmax(0, 1fr); height: 100vh; min-height: 560px; }
+.coque { display: grid; grid-template-columns: 294px minmax(0, 1fr); height: 100vh; min-height: 520px; }
 .menu { position: relative; background: var(--nuit); color: #fff; font-family: var(--serif); }
 .menu-haut { position: absolute; left: 0; right: 0; top: 0; height: var(--bande-haute); }
 .menu-haut img { position: absolute; left: 30px; top: 36px; width: 44px; height: 53px; }
@@ -53,7 +53,7 @@ button { cursor: pointer; }
 .menu-bas a, .menu-bas button { color: #f0d98a; background: none; border: 0; padding: 0; text-align: left; text-decoration: underline; font: inherit; cursor: pointer; }
 .menu-bas .proto { color: #fff; }
 
-.principal { display: flex; flex-direction: column; height: 100vh; min-height: 560px; min-width: 0; overflow: hidden; }
+.principal { display: flex; flex-direction: column; height: 100vh; min-height: 520px; min-width: 0; overflow: hidden; }
 .entete { flex: none; position: relative; height: calc(var(--bande-haute) - 5px); padding: 14px 32px 0; }
 .entete .titre { display: flex; align-items: baseline; gap: 14px; margin: 0; font: bold 38px/1.15 var(--serif); color: var(--nuit); --cap: 0.7em; }
 .entete .titre svg { height: var(--cap); width: auto; flex: none; fill: none; stroke: var(--dore-icone); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
@@ -141,21 +141,22 @@ textarea.entree { height: 74px; padding: 8px 12px; resize: vertical; }
 .accueil-bandeau h1 { margin: 0; font: bold 34px/1.15 var(--serif); color: var(--nuit); white-space: nowrap; }
 .accueil-bandeau .filet-dore { width: 118px; height: 3px; background: var(--dore); margin: 6px 0 8px; }
 .accueil-bandeau .cabinet { margin: 0; font: italic 19px var(--serif); color: #333; }
-.accueil-bandeau img { position: absolute; right: 180px; top: 2px; height: 100px; width: auto; mix-blend-mode: multiply; }
-.tuiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; margin-top: 14px; }
-.tuile { border-radius: 16px; background: var(--tuile); padding: 22px 12px; min-height: 132px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-.tuile .grand { font: bold 34px var(--serif); color: var(--nuit); }
+.accueil-bandeau img { position: absolute; right: 200px; top: 2px; height: 100px; width: auto; }
+.tuiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-top: 8px; }
+.tuile { border-radius: 14px; background: var(--tuile); padding: 8px 10px; min-height: 92px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.tuile .grand { font: bold 28px var(--serif); color: var(--nuit); }
 .tuile.nuit { background: var(--nuit); color: #fff; gap: 2px; }
-.tuile.nuit .grand { color: #fff; font-size: 38px; line-height: 1; }
+.tuile.nuit .grand { color: #fff; font-size: 30px; line-height: 1; }
 .tuile.peche { background: var(--peche); }
 .tuile .petit { font-size: 12px; line-height: 1.3; color: #333; }
 .tuile .rdv { font: bold 18px var(--serif); }
-.carte-semaine { padding: 16px 16px 14px; }
+.carte-semaine { padding: 10px 16px 6px; flex: none; }
 .carte-semaine .t { display: flex; gap: 14px; align-items: baseline; }
 .carte-semaine .t span { color: #444; font-size: 17px; }
-.lien-carte { display: block; text-align: right; margin-top: 10px; color: var(--sauge-fonce); font-weight: bold; text-decoration: underline; background: none; border: 0; margin-left: auto; font-size: 14.5px; cursor: pointer; }
-.rangee-basse { display: grid; grid-template-columns: minmax(0, 3fr) minmax(250px, 1fr); gap: 22px; flex: none; }
-.actualites { padding: 16px 20px; }
+.lien-carte { display: block; text-align: right; margin-top: 4px; color: var(--sauge-fonce); font-weight: bold; text-decoration: underline; background: none; border: 0; margin-left: auto; font-size: 14.5px; cursor: pointer; }
+.contenu-accueil { overflow: hidden; gap: 12px; }
+.rangee-basse { display: grid; grid-template-columns: minmax(0, 3fr) minmax(250px, 1fr); gap: 16px; flex: 1; min-height: 0; }
+.actualites { padding: 12px 20px; overflow: auto; min-height: 0; }
 .actualites .colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 8px; }
 .actualites .col { padding: 0 20px 0 0; }
 .actualites .col + .col { border-left: 1px solid var(--bord); padding: 0 0 0 28px; }
@@ -165,9 +166,9 @@ textarea.entree { height: 74px; padding: 8px 12px; resize: vertical; }
 .article h4 { margin: 0 0 4px; font: bold 16.5px var(--sans); color: #345a28; }
 .article p { margin: 0; font-size: 13px; line-height: 1.4; color: #555; }
 .article .lire { display: block; text-align: right; margin-top: 4px; font-weight: bold; font-size: 13.5px; color: #111; }
-.aujourdhui { padding: 16px 16px 14px; display: flex; flex-direction: column; }
+.aujourdhui { padding: 12px 16px 10px; display: flex; flex-direction: column; overflow: auto; min-height: 0; }
 .aujourdhui .jour { font: bold 14.5px var(--serif); margin: 2px 0 10px; }
-.mini { display: flex; align-items: baseline; gap: 12px; border-radius: 14px; padding: 12px 16px; background: var(--tuile); margin-bottom: 10px; border: 0; width: 100%; text-align: left; font-size: 15px; }
+.mini { display: flex; align-items: baseline; gap: 12px; border-radius: 12px; padding: 8px 14px; background: var(--tuile); margin-bottom: 8px; border: 0; width: 100%; text-align: left; font-size: 15px; }
 .mini b { font: bold 26px var(--serif); color: var(--nuit); min-width: 22px; }
 .mini.peche { background: var(--peche); cursor: pointer; }
 .avertissement { background: #fff4d6; border: 1px solid #ecd48a; border-radius: 10px; padding: 8px 14px; font-size: 14px; }
@@ -285,3 +286,8 @@ input.reglement { width: 110px; height: 36px; text-align: right; padding: 0 10px
 .ordonnance-apercu .ordonnance { transform: scale(.7497); transform-origin: top left; }
 @media print { .ordonnance { margin: 0; box-shadow: none; } }
 .compta-corps { margin-bottom: -50px; }
+/* Écrans peu hauts : un seul article par revue, pour que tout l'Accueil tienne sans défilement */
+@media (max-height: 740px) {
+  .actualites .article:nth-of-type(n+2) { display: none; }
+  .accueil-bandeau h1 { font-size: 30px; }
+}
