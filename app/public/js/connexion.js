@@ -1,0 +1,94 @@
+// Page de connexion : première utilisation, connexion, mot de passe oublié (clé de secours).
+import { h, monter } from './dom.js';
+import { post } from './api.js';
+import { fenetre, imprimer } from './ui.js';
+
+export function ecranConnexion(racine, etat, { surOuvert }) {
+  const creation = etat.etat === 'creation';
+  let mode = creation ? 'creation' : 'connexion';
+  const msg = h('div', { class: 'msg-erreur', role: 'alert' });
+  const entreeEmail = h('input', { class: 'entree', type: 'email', id: 'email', autocomplete: 'username', placeholder: 'nom@exemple.fr', value: etat.email || '', 'aria-label': 'Identifiant' });
+  const entreeMdp = h('input', { class: 'entree', type: 'password', id: 'mdp', autocomplete: creation ? 'new-password' : 'current-password', placeholder: '••••••••', 'aria-label': 'Mot de passe' });
+  const entreeConf = h('input', { class: 'entree', type: 'password', id: 'conf', autocomplete: 'new-password', 'aria-label': 'Confirmation du mot de passe' });
+  const bouton = h('button', { class: 'btn btn-connexion', type: 'submit', texte: creation ? 'Créer mon compte' : 'Se connecter' });
+  if (etat.email) entreeEmail.readOnly = false;
+
+  async function envoyer(e) {
+    e.preventDefault();
+    msg.textContent = '';
+    bouton.disabled = true;
+    try {
+      if (creation) {
+        const r = await post('/api/creer', { email: entreeEmail.value, motDePasse: entreeMdp.value, confirmation: entreeConf.value });
+        montrerCleSecours(r.cleSecours, surOuvert);
+      } else {
+        await post('/api/connexion', { email: entreeEmail.value, motDePasse: entreeMdp.value });
+        surOuvert();
+      }
+    } catch (err) {
+      msg.textContent = err.message + (err.donnees && err.donnees.attente ? ` (${err.donnees.attente} s)` : '');
+      entreeMdp.value = ''; entreeMdp.focus();
+    } finally { bouton.disabled = false; }
+  }
+
+  const corps = [
+    h('h1', { texte: creation ? 'Créer le compte' : 'Connexion' }),
+    h('div', { class: 'filet' }),
+    h('p', { class: 'sous', texte: creation ? 'Première utilisation : choisissez votre identifiant et votre mot de passe.' : 'Espace personnel du cabinet' }),
+    h('label', { for: 'email', texte: 'Identifiant' }), entreeEmail,
+    h('label', { for: 'mdp', texte: 'Mot de passe' }), entreeMdp,
+    creation ? [h('label', { for: 'conf', texte: 'Confirmer le mot de passe' }), entreeConf, h('p', { class: 'mention', texte: '10 caractères au minimum. Choisissez une phrase facile à retenir.' })] : null,
+    creation ? null : h('button', { class: 'oublie', type: 'button', texte: 'Mot de passe oublié →', on: { click: () => motDePasseOublie(surOuvert) } }),
+    msg, bouton,
+    h('p', { class: 'mention', texte: 'Accès réservé · données de santé confidentielles' }),
+    etat.identifiantsDemo ? h('div', { class: 'aide-demo' }, h('b', { texte: 'Mode démonstration. ' }), `Identifiant : ${etat.identifiantsDemo.email} · mot de passe : ${etat.identifiantsDemo.motDePasse}`) : null
+  ];
+  monter(racine,
+    h('div', { class: 'connexion' },
+      h('img', { class: 'logo', src: '/assets/logo-cabinet.png', alt: 'Cabinet de psychiatrie et psychanalyse, Dr Patrick LAMBOULEY' }),
+      h('img', { class: 'vague', src: '/assets/vague.png', alt: '' }),
+      h('form', { class: 'carte-connexion', on: { submit: envoyer }, novalidate: true }, corps)));
+  (etat.email ? entreeMdp : entreeEmail).focus();
+}
+
+function montrerCleSecours(cle, surOuvert) {
+  const confirme = h('input', { type: 'checkbox', id: 'cle-notee' });
+  const suite = h('button', { class: 'btn vert', type: 'button', texte: 'Continuer', disabled: true, on: { click: () => { f.fermer(); surOuvert(); } } });
+  confirme.addEventListener('change', () => { suite.disabled = !confirme.checked; });
+  const f = fenetre({
+    titre: 'Votre clé de secours', fermable: false,
+    corps: [
+      h('p', { texte: 'Cette clé permet de retrouver vos données si vous oubliez le mot de passe. Elle ne sera plus jamais affichée.' }),
+      h('div', { class: 'cle-secours', texte: cle }),
+      h('p', { texte: 'Imprimez-la et rangez-la sous clé, loin de l\'ordinateur.' }),
+      h('label', { class: 'cb' }, confirme, 'J\'ai imprimé ou noté la clé et je l\'ai rangée en lieu sûr.')
+    ],
+    boutons: () => [
+      h('button', { class: 'btn blanc', type: 'button', texte: 'Imprimer la clé', on: { click: () => imprimer(h('div', {}, h('h1', { class: 'impr-titre', texte: 'Cabinet du Dr LAMBOULEY — clé de secours' }), h('p', { class: 'impr-sous', texte: 'À conserver sous clé. Elle permet de retrouver les données si le mot de passe est oublié.' }), h('div', { class: 'cle-secours', texte: cle }))) } }),
+      suite
+    ]
+  });
+}
+
+function motDePasseOublie(surOuvert) {
+  const cle = h('input', { class: 'entree', id: 'cle', autocomplete: 'off', placeholder: 'XXXX-XXXX-XXXX-XXXX-XXXX-XXXX' });
+  const nouveau = h('input', { class: 'entree', id: 'nouveau', type: 'password', autocomplete: 'new-password' });
+  const msg = h('div', { class: 'msg-erreur', role: 'alert' });
+  const f = fenetre({
+    titre: 'Mot de passe oublié',
+    corps: [
+      h('p', { texte: 'Saisissez la clé de secours imprimée à la création du compte, puis choisissez un nouveau mot de passe (10 caractères minimum).' }),
+      h('div', { class: 'champ' }, h('label', { for: 'cle', texte: 'Clé de secours' }), cle),
+      h('div', { class: 'champ' }, h('label', { for: 'nouveau', texte: 'Nouveau mot de passe' }), nouveau),
+      msg
+    ],
+    boutons: (fermer) => [
+      h('button', { class: 'btn blanc', type: 'button', texte: 'Annuler', on: { click: fermer } }),
+      h('button', { class: 'btn vert', type: 'button', texte: 'Changer le mot de passe', on: { click: async () => {
+        msg.textContent = '';
+        try { await post('/api/secours', { cleSecours: cle.value, nouveauMotDePasse: nouveau.value }); fermer(); surOuvert(); } catch (err) { msg.textContent = err.message; }
+      } } })
+    ]
+  });
+  return f;
+}

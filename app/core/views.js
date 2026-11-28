@@ -41,7 +41,7 @@ function agenda(db, lundi, aujourdhui) {
         rdvId: r.id, patientId: p.id, nom: p.nom, prenom: p.prenom,
         lieu: M.lieuAffiche(db, r, per), indisponible: r.presence === 'indisponible',
         etoiles: M.creancesAnterieures(db, p.id, r.date) + (reporteSemaine(db, D.lundiDe(D.ajouterJours(r.date, -7))).includes(p.id) ? 1 : 0),
-        serie: r.serieId !== null, statut: r.presence || null
+        serieId: r.serieId, statut: r.presence || null
       });
     }
     return {

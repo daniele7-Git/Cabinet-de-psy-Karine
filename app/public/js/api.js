@@ -1,0 +1,27 @@
+// Appels au serveur local. Un 401 « verrouillé » renvoie vers l'écran de connexion.
+export class ErreurApi extends Error {
+  constructor(message, statut, donnees) { super(message); this.statut = statut; this.donnees = donnees || {}; this.erreurs = (donnees && donnees.erreurs) || []; }
+}
+let auVerrouillage = () => {};
+export function surVerrouillage(fn) { auVerrouillage = fn; }
+
+export async function api(methode, chemin, corps) {
+  let res;
+  try {
+    res = await fetch(chemin, {
+      method: methode, credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-Cabinet': '1' },
+      body: corps === undefined ? undefined : JSON.stringify(corps)
+    });
+  } catch {
+    throw new ErreurApi('Le site ne répond plus. Vérifiez que la fenêtre noire du lanceur est toujours ouverte.', 0);
+  }
+  let donnees = null;
+  try { donnees = await res.json(); } catch { donnees = null; }
+  if (res.status === 401 && donnees && donnees.verrouille) { auVerrouillage(); throw new ErreurApi('Session verrouillée', 401, donnees); }
+  if (!res.ok) throw new ErreurApi((donnees && donnees.erreur) || 'Erreur inattendue', res.status, donnees);
+  return donnees;
+}
+export const get = (chemin) => api('GET', chemin);
+export const post = (chemin, corps) => api('POST', chemin, corps === undefined ? {} : corps);
+export const put = (chemin, corps) => api('PUT', chemin, corps);

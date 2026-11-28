@@ -1,0 +1,102 @@
+import { h, s, decimal2 } from '../dom.js';
+import { get, post } from '../api.js';
+import { page, toast, fenetre } from '../ui.js';
+import { ouvrirRendezVous } from '../rdv.js';
+import { ouvrirFiche } from '../fiche.js';
+import { ouvrirOrdonnance } from '../ordonnance.js';
+
+let jourAffiche = null;
+
+const TEXTE_SMS = [
+  'Bonjour.',
+  'J\'ai tenté de vous joindre aujourd\'hui, dans la perspective de notre rendez-vous habituel prévu ce jour.',
+  'Je vous serais reconnaissant de bien vouloir me confirmer, par retour de message, si notre rendez-vous est bien maintenu.',
+  'Dans l\'attente de votre retour.',
+  'Bien cordialement,',
+  '',
+  'Patrick LAMBOULEY'
+].join('\n');
+
+function numeroInternational(tel) {
+  const c = String(tel || '').replace(/\D/g, '');
+  return /^0[1-9]\d{8}$/.test(c) ? '+33' + c.slice(1) : null;
+}
+
+function iconeDossier() {
+  return s('svg', { viewBox: '0 0 26 24', width: 26, height: 24, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, s('path', { d: 'M2 5h8l2 3h12v12H2z' }), s('path', { d: 'M2 10h22' }));
+}
+function iconeCaducee() {
+  return s('svg', { viewBox: '0 0 26 28', width: 24, height: 26, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'aria-hidden': 'true' },
+    s('path', { d: 'M13 3v23' }), s('path', { d: 'M13 3c-3 0-6 2-9 1 2 3 5 3 9 3M13 3c3 0 6 2 9 1-2 3-5 3-9 3' }), s('path', { d: 'M8 11c6 0 6 5 0 5s-1 5 5 5M18 11c-6 0-6 5 0 5' }));
+}
+
+export function ouvrirSms(patient) {
+  const numero = numeroInternational(patient.telephone);
+  if (!numero) { toast('Numéro de téléphone manquant ou invalide : le SMS ne peut pas être préparé.', true); return; }
+  const lien = `sms:${numero}&body=${encodeURIComponent(TEXTE_SMS)}`;
+  fenetre({
+    titre: `SMS à ${patient.nom} ${patient.prenom}`,
+    corps: [
+      h('p', { texte: `Numéro : ${patient.telephone}. Vérifiez le message, puis envoyez-le depuis l'application Messages.` }),
+      h('div', { class: 'sms-bloc', texte: TEXTE_SMS }),
+      h('p', { class: 'info-semaine', texte: 'Sur le Mac du docteur, « Ouvrir Messages » prépare le message avec le numéro. Ailleurs, utilisez « Copier le message ».' })
+    ],
+    boutons: (fermer) => [
+      h('button', { class: 'btn blanc', type: 'button', texte: 'Copier le message', on: { click: async () => { try { await navigator.clipboard.writeText(TEXTE_SMS); toast('Message copié'); } catch { toast('Copie impossible : sélectionnez le texte à la main.', true); } } } }),
+      h('a', { class: 'btn vert', href: lien, role: 'button', style: { display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }, texte: 'Ouvrir Messages' }),
+      h('button', { class: 'btn', type: 'button', texte: 'Fermer', on: { click: fermer } })
+    ]
+  });
+}
+
+export async function rendre(ctx) {
+  const ref = ctx.etat.reference;
+  if (!jourAffiche) jourAffiche = ref;
+  const C = await get('/api/consultations?date=' + jourAffiche);
+
+  async function basculer(ligne, champ, valeur) {
+    const actuel = champ === 'presence' ? ligne.presence : ligne.paiement;
+    const nouveau = actuel === valeur ? null : valeur;
+    try {
+      await post('/api/statut', { rdvId: ligne.rdvId, champ, valeur: nouveau });
+      await ctx.rafraichir();
+      if (champ === 'presence' && nouveau === 'indisponible') ouvrirSms(ligne);
+    } catch (e) { toast(e.message, true); ctx.rafraichir(); }
+  }
+  const rond = (ligne, champ, valeur, libelle, desactive) => h('input', {
+    type: 'checkbox', class: 'rond', 'aria-label': `${libelle} — ${ligne.nom} ${ligne.prenom}`,
+    checked: (champ === 'presence' ? ligne.presence : ligne.paiement) === valeur, disabled: desactive,
+    on: { click: (e) => { e.preventDefault(); basculer(ligne, champ, valeur); } }
+  });
+
+  const corps = C.lignes.map((l) => {
+    const indispo = l.presence === 'indisponible';
+    const honore = l.presence === 'cabinet' || l.presence === 'distanciel';
+    return h('tr', {},
+      h('td', { class: 'nom-gras', texte: l.heure }),
+      h('td', {}, h('span', { class: 'nom-gras', texte: l.nom }), l.etoiles > 0 ? h('span', { class: 'etoiles', 'aria-label': `${l.etoiles} consultation(s) antérieure(s) due(s)`, texte: '✱'.repeat(Math.min(l.etoiles, 5)) }) : null),
+      h('td', { texte: l.prenom }),
+      h('td', { class: 'c' }, rond(l, 'presence', 'cabinet', 'Au cabinet', indispo)),
+      h('td', { class: 'c' }, rond(l, 'presence', 'distanciel', 'En distanciel', indispo)),
+      h('td', { class: 'c' }, rond(l, 'presence', 'indisponible', 'Indisponible → SMS', false)),
+      h('td', { class: 'c' }, rond(l, 'paiement', 'regle', 'Réglé', !honore)),
+      h('td', { class: 'c' }, rond(l, 'paiement', 'sus', 'En sus', !honore)),
+      h('td', { class: 'c', texte: l.solde ? decimal2(l.solde) : '' }),
+      h('td', { class: 'c' }, h('button', { class: 'btn lien', type: 'button', title: 'Ouvrir la fiche médicale', 'aria-label': `Dossier de ${l.nom} ${l.prenom}`, on: { click: () => ouvrirFiche({ id: l.patientId, surEnregistre: ctx.rafraichir }) } }, iconeDossier())),
+      h('td', { class: 'c' }, h('button', { class: 'btn lien', type: 'button', title: 'Ordonnance', 'aria-label': `Ordonnance de ${l.nom} ${l.prenom}`, on: { click: () => ouvrirOrdonnance(l.patientId) } }, iconeCaducee())));
+  });
+  const tableau = h('table', { class: 'tab consult' },
+    h('thead', {}, h('tr', {}, ['HEURE', 'NOM', 'PRÉNOM'].map(t => h('th', { texte: t })), ['Au cabinet', 'En distanciel', 'Indisponible → SMS', 'Réglé', 'En sus', 'Solde', 'Dossier', 'Prescription'].map(t => h('th', { class: 'c', texte: t })))),
+    h('tbody', {}, corps.length ? corps : h('tr', {}, h('td', { colspan: 11, class: 'vide-message', texte: 'Aucune consultation ce jour.' }))));
+
+  const boutons = h('div', { class: 'ligne-outils' },
+    h('div', { style: { display: 'flex', gap: '10px' }, role: 'group', 'aria-label': 'Jour de la semaine' }, C.boutonsJours.map(b => h('button', { class: 'pastille' + (b.actif ? ' actif' : ''), type: 'button', 'aria-pressed': b.actif ? 'true' : 'false', texte: b.libelle, on: { click: () => { jourAffiche = b.date; ctx.rafraichir(); } } }))),
+    h('button', { class: 'btn vert petit', type: 'button', texte: '+ Consultation', on: { click: () => ouvrirRendezVous({ date: C.date, surCree: ctx.rafraichir }) } }));
+
+  return page({
+    titre: C.titre, icone: 'liste', sousTitre: C.sousTitre,
+    actions: h('button', { class: 'btn', type: 'button', texte: 'Enregistrer', on: { click: () => toast('Tout est enregistré') } }),
+    contenu: [boutons, h('div', { class: 'cadre-tableau' }, tableau)],
+    bas: h('p', { texte: 'Les cases d\'une même colonne de statut sont exclusives. Cocher « Indisponible → SMS » bloque les autres cases de la ligne jusqu\'à ce qu\'elle soit décochée.' })
+  });
+}

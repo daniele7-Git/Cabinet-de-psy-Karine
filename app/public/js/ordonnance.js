@@ -1,0 +1,41 @@
+// Ordonnance A4 : en-tête du docteur, date, patient, traitements cochés.
+import { h } from './dom.js';
+import { get } from './api.js';
+import { fenetre, imprimer, toast } from './ui.js';
+
+function dateOrdonnance(iso) { return `${iso.slice(8, 10)} / ${iso.slice(5, 7)} / ${iso.slice(0, 4)}`; }
+
+// Construit la page. `lignes` = textes des traitements cochés, dans l'ordre de leur numéro, sans chiffre devant.
+export function construireOrdonnance({ date, nom, prenom, lignes }) {
+  return h('div', { class: 'ordonnance' },
+    h('img', { class: 'o-entete', src: '/assets/ordo-entete.png', alt: 'En-tête du Dr Patrick LAMBOULEY' }),
+    h('div', { class: 'o-date' }, h('div', { class: 'jour', texte: dateOrdonnance(date) }), h('div', { html: null }, ' '), h('div', {}, ' '), h('div', {}, h('strong', { texte: nom }), ' ' + prenom)),
+    h('div', { class: 'o-titre' }, h('span', { texte: 'Ordonnance' })),
+    h('div', { class: 'o-traitements' }, h('ul', {}, lignes.map(l => h('li', { texte: l })))),
+    h('img', { class: 'o-rpps', src: '/assets/ordo-rpps.png', alt: 'N° RPPS' }),
+    h('img', { class: 'o-am', src: '/assets/ordo-am.png', alt: 'N° AM et cachet' }));
+}
+
+export async function ouvrirOrdonnance(patientId, { selection } = {}) {
+  let fiche, etat;
+  try { [fiche, etat] = await Promise.all([get('/api/patients/' + patientId), get('/api/etat')]); } catch (e) { toast(e.message, true); return; }
+  const p = fiche.patient;
+  const textes = p.traitements || [];
+  const coches = new Set(selection || textes.map((t, i) => (t.trim() ? i : -1)).filter(i => i >= 0));
+  const apercu = h('div', { class: 'ordonnance-apercu' });
+  const cases = [0, 1, 2, 3].map(i => h('label', { class: 'cb' },
+    h('input', { type: 'checkbox', checked: coches.has(i), disabled: !textes[i] || !textes[i].trim(), on: { change: maj } }),
+    h('span', { texte: `Tr.n°${i + 1}` + (textes[i] && textes[i].trim() ? ' — ' + textes[i].trim().slice(0, 60) : ' (vide)') })));
+  function lignes() { return textes.map((t, i) => (cases[i].querySelector('input').checked && t.trim() ? t.trim() : null)).filter(Boolean); }
+  function page() { return construireOrdonnance({ date: etat.reference, nom: p.nom, prenom: p.prenom, lignes: lignes() }); }
+  function maj() { apercu.replaceChildren(page()); }
+  maj();
+  fenetre({
+    titre: `Ordonnance — ${p.nom} ${p.prenom}`, classe: 'ordonnance-fenetre',
+    corps: h('div', { class: 'ordonnance-zone' }, apercu, h('div', {}, h('p', { class: 'info-semaine', texte: 'Cochez les traitements à imprimer. Ils sont écrits dans l\'ordre de leur numéro, sans chiffre devant. La signature se fait à la main.' }), h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } }, cases))),
+    boutons: (fermer) => [
+      h('button', { class: 'btn blanc', type: 'button', texte: 'Fermer', on: { click: fermer } }),
+      h('button', { class: 'btn vert', type: 'button', texte: 'Imprimer / PDF', on: { click: () => imprimer(page()) } })
+    ]
+  });
+}

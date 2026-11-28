@@ -1,0 +1,56 @@
+import { h } from '../dom.js';
+import { get } from '../api.js';
+import { page, toast } from '../ui.js';
+import { ouvrirRendezVous, ouvrirModification } from '../rdv.js';
+
+let lundiAffiche = null;
+function decaler(iso, n) { const [y, m, d] = iso.split('-').map(Number); const t = new Date(Date.UTC(y, m - 1, d + n)); return t.toISOString().slice(0, 10); }
+function lundiDe(iso) { const [y, m, d] = iso.split('-').map(Number); const js = (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7; return decaler(iso, -js); }
+
+export async function rendre(ctx) {
+  const ref = ctx.etat.reference;
+  if (!lundiAffiche) lundiAffiche = lundiDe(ref);
+  const A = await get('/api/agenda?lundi=' + lundiAffiche);
+  const cetteSemaine = A.lundi === lundiDe(ref);
+
+  const grille = h('div', { class: 'grille-agenda', style: { 'grid-template-columns': '78px repeat(6, minmax(0, 1fr))' }, role: 'grid', 'aria-label': 'Agenda de la semaine' });
+  grille.append(h('div', { class: 'tete heure', texte: 'HEURE' }), ...A.jours.map(j => h('div', { class: 'tete', texte: j.titre, title: [j.ferie, j.vacances].filter(Boolean).join(' · ') || null })));
+  A.heures.forEach((heure) => {
+    grille.append(h('div', { class: 'cel heure', texte: heure }));
+    for (const j of A.jours) {
+      const existe = j.creneaux.includes(heure);
+      const cls = ['cel'];
+      if (!existe) cls.push('ferme'); else { if (j.ferie) cls.push('ferie'); else if (j.vacances) cls.push('vacances'); }
+      const cellule = h('div', { class: cls.join(' '), role: 'gridcell', 'aria-label': `${j.titre} ${heure}` });
+      for (const e of (j.etiquettes[heure] || [])) {
+        const classe = e.indisponible ? 'indispo' : e.lieu;
+        const texte = `${e.nom} ${e.prenom}` + (e.lieu === 'distanciel' ? ' (d)' : '') + (e.indisponible ? ' (Indisponible → SMS)' : '');
+        const b = h('button', { class: 'etiquette-rdv ' + classe, type: 'button', title: texte, on: { click: () => ouvrirModification({ rdvId: e.rdvId, nom: e.nom, prenom: e.prenom, date: j.date, heure, serie: e.serieId || null, statut: e.statut, surChange: ctx.rafraichir }) } }, texte);
+        if (e.etoiles > 0) b.append(h('span', { class: 'etoiles', 'aria-label': `${e.etoiles} consultation(s) due(s)`, texte: '✱'.repeat(Math.min(e.etoiles, 5)) }));
+        cellule.append(b);
+      }
+      grille.append(cellule);
+    }
+  });
+
+  const nav = h('div', { class: 'ligne-outils' },
+    h('div', { style: { display: 'flex', gap: '10px' } },
+      h('button', { class: 'pastille', type: 'button', texte: '‹ Semaine précédente', on: { click: () => { lundiAffiche = decaler(A.lundi, -7); ctx.rafraichir(); } } }),
+      h('button', { class: 'pastille' + (cetteSemaine ? ' actif' : ''), type: 'button', texte: 'Cette semaine', on: { click: () => { lundiAffiche = lundiDe(ref); ctx.rafraichir(); } } }),
+      h('button', { class: 'pastille', type: 'button', texte: 'Semaine suivante ›', on: { click: () => { lundiAffiche = decaler(A.lundi, 7); ctx.rafraichir(); } } })),
+    h('button', { class: 'btn vert petit', type: 'button', texte: '+ Rendez-vous', on: { click: () => ouvrirRendezVous({ date: ref, surCree: ctx.rafraichir }) } }));
+
+  const legende = h('div', { class: 'legende' },
+    h('span', {}, h('i', { class: 'pastille-couleur', style: { background: 'var(--cabinet)' } }), 'Au cabinet'),
+    h('span', {}, h('i', { class: 'pastille-couleur', style: { background: 'var(--distance)' } }), 'À distance (d)'),
+    h('span', {}, h('b', { class: 'etoiles', texte: '✱' }), 'Créance en sus'),
+    h('span', {}, h('i', { class: 'pastille-couleur', style: { background: 'repeating-linear-gradient(135deg,#e6e6e2 0 3px,#fff 3px 6px)' } }), 'Vacances (zone C)'),
+    h('span', {}, h('i', { class: 'pastille-couleur', style: { background: 'var(--ferie)' } }), 'Jour férié'));
+
+  return page({
+    titre: A.titre, icone: 'agenda', sousTitre: A.sousTitre,
+    actions: h('button', { class: 'btn', type: 'button', texte: 'Enregistrer', on: { click: () => toast('Tout est enregistré') } }),
+    contenu: [nav, h('div', { class: 'cadre-tableau' }, grille)],
+    bas: legende
+  });
+}
