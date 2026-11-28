@@ -8,8 +8,8 @@ function decaler(iso, n) { const [y, m, d] = iso.split('-').map(Number); return 
 function lundiDe(iso) { const [y, m, d] = iso.split('-').map(Number); const js = (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7; return decaler(iso, -js); }
 
 // Histogramme à 2 barres par jour (SVG, sans bibliothèque).
-function histogramme({ jours, series, axeTitre, graduations, formater, hauteur = 300, pas }) {
-  const L = 1180, H = hauteur, gauche = 78, droite = 16, haut = 26, bas = 34;
+function histogramme({ jours, series, axeTitre, graduations, formater, largeur = 640, hauteur = 380, pas }) {
+  const L = largeur, H = hauteur, gauche = 66, droite = 10, haut = 34, bas = 34;
   const max = Math.max(...jours.flatMap(j => series.map(sr => Number(j[sr.cle]) || 0)), 0);
   const maxAxe = graduations(max);
   const ticks = []; for (let v = 0; v <= maxAxe + 1e-9; v += pas(maxAxe)) ticks.push(v);
@@ -17,29 +17,47 @@ function histogramme({ jours, series, axeTitre, graduations, formater, hauteur =
   const svg = s('svg', { viewBox: `0 0 ${L} ${H}`, role: 'img', 'aria-label': axeTitre });
   for (const t of ticks) {
     svg.append(s('line', { x1: gauche, x2: L - droite, y1: yDe(t), y2: yDe(t), stroke: '#ece9e1', 'stroke-width': 1 }));
-    svg.append(s('text', { x: gauche - 10, y: yDe(t) + 4, 'text-anchor': 'end', 'font-size': 13, fill: '#222' }, formater.axe(t)));
+    svg.append(s('text', { x: gauche - 10, y: yDe(t) + 4, 'text-anchor': 'end', 'font-size': 12, fill: '#222' }, formater.axe(t)));
   }
   svg.append(s('line', { x1: gauche, x2: gauche, y1: haut, y2: H - bas, stroke: '#999' }), s('line', { x1: gauche, x2: L - droite, y1: H - bas, y2: H - bas, stroke: '#999' }));
-  const titre = s('text', { transform: `translate(18 ${(H - bas + haut) / 2}) rotate(-90)`, 'text-anchor': 'middle', 'font-size': 13, fill: '#333' }, axeTitre);
+  const titre = s('text', { transform: `translate(14 ${(H - bas + haut) / 2}) rotate(-90)`, 'text-anchor': 'middle', 'font-size': 12, fill: '#333' }, axeTitre);
   svg.append(titre);
   const largeurJour = (L - gauche - droite) / jours.length;
   jours.forEach((j, i) => {
     const x0 = gauche + i * largeurJour;
-    const lb = Math.min(86, largeurJour / 3.2);
+    const lb = Math.min(60, largeurJour / 2.3);
     series.forEach((sr, k) => {
       const v = j[sr.cle];
       const x = x0 + largeurJour / 2 - lb + k * lb;
       if (v === null || v === undefined) {
-        svg.append(s('text', { x: x + lb / 2, y: H - bas - 6, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 'bold', fill: '#222' }, '-'));
+        svg.append(s('text', { x: x + lb / 2, y: H - bas - 6, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 'bold', fill: '#222' }, '-'));
         return;
       }
       const y = yDe(v);
       svg.append(s('rect', { x, y, width: lb - 1, height: Math.max(0, H - bas - y), fill: sr.couleur }));
-      svg.append(s('text', { x: x + lb / 2, y: y - 6, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 'bold', fill: '#111' }, formater.valeur(v, sr)));
+      // Valeur sur une ligne, unité sur la ligne du dessous, pour que les étiquettes ne se chevauchent pas.
+      const [valeurTexte, ...unite] = formater.valeur(v, sr).split(' ');
+      const etiquette = s('text', { x: x + lb / 2, y: y - (unite.length ? 18 : 6), 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 'bold', fill: '#111' }, s('tspan', { x: x + lb / 2, dy: 0 }, valeurTexte));
+      if (unite.length) etiquette.append(s('tspan', { x: x + lb / 2, dy: 13 }, unite.join(' ')));
+      svg.append(etiquette);
     });
-    svg.append(s('text', { x: x0 + largeurJour / 2, y: H - bas + 22, 'text-anchor': 'middle', 'font-size': 15, fill: '#111' }, j.libelle));
+    svg.append(s('text', { x: x0 + largeurJour / 2, y: H - bas + 22, 'text-anchor': 'middle', 'font-size': 12, fill: '#111' }, j.libelle));
   });
   return svg;
+}
+// Le graphique est redessiné à la taille exacte de l'encart, pour remplir toute sa hauteur.
+function zoneGraphique(dessiner) {
+  const z = h('div', { class: 'zone-svg' });
+  z.dessiner = dessiner;
+  z.append(dessiner(640, 380));
+  return z;
+}
+export function apresAffichage(racine) {
+  for (const z of racine.querySelectorAll('.zone-svg')) {
+    const redessiner = () => { const w = Math.round(z.clientWidth), hh = Math.round(z.clientHeight); if (w > 200 && hh > 150) z.replaceChildren(z.dessiner(w, hh)); };
+    redessiner();
+    if (typeof ResizeObserver !== 'undefined') { let t = null; new ResizeObserver(() => { clearTimeout(t); t = setTimeout(redessiner, 120); }).observe(z); }
+  }
 }
 function legende(series) {
   return h('div', { class: 'legende-graphique' }, series.map(sr => h('span', {}, h('i', { class: 'pastille-couleur', style: { background: sr.couleur, display: 'inline-block', width: '18px', height: '14px', marginRight: '8px', verticalAlign: '-2px' } }), sr.libelle)));
@@ -67,13 +85,13 @@ export async function rendre(ctx) {
 
   const g1 = h('section', { class: 'carte graphique', 'aria-label': 'Répartition des consultations par jour' },
     h('h2', { texte: 'Répartition des consultations par jour' }),
-    histogramme({ jours: R.jours, series: [{ cle: 'cabinet', couleur: '#0d6bb8', libelle: 'Au cabinet' }, { cle: 'distanciel', couleur: '#f5922c', libelle: 'En distanciel' }],
-      axeTitre: 'Nombre de consultations', graduations: (m) => Math.max(4, Math.ceil(m)), pas: (m) => (m > 16 ? Math.ceil(m / 8) : 1), formater: { axe: (v) => String(v), valeur: (v) => String(v) } }),
+    zoneGraphique((largeur, hauteur) => histogramme({ largeur, hauteur, jours: R.jours, series: [{ cle: 'cabinet', couleur: '#0d6bb8', libelle: 'Au cabinet' }, { cle: 'distanciel', couleur: '#f5922c', libelle: 'En distanciel' }],
+      axeTitre: 'Nombre de consultations', graduations: (m) => Math.max(4, Math.ceil(m)), pas: (m) => (m > 16 ? Math.ceil(m / 8) : 1), formater: { axe: (v) => String(v), valeur: (v) => String(v) } })),
     legende([{ couleur: '#0d6bb8', libelle: 'Au cabinet' }, { couleur: '#f5922c', libelle: 'En distanciel' }]));
   const g2 = h('section', { class: 'carte graphique', 'aria-label': 'Rendement et revenu par jour' },
     h('h2', { texte: 'Rendement et revenu par jour' }),
-    histogramme({ jours: R.jours, series: [{ cle: 'rendement', couleur: '#10a083', libelle: 'Rendement horaire (€/h)', unite: ' €/h' }, { cle: 'revenuMoyen', couleur: '#cdaa45', libelle: 'Revenu moyen par séance (€)', unite: ' €' }],
-      axeTitre: 'Euros', graduations: (m) => Math.max(10, Math.ceil(m / 10) * 10), pas: (m) => (m > 100 ? Math.ceil(m / 80) * 10 : 10), formater: { axe: (v) => v + ' €', valeur: (v, sr) => decimal2(v) + (sr.unite || '') }, hauteur: 320 }),
+    zoneGraphique((largeur, hauteur) => histogramme({ largeur, hauteur, jours: R.jours, series: [{ cle: 'rendement', couleur: '#10a083', libelle: 'Rendement horaire (€/h)', unite: ' €/h' }, { cle: 'revenuMoyen', couleur: '#cdaa45', libelle: 'Revenu moyen par séance (€)', unite: ' €' }],
+      axeTitre: 'Euros', graduations: (m) => Math.max(10, Math.ceil(m / 10) * 10), pas: (m) => (m > 100 ? Math.ceil(m / 80) * 10 : 10), formater: { axe: (v) => v + ' €', valeur: (v, sr) => decimal2(v) + (sr.unite || '') } })),
     legende([{ couleur: '#10a083', libelle: 'Rendement horaire (€/h)' }, { couleur: '#cdaa45', libelle: 'Revenu moyen par séance (€)' }]));
 
   const nav = [

@@ -242,10 +242,11 @@ input.reglement { width: 110px; height: 36px; text-align: right; padding: 0 10px
 .carte-retro .pct { font: bold 14px var(--sans); color: #1d7a25; }
 .carte-retro .taux { font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
 .carte-retro .taux input { width: 64px; height: 30px; text-align: center; border: 1px solid #ddd6cc; border-radius: 6px; font-weight: bold; }
-.graphiques { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 14px; padding-bottom: 8px; }
-.graphique { padding: 14px 18px 10px; }
-.graphique h2 { font: bold 22px var(--serif); }
-.graphique svg { width: 100%; height: auto; display: block; }
+.graphiques { flex: 1; min-height: 0; overflow: hidden; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.graphique { padding: 12px 16px 10px; display: flex; flex-direction: column; min-height: 0; }
+.graphique h2 { font: bold 20px var(--serif); margin-bottom: 6px; }
+.graphique .zone-svg { flex: 1; min-height: 0; position: relative; }
+.graphique svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .legende-graphique { display: flex; gap: 26px; justify-content: center; font-size: 15px; margin-top: 4px; }
 .tab-dues { max-width: 720px; }
 
