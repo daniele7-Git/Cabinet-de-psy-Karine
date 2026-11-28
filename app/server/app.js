@@ -1,0 +1,291 @@
+'use strict';
+// Serveur local : écoute uniquement sur 127.0.0.1, API JSON, fichiers statiques.
+const http = require('node:http');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { Store, ErreurStore, exporter, importer } = require('./crypto-store.js');
+const Backup = require('./backup.js');
+const { remplirDemo } = require('./seed-demo.js');
+const D = require('../core/dates.js');
+const M = require('../core/domain.js');
+const V = require('../core/views.js');
+
+const DELAI_VERROUILLAGE_MS = 5 * 60 * 1000;
+const MIMES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp' };
+const DEMO = { email: 'demo@exemple.fr', motDePasse: 'demo-demo-2026' };
+
+function dossierDonnees(demo) {
+  if (process.env.CABINET_DATA_DIR) return process.env.CABINET_DATA_DIR;
+  const nom = demo ? 'CabinetPsy-Demo' : 'CabinetPsy';
+  if (process.platform === 'win32') return path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), nom);
+  if (process.platform === 'darwin') return path.join(os.homedir(), 'Library', 'Application Support', nom);
+  return path.join(os.homedir(), '.local', 'share', nom);
+}
+function dossierSauvegardes(demo) {
+  if (process.env.CABINET_BACKUP_DIR) return process.env.CABINET_BACKUP_DIR;
+  return path.join(os.homedir(), 'Documents', demo ? 'Cabinet-Sauvegardes-Demo' : 'Cabinet-Sauvegardes');
+}
+
+class ErreurHttp extends Error {
+  constructor(statut, message, extra) { super(message); this.statut = statut; this.extra = extra || {}; }
+}
+
+function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () => new Date(), delaiVerrouillage = DELAI_VERROUILLAGE_MS } = {}) {
+  dossier = dossier || dossierDonnees(demo);
+  sauvegardes = sauvegardes || dossierSauvegardes(demo);
+  const fichier = path.join(dossier, 'cabinet.enc');
+  const publicDir = path.join(__dirname, '..', 'public');
+  const etat = { store: null, session: null, echecs: 0, bloqueJusqua: 0, port, derniereSauvegarde: 0 };
+
+  const aujourdhui = () => D.aujourdhui(horloge());
+  const maintenant = () => horloge().getTime();
+
+  // ----- Session et verrouillage -----
+  function verrouiller() {
+    if (etat.store && !etat.store.ferme) { try { etat.store.sauver(); } catch { /* déjà verrouillé */ } etat.store.fermer(); }
+    etat.store = null; etat.session = null;
+  }
+  function ouvrirSession(store) {
+    etat.store = store;
+    const ref = aujourdhui();
+    M.prolongerSeries(store.db, ref);
+    store.sauver();
+    etat.session = { id: crypto.randomBytes(32).toString('hex'), derniere: maintenant(), reference: ref };
+    return etat.session;
+  }
+  function etatPublic() {
+    const existe = Store.existe(fichier);
+    const base = { demo, delaiVerrouillage, port, identifiantsDemo: demo ? DEMO : undefined };
+    if (!existe) return { ...base, etat: 'creation' };
+    const email = Store.lireEntete(fichier).email;
+    if (etat.session && etat.store) return { ...base, etat: 'ouvert', email, reference: etat.session.reference };
+    return { ...base, etat: 'verrouille', email };
+  }
+  const minuteur = setInterval(() => {
+    if (etat.session && maintenant() - etat.session.derniere > delaiVerrouillage) verrouiller();
+    const t = maintenant();
+    if (t - etat.derniereSauvegarde > 30 * 60 * 1000) sauvegardeAuto();
+  }, 5000);
+  minuteur.unref();
+  function sauvegardeAuto() {
+    etat.derniereSauvegarde = maintenant();
+    try { Backup.sauvegarder(fichier, sauvegardes, horloge()); Backup.purger(sauvegardes, horloge()); } catch (e) { console.error('Sauvegarde automatique impossible :', e.message); }
+  }
+
+  function cookies(req) {
+    const o = {};
+    for (const part of String(req.headers.cookie || '').split(';')) { const i = part.indexOf('='); if (i > 0) o[part.slice(0, i).trim()] = part.slice(i + 1).trim(); }
+    return o;
+  }
+  function exigerSession(req) {
+    const s = etat.session;
+    if (!s || !etat.store || cookies(req).sid !== s.id) throw new ErreurHttp(401, 'Session verrouillée', { verrouille: true });
+    if (maintenant() - s.derniere > delaiVerrouillage) { verrouiller(); throw new ErreurHttp(401, 'Session verrouillée', { verrouille: true }); }
+    s.derniere = maintenant();
+    return etat.store;
+  }
+  const dateOuRef = (v) => (v && D.estDate(v) ? v : etat.session.reference);
+  const lundiOuRef = (v) => D.lundiDe(dateOuRef(v));
+  const num = (v) => { const n = Number(v); if (!Number.isInteger(n)) throw new ErreurHttp(400, 'Identifiant invalide'); return n; };
+
+  // ----- Routes -----
+  const routes = [];
+  const route = (methode, motif, ouvert, fn) => routes.push({ methode, re: new RegExp('^' + motif + '$'), ouvert, fn });
+
+  route('GET', '/api/etat', true, () => etatPublic());
+  route('POST', '/api/ping', false, (req) => { exigerSession(req); return { ok: true }; });
+
+  route('POST', '/api/creer', true, (req, corps, res) => {
+    if (Store.existe(fichier)) throw new ErreurHttp(409, 'Un compte existe déjà');
+    if (corps.motDePasse !== corps.confirmation) throw new ErreurHttp(400, 'Les deux mots de passe ne sont pas identiques');
+    const db = M.nouvelleBase();
+    try {
+      const { store, cleSecours } = Store.creer(fichier, { email: corps.email, motDePasse: corps.motDePasse, dbInitiale: db });
+      if (demo) remplirDemo(store.db, aujourdhui());
+      const s = ouvrirSession(store);
+      poserCookie(res, s.id);
+      sauvegardeAuto();
+      return { cleSecours, reference: s.reference };
+    } catch (e) { if (e instanceof ErreurStore) throw new ErreurHttp(400, e.message); throw e; }
+  });
+
+  route('POST', '/api/connexion', true, (req, corps, res) => {
+    if (!Store.existe(fichier)) throw new ErreurHttp(409, 'Aucun compte : créez-le d\'abord');
+    if (maintenant() < etat.bloqueJusqua) throw new ErreurHttp(429, 'Trop d\'essais. Patientez quelques secondes.', { attente: Math.ceil((etat.bloqueJusqua - maintenant()) / 1000) });
+    try {
+      const store = Store.ouvrir(fichier, { email: corps.email, motDePasse: String(corps.motDePasse || '') });
+      etat.echecs = 0;
+      if (etat.store && !etat.store.ferme) etat.store.fermer();
+      const s = ouvrirSession(store);
+      poserCookie(res, s.id);
+      return { reference: s.reference };
+    } catch (e) {
+      if (e instanceof ErreurStore) {
+        etat.echecs += 1;
+        if (etat.echecs >= 5) etat.bloqueJusqua = maintenant() + Math.min(60, 2 ** (etat.echecs - 4)) * 1000;
+        throw new ErreurHttp(401, 'Identifiant ou mot de passe incorrect');
+      }
+      throw e;
+    }
+  });
+  route('POST', '/api/verrouiller', false, (req, corps, res) => { exigerSession(req); verrouiller(); effacerCookie(res); return { ok: true }; });
+  route('POST', '/api/secours', true, (req, corps, res) => {
+    if (!Store.existe(fichier)) throw new ErreurHttp(409, 'Aucun compte');
+    if (maintenant() < etat.bloqueJusqua) throw new ErreurHttp(429, 'Trop d\'essais. Patientez quelques secondes.');
+    try {
+      const store = Store.ouvrirAvecCleSecours(fichier, corps.cleSecours);
+      store.changerMotDePasse(String(corps.nouveauMotDePasse || ''));
+      etat.echecs = 0;
+      const s = ouvrirSession(store);
+      poserCookie(res, s.id);
+      return { reference: s.reference };
+    } catch (e) {
+      if (e instanceof ErreurStore) {
+        if (e.code === 'SECOURS') { etat.echecs += 1; if (etat.echecs >= 5) etat.bloqueJusqua = maintenant() + 30000; }
+        throw new ErreurHttp(e.code === 'SECOURS' ? 401 : 400, e.message);
+      }
+      throw e;
+    }
+  });
+  route('POST', '/api/mot-de-passe', false, (req, corps) => {
+    const st = exigerSession(req);
+    try { Store.ouvrir(fichier, { email: st.entete.email, motDePasse: String(corps.ancien || '') }).fermer(); } catch { throw new ErreurHttp(401, 'Mot de passe actuel incorrect'); }
+    try { st.changerMotDePasse(String(corps.nouveau || '')); } catch (e) { throw new ErreurHttp(400, e.message); }
+    return { ok: true };
+  });
+
+  const lire = (req, fn) => (r, c, s, u) => fn(exigerSession(r), c, u);
+  const ecrire = (req, fn) => (r, c, s, u) => { const st = exigerSession(r); const out = fn(st, c, u); st.sauver(); return out; };
+
+  route('GET', '/api/accueil', false, lire(null, (st, c, u) => V.accueil(st.db, dateOuRef(u.searchParams.get('date')))));
+  route('GET', '/api/agenda', false, lire(null, (st, c, u) => { M.prolongerSeries(st.db, etat.session.reference); return V.agenda(st.db, lundiOuRef(u.searchParams.get('lundi')), etat.session.reference); }));
+  route('GET', '/api/consultations', false, lire(null, (st, c, u) => V.consultationsDuJour(st.db, dateOuRef(u.searchParams.get('date')))));
+  route('GET', '/api/patients', false, lire(null, (st, c, u) => V.patientsListe(st.db, { q: u.searchParams.get('q') || '', lettre: (u.searchParams.get('lettre') || '').slice(0, 1), archives: u.searchParams.get('archives') === '1' })));
+  route('GET', '/api/patients/(\\d+)', false, (req, c, s, u, m) => V.patientFiche(exigerSession(req).db, num(m[1]), etat.session.reference));
+  route('POST', '/api/patients', false, ecrire(null, (st, c) => ({ patient: M.creerPatient(st.db, c) })));
+  route('PUT', '/api/patients/(\\d+)', false, (req, c, s, u, m) => { const st = exigerSession(req); const p = M.modifierPatient(st.db, num(m[1]), c); st.sauver(); return { patient: p }; });
+  route('POST', '/api/patients/(\\d+)/archiver', false, (req, c, s, u, m) => { const st = exigerSession(req); const p = M.archiverPatient(st.db, num(m[1]), c.archive === true); st.sauver(); return { patient: p }; });
+
+  route('POST', '/api/rdv', false, ecrire(null, (st, c) => { const r = M.ajouterRdv(st.db, { patientId: num(c.patientId), date: c.date, heure: c.heure, lieu: c.lieu, repeter: c.repeter === true }, etat.session.reference); return { rdvId: r.rdv && r.rdv.id }; }));
+  route('POST', '/api/rdv/(\\d+)/annuler', false, (req, c, s, u, m) => { const st = exigerSession(req); M.annulerRdv(st.db, num(m[1])); st.sauver(); return { ok: true }; });
+  route('POST', '/api/rdv/(\\d+)/deplacer', false, (req, c, s, u, m) => { const st = exigerSession(req); M.deplacerRdv(st.db, num(m[1]), c.date, c.heure); st.sauver(); return { ok: true }; });
+  route('POST', '/api/series/(\\d+)/annuler', false, (req, c, s, u, m) => { const st = exigerSession(req); M.annulerSerie(st.db, num(m[1]), dateOuRef(c.aPartirDe)); st.sauver(); return { ok: true }; });
+  route('POST', '/api/statut', false, ecrire(null, (st, c) => { M.appliquerStatut(st.db, num(c.rdvId), c.champ, c.valeur === undefined ? null : c.valeur); return { ok: true }; }));
+
+  route('GET', '/api/compta', false, lire(null, (st, c, u) => V.compta(st.db, u.searchParams.get('periode') || 'semaine', etat.session.reference)));
+  route('POST', '/api/reglements', false, ecrire(null, (st, c) => M.enregistrerReglement(st.db, num(c.patientId), c.montant, etat.session.reference)));
+  route('POST', '/api/reglements/(\\d+)/supprimer', false, (req, c, s, u, m) => { const st = exigerSession(req); M.supprimerReglement(st.db, num(m[1])); st.sauver(); return { ok: true }; });
+
+  route('GET', '/api/retrospective', false, lire(null, (st, c, u) => V.retrospective(st.db, lundiOuRef(u.searchParams.get('lundi')))));
+  route('POST', '/api/reglages/taux', false, ecrire(null, (st, c) => {
+    const t = Number(String(c.taux).replace(',', '.'));
+    if (!Number.isFinite(t) || t <= 0 || t > 1) throw new ErreurHttp(400, 'Taux invalide (entre 0 et 1)');
+    st.db.reglages.taux = M.arrondi2(t * 100) / 100; return { taux: st.db.reglages.taux };
+  }));
+  route('POST', '/api/retrospective/reporter', false, ecrire(null, (st, c) => {
+    const lundi = D.lundiDe(dateOuRef(c.lundi)); const id = num(c.patientId);
+    const liste = new Set(st.db.reglages.reportes[lundi] || []);
+    if (c.reporte === true) liste.add(id); else liste.delete(id);
+    st.db.reglages.reportes[lundi] = [...liste]; return { ok: true };
+  }));
+  route('GET', '/api/reglages/vacances', false, lire(null, (st) => ({ periodes: V.periodes(st.db), perso: st.db.reglages.vacancesPerso })));
+  route('POST', '/api/reglages/vacances', false, ecrire(null, (st, c) => {
+    const liste = (Array.isArray(c.periodes) ? c.periodes : []).map(p => ({ nom: String(p.nom || 'Vacances').slice(0, 60), debut: p.debut, fin: p.fin }));
+    for (const p of liste) if (!D.estDate(p.debut) || !D.estDate(p.fin) || p.debut > p.fin) throw new ErreurHttp(400, 'Dates de vacances invalides');
+    st.db.reglages.vacancesPerso = liste; return { ok: true };
+  }));
+
+  route('POST', '/api/sauvegarde', false, (req) => { const st = exigerSession(req); st.sauver(); const f = Backup.sauvegarder(fichier, sauvegardes, horloge()); return { fichier: f ? path.basename(f) : null, dossier: sauvegardes }; });
+  route('GET', '/api/sauvegardes', false, (req) => { exigerSession(req); return { dossier: sauvegardes, liste: Backup.liste(sauvegardes).slice(0, 50).map(x => x.nom) }; });
+  route('POST', '/api/export', false, (req, c) => { const st = exigerSession(req); try { return { contenu: exporter(st.db, c.motDePasseExport), nom: `cabinet-export-${aujourdhui()}.cabinet` }; } catch (e) { if (e instanceof ErreurStore) throw new ErreurHttp(400, e.message); throw e; } });
+  route('POST', '/api/import', true, (req, c, res) => {
+    if (Store.existe(fichier)) throw new ErreurHttp(409, 'Un compte existe déjà sur cet ordinateur : l\'import ne remplace jamais des données existantes');
+    let db;
+    try { db = importer(c.contenu, c.motDePasseExport); } catch (e) { if (e instanceof ErreurStore) throw new ErreurHttp(400, e.message); throw e; }
+    if (!db || !Array.isArray(db.patients) || !Array.isArray(db.rdvs) || !db.compteurs) throw new ErreurHttp(400, 'Fichier d\'export invalide');
+    try {
+      const { store, cleSecours } = Store.creer(fichier, { email: c.email, motDePasse: c.motDePasse, dbInitiale: db });
+      const s = ouvrirSession(store); poserCookie(res, s.id);
+      return { cleSecours, reference: s.reference, patients: db.patients.length };
+    } catch (e) { if (e instanceof ErreurStore) throw new ErreurHttp(400, e.message); throw e; }
+  });
+
+  // ----- Réponses -----
+  function poserCookie(res, id) { res.setHeader('Set-Cookie', `sid=${id}; HttpOnly; SameSite=Strict; Path=/`); }
+  function effacerCookie(res) { res.setHeader('Set-Cookie', 'sid=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'); }
+  const ENTETES = {
+    'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Cache-Control': 'no-store'
+  };
+  function envoyerJson(res, statut, obj) {
+    const t = JSON.stringify(obj);
+    res.writeHead(statut, { ...ENTETES, 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': Buffer.byteLength(t) });
+    res.end(t);
+  }
+  function lireCorps(req, limite) {
+    return new Promise((resolve, reject) => {
+      const morceaux = []; let taille = 0;
+      req.on('data', (c) => { taille += c.length; if (taille > limite) { reject(new ErreurHttp(413, 'Requête trop grande')); req.destroy(); return; } morceaux.push(c); });
+      req.on('end', () => {
+        if (!taille) return resolve({});
+        try { const o = JSON.parse(Buffer.concat(morceaux).toString('utf8')); resolve(o && typeof o === 'object' ? o : {}); } catch { reject(new ErreurHttp(400, 'Requête illisible')); }
+      });
+      req.on('error', reject);
+    });
+  }
+  function hoteAutorise(req) {
+    const h = String(req.headers.host || '').toLowerCase();
+    const p = etat.port;
+    return h === `127.0.0.1:${p}` || h === `localhost:${p}`;
+  }
+  function servirStatique(req, res, u) {
+    let rel = decodeURIComponent(u.pathname);
+    if (rel === '/' || !path.extname(rel)) rel = '/index.html';
+    const chemin = path.normalize(path.join(publicDir, rel));
+    if (!chemin.startsWith(publicDir + path.sep) || !fs.existsSync(chemin) || !fs.statSync(chemin).isFile()) { res.writeHead(404, ENTETES); res.end('Introuvable'); return; }
+    const type = MIMES[path.extname(chemin).toLowerCase()] || 'application/octet-stream';
+    res.writeHead(200, { ...ENTETES, 'Content-Type': type, 'Cache-Control': 'no-cache' });
+    fs.createReadStream(chemin).pipe(res);
+  }
+  async function traiter(req, res) {
+    try {
+      if (!hoteAutorise(req)) { res.writeHead(403, ENTETES); res.end('Hôte refusé'); return; }
+      const u = new URL(req.url, `http://127.0.0.1:${etat.port}`);
+      if (!u.pathname.startsWith('/api/')) { if (req.method !== 'GET') { res.writeHead(405, ENTETES); res.end(); return; } servirStatique(req, res, u); return; }
+      if (req.method !== 'GET') {
+        if (req.headers['x-cabinet'] !== '1') throw new ErreurHttp(403, 'Requête refusée');
+        const origine = req.headers.origin;
+        if (origine && origine !== `http://${req.headers.host}`) throw new ErreurHttp(403, 'Origine refusée');
+      }
+      let trouvee = null, m = null;
+      for (const r of routes) { if (r.methode !== req.method) continue; m = r.re.exec(u.pathname); if (m) { trouvee = r; break; } }
+      if (!trouvee) throw new ErreurHttp(404, 'Page inconnue');
+      const corps = req.method === 'GET' ? {} : await lireCorps(req, u.pathname === '/api/import' ? 60 * 1024 * 1024 : 2 * 1024 * 1024);
+      const out = trouvee.fn(req, corps, res, u, m);
+      envoyerJson(res, 200, out);
+    } catch (e) {
+      if (e instanceof ErreurHttp) return envoyerJson(res, e.statut, { erreur: e.message, ...e.extra });
+      if (e && e.code && e.message && (e.erreurs || ['INCONNU', 'DATE', 'HEURE', 'PRIS', 'LIEU', 'STATUT', 'PRESENCE', 'REGLEMENT', 'MONTANT', 'TROP', 'RIEN_DU', 'VALEUR', 'CHAMP', 'ANNULE'].includes(e.code))) {
+        return envoyerJson(res, e.code === 'INCONNU' ? 404 : 400, { erreur: e.message, code: e.code, erreurs: e.erreurs || [] });
+      }
+      console.error(e);
+      envoyerJson(res, 500, { erreur: 'Erreur inattendue. Vos données sont intactes.' });
+    }
+  }
+
+  const serveur = http.createServer((req, res) => { traiter(req, res); });
+  function demarrer() {
+    return new Promise((resolve, reject) => {
+      serveur.once('error', reject);
+      if (demo && !Store.existe(fichier)) { const { store } = Store.creer(fichier, { email: DEMO.email, motDePasse: DEMO.motDePasse, dbInitiale: M.nouvelleBase() }); remplirDemo(store.db, aujourdhui()); store.sauver(); store.fermer(); }
+      serveur.listen(port, '127.0.0.1', () => { etat.port = serveur.address().port; sauvegardeAuto(); resolve(etat.port); });
+    });
+  }
+  function arreter() { clearInterval(minuteur); verrouiller(); return new Promise((r) => serveur.close(() => r())); }
+
+  return { serveur, demarrer, arreter, fichier, etat, verrouiller, demoIdentifiants: demo ? DEMO : null };
+}
+
+module.exports = { creerApp, DEMO, dossierDonnees, dossierSauvegardes };

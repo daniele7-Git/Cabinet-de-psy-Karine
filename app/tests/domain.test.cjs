@@ -1,0 +1,210 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const Dm = require('../core/domain.js');
+const C = require('../core/calendars.js');
+
+// Fabrique un numéro de Sécurité sociale valide à partir de 13 chiffres.
+function nssValide(base13) {
+  const cle = 97 - Number(BigInt(base13) % 97n);
+  return base13 + String(cle).padStart(2, '0');
+}
+const NSS = nssValide('1540250025005');
+function donnees(extra = {}) {
+  return { nom: 'dupont', prenom: 'Claire', tel: '06 12 34 56 78', nss: NSS, mutuelle: 'oui', email: '', jours: ['L'], zoneC: false, tarif: 60, frequence: '1 semaine', ...extra };
+}
+function base() { return Dm.nouvelleBase(); }
+const PERIODES = C.periodesVacances([]);
+
+test('numéro de Sécurité sociale : clé et Corse', () => {
+  assert.ok(Dm.cleSecuValide(NSS));
+  assert.ok(!Dm.cleSecuValide(NSS.slice(0, 14) + (NSS[14] === '0' ? '1' : '0')));
+  assert.ok(!Dm.cleSecuValide('123'));
+  const corse = '154' + '02' + '2A' + '025' + '005'; // sexe, année, mois, département 2A, commune, ordre
+  const n = BigInt(corse.replace('2A', '19'));
+  const avecCle = corse + String(97 - Number(n % 97n)).padStart(2, '0');
+  assert.strictEqual(avecCle.length, 15);
+  assert.ok(Dm.cleSecuValide(avecCle));
+});
+test('téléphone français normalisé', () => {
+  assert.strictEqual(Dm.telephoneNormalise('0612345678'), '06 12 34 56 78');
+  assert.strictEqual(Dm.telephoneNormalise('+33 6 12 34 56 78'), '06 12 34 56 78');
+  assert.strictEqual(Dm.telephoneNormalise('12345'), null);
+});
+test('fiche patient : champs obligatoires', () => {
+  const r = Dm.validerPatient({});
+  const champs = r.erreurs.map(e => e.champ);
+  for (const c of ['nom', 'prenom', 'tel', 'nss', 'mutuelle', 'jours', 'tarif', 'frequence']) assert.ok(champs.includes(c), c);
+  const ok = Dm.validerPatient(donnees());
+  assert.deepStrictEqual(ok.erreurs, []);
+  assert.strictEqual(ok.patient.nom, 'DUPONT');
+  assert.ok(Dm.validerPatient(donnees({ email: 'nimporte' })).erreurs.some(e => e.champ === 'email'));
+  assert.ok(Dm.validerPatient(donnees({ tarif: 0 })).erreurs.some(e => e.champ === 'tarif'));
+});
+test('créer, modifier, archiver un patient', () => {
+  const db = base();
+  const p = Dm.creerPatient(db, donnees());
+  assert.strictEqual(p.id, 1);
+  Dm.modifierPatient(db, 1, donnees({ prenom: 'Anne' }));
+  assert.strictEqual(db.patients[0].prenom, 'Anne');
+  Dm.archiverPatient(db, 1, true);
+  assert.strictEqual(db.patients[0].archive, true);
+  assert.throws(() => Dm.creerPatient(db, {}), (e) => e.code === 'VALIDATION' && e.erreurs.length > 0);
+});
+test('rendez-vous : créneaux, dimanche, doublon', () => {
+  const db = base(); Dm.creerPatient(db, donnees());
+  Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-23', heure: '09:20', lieu: 'cabinet' });
+  assert.throws(() => Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-23', heure: '09:20', lieu: 'cabinet' }), (e) => e.code === 'PRIS');
+  assert.throws(() => Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-24', heure: '09:25', lieu: 'cabinet' }), (e) => e.code === 'HEURE');
+  assert.throws(() => Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-29', heure: '09:20', lieu: 'cabinet' }), (e) => e.code === 'DATE');
+  assert.throws(() => Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-28', heure: '12:00', lieu: 'cabinet' }), (e) => e.code === 'HEURE');
+  assert.throws(() => Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-24', heure: '09:20', lieu: 'ailleurs' }), (e) => e.code === 'LIEU');
+});
+test('récurrence : fréquence 1 mois = 1 semaine sur 4 au cabinet', () => {
+  const db = base(); Dm.creerPatient(db, donnees({ frequence: '1 mois' }));
+  Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-23', heure: '10:00', lieu: 'cabinet', repeter: true }, '2026-11-23');
+  const lieux = db.rdvs.slice(0, 9).map(r => r.lieuPrevu);
+  assert.deepStrictEqual(lieux, ['cabinet', 'distanciel', 'distanciel', 'distanciel', 'cabinet', 'distanciel', 'distanciel', 'distanciel', 'cabinet']);
+  assert.strictEqual(db.rdvs[0].date, '2026-11-23');
+  assert.strictEqual(db.rdvs[1].date, '2026-11-30');
+  assert.ok(db.rdvs.every(r => r.heure === '10:00'));
+  assert.ok(db.rdvs.at(-1).date <= '2027-05-23');
+});
+test('récurrence : 15 jours et 3 semaines', () => {
+  const db = base();
+  Dm.creerPatient(db, donnees({ frequence: '15 jours' }));
+  Dm.creerPatient(db, donnees({ frequence: '3 semaines', nom: 'durand' }));
+  Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-23', heure: '08:00', lieu: 'cabinet', repeter: true }, '2026-11-23');
+  Dm.ajouterRdv(db, { patientId: 2, date: '2026-11-23', heure: '09:00', lieu: 'cabinet', repeter: true }, '2026-11-23');
+  const l1 = db.rdvs.filter(r => r.patientId === 1).slice(0, 4).map(r => r.lieuPrevu);
+  const l2 = db.rdvs.filter(r => r.patientId === 2).slice(0, 4).map(r => r.lieuPrevu);
+  assert.deepStrictEqual(l1, ['cabinet', 'distanciel', 'cabinet', 'distanciel']);
+  assert.deepStrictEqual(l2, ['cabinet', 'distanciel', 'distanciel', 'cabinet']);
+});
+test('2 jours habituels = 2 séries, chacune avec son rythme', () => {
+  const db = base(); Dm.creerPatient(db, donnees({ jours: ['L', 'J'], frequence: '15 jours' }));
+  Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-23', heure: '10:00', lieu: 'cabinet', repeter: true }, '2026-11-23');
+  Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-26', heure: '10:00', lieu: 'cabinet', repeter: true }, '2026-11-23');
+  assert.strictEqual(db.series.length, 2);
+  for (const s of db.series) {
+    const l = db.rdvs.filter(r => r.serieId === s.id).slice(0, 2).map(r => r.lieuPrevu);
+    assert.deepStrictEqual(l, ['cabinet', 'distanciel']);
+  }
+});
+test('prolongation automatique de la série, sans doublon', () => {
+  const db = base(); Dm.creerPatient(db, donnees());
+  Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-23', heure: '10:00', lieu: 'cabinet', repeter: true }, '2026-11-23');
+  const n1 = db.rdvs.length;
+  Dm.prolongerSeries(db, '2026-11-23');
+  assert.strictEqual(db.rdvs.length, n1);
+  Dm.prolongerSeries(db, '2027-01-04');
+  assert.ok(db.rdvs.length > n1);
+  const dates = db.rdvs.map(r => r.date);
+  assert.strictEqual(new Set(dates).size, dates.length);
+});
+test('annuler un rendez-vous et une série : historique conservé', () => {
+  const db = base(); Dm.creerPatient(db, donnees());
+  Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-23', heure: '10:00', lieu: 'cabinet', repeter: true }, '2026-11-23');
+  const total = db.rdvs.length;
+  Dm.annulerRdv(db, 2);
+  assert.strictEqual(db.rdvs.length, total);
+  assert.ok(db.rdvs[1].annule);
+  Dm.annulerSerie(db, 1, '2026-12-07');
+  assert.ok(db.rdvs.filter(r => r.date >= '2026-12-07').every(r => r.annule));
+  assert.ok(!db.rdvs[0].annule);
+  Dm.prolongerSeries(db, '2028-01-01');
+  assert.strictEqual(db.rdvs.length, total);
+});
+test('déplacer un rendez-vous', () => {
+  const db = base(); Dm.creerPatient(db, donnees());
+  Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-23', heure: '10:00', lieu: 'cabinet' });
+  Dm.deplacerRdv(db, 1, '2026-11-24', '11:20');
+  assert.strictEqual(db.rdvs[0].date, '2026-11-24');
+  assert.throws(() => Dm.deplacerRdv(db, 1, '2026-11-29', '11:20'), (e) => e.code === 'DATE');
+});
+test('vacances zone C : masqué sauf patient « Zone C », alors à distance', () => {
+  const db = base();
+  Dm.creerPatient(db, donnees({ zoneC: false, jours: ['L'] }));
+  Dm.creerPatient(db, donnees({ nom: 'durand', zoneC: true, jours: ['L'] }));
+  Dm.ajouterRdv(db, { patientId: 1, date: '2026-12-21', heure: '10:00', lieu: 'cabinet', repeter: true }, '2026-12-21');
+  Dm.ajouterRdv(db, { patientId: 2, date: '2026-12-21', heure: '11:00', lieu: 'cabinet', repeter: true }, '2026-12-21');
+  const r1 = db.rdvs.find(r => r.patientId === 1 && r.date === '2026-12-21');
+  const r2 = db.rdvs.find(r => r.patientId === 2 && r.date === '2026-12-21');
+  assert.strictEqual(Dm.visibleAgenda(db, r1, PERIODES), false);
+  assert.strictEqual(Dm.visibleAgenda(db, r2, PERIODES), true);
+  assert.strictEqual(Dm.lieuAffiche(db, r2, PERIODES), 'distanciel');
+  const apres = db.rdvs.find(r => r.patientId === 1 && r.date === '2027-01-04');
+  assert.strictEqual(Dm.visibleAgenda(db, apres, PERIODES), true);
+  assert.strictEqual(Dm.lieuAffiche(db, apres, PERIODES), apres.lieuPrevu);
+});
+test('cases de statut : présence puis paiement, règles d’exclusion', () => {
+  const db = base(); Dm.creerPatient(db, donnees());
+  Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-23', heure: '10:00', lieu: 'cabinet' });
+  assert.throws(() => Dm.appliquerStatut(db, 1, 'paiement', 'regle'), (e) => e.code === 'PRESENCE');
+  Dm.appliquerStatut(db, 1, 'presence', 'cabinet');
+  assert.strictEqual(db.rdvs[0].tarif, 60);
+  Dm.appliquerStatut(db, 1, 'paiement', 'regle');
+  assert.strictEqual(db.paiements.length, 1);
+  assert.strictEqual(db.paiements[0].montant, 60);
+  assert.strictEqual(db.paiements[0].date, '2026-11-23');
+  Dm.appliquerStatut(db, 1, 'paiement', 'sus');
+  assert.strictEqual(db.paiements.length, 0);
+  assert.strictEqual(Dm.dueDuRdv(db, db.rdvs[0]), 60);
+  Dm.appliquerStatut(db, 1, 'presence', 'indisponible');
+  assert.strictEqual(db.rdvs[0].paiement, null);
+  assert.strictEqual(Dm.dueDuRdv(db, db.rdvs[0]), 0);
+  assert.throws(() => Dm.appliquerStatut(db, 1, 'paiement', 'sus'), (e) => e.code === 'PRESENCE');
+});
+test('le tarif gardé sur la séance ne change pas quand le tarif du patient change', () => {
+  const db = base(); Dm.creerPatient(db, donnees());
+  Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-23', heure: '10:00', lieu: 'cabinet' });
+  Dm.appliquerStatut(db, 1, 'presence', 'cabinet');
+  Dm.modifierPatient(db, 1, donnees({ tarif: 70 }));
+  Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-24', heure: '10:00', lieu: 'cabinet' });
+  Dm.appliquerStatut(db, 2, 'presence', 'cabinet');
+  assert.strictEqual(db.rdvs[0].tarif, 60);
+  assert.strictEqual(db.rdvs[1].tarif, 70);
+});
+test('règlement : plus ancienne séance d’abord, paiement partiel, solde en séances', () => {
+  const db = base(); Dm.creerPatient(db, donnees());
+  Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-23', heure: '10:00', lieu: 'cabinet' });
+  Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-26', heure: '10:00', lieu: 'cabinet' });
+  for (const id of [1, 2]) { Dm.appliquerStatut(db, id, 'presence', 'cabinet'); Dm.appliquerStatut(db, id, 'paiement', 'sus'); }
+  assert.strictEqual(Dm.soldePatientEuros(db, 1), 120);
+  assert.strictEqual(Dm.soldeEnSeances(db, 1), 2);
+  Dm.enregistrerReglement(db, 1, 90, '2026-11-27');
+  assert.strictEqual(Dm.dueDuRdv(db, db.rdvs[0]), 0);
+  assert.strictEqual(Dm.dueDuRdv(db, db.rdvs[1]), 30);
+  assert.strictEqual(Dm.paiementAffiche(db, db.rdvs[0]), 'regle');
+  assert.strictEqual(Dm.paiementAffiche(db, db.rdvs[1]), 'sus');
+  assert.strictEqual(Dm.soldeEnSeances(db, 1), 0.5);
+  assert.strictEqual(Dm.creancesAnterieures(db, 1, '2026-11-27'), 1);
+  assert.strictEqual(Dm.creancesAnterieures(db, 1, '2026-11-26'), 0);
+  assert.throws(() => Dm.enregistrerReglement(db, 1, 31, '2026-11-27'), (e) => e.code === 'TROP');
+  Dm.enregistrerReglement(db, 1, 30, '2026-11-28');
+  assert.strictEqual(Dm.soldePatientEuros(db, 1), 0);
+  assert.throws(() => Dm.enregistrerReglement(db, 1, 10, '2026-11-28'), (e) => e.code === 'RIEN_DU');
+});
+test('règlement saisi en Comptabilité : protégé contre une modification des cases, annulable', () => {
+  const db = base(); Dm.creerPatient(db, donnees());
+  Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-23', heure: '10:00', lieu: 'cabinet' });
+  Dm.appliquerStatut(db, 1, 'presence', 'cabinet'); Dm.appliquerStatut(db, 1, 'paiement', 'sus');
+  const { reglementId } = Dm.enregistrerReglement(db, 1, 60, '2026-11-27');
+  assert.strictEqual(Dm.paiementAffiche(db, db.rdvs[0]), 'regle');
+  Dm.appliquerStatut(db, 1, 'paiement', 'regle');
+  assert.throws(() => Dm.appliquerStatut(db, 1, 'paiement', null), (e) => e.code === 'REGLEMENT');
+  assert.throws(() => Dm.appliquerStatut(db, 1, 'presence', 'indisponible'), (e) => e.code === 'REGLEMENT');
+  Dm.supprimerReglement(db, reglementId);
+  assert.strictEqual(Dm.dueDuRdv(db, db.rdvs[0]), 60);
+  Dm.appliquerStatut(db, 1, 'paiement', null);
+  assert.strictEqual(db.rdvs[0].paiement, null);
+});
+test('arrondis monétaires : pas de dérive flottante', () => {
+  const db = base(); Dm.creerPatient(db, donnees({ tarif: 33.33 }));
+  for (let i = 0; i < 3; i++) {
+    Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-2' + (3 + i), heure: '10:00', lieu: 'cabinet' });
+    Dm.appliquerStatut(db, i + 1, 'presence', 'cabinet'); Dm.appliquerStatut(db, i + 1, 'paiement', 'sus');
+  }
+  assert.strictEqual(Dm.soldePatientEuros(db, 1), 99.99);
+  Dm.enregistrerReglement(db, 1, 0.1, '2026-11-27'); Dm.enregistrerReglement(db, 1, 0.2, '2026-11-27');
+  assert.strictEqual(Dm.soldePatientEuros(db, 1), 99.69);
+});

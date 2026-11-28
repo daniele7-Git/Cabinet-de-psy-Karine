@@ -1,0 +1,277 @@
+'use strict';
+// Règles métier du cabinet. Fonctions pures qui travaillent sur l'objet `db`
+// (la base en mémoire). Aucune entrée/sortie ici : tout est testable.
+const D = require('./dates.js');
+const C = require('./calendars.js');
+
+const CODES_JOURS = ['L', 'Ma', 'Me', 'J', 'V', 'S'];
+const FREQUENCES = { '1 semaine': 1, '15 jours': 2, '3 semaines': 3, '1 mois': 4 };
+const DUREE_SEANCE = 20; // minutes
+const ERREUR = (code, message) => Object.assign(new Error(message), { code });
+
+function nouvelleBase() {
+  return {
+    version: 1,
+    compteurs: { patient: 0, rdv: 0, serie: 0, paiement: 0, reglement: 0 },
+    reglages: { taux: 0.37, vacancesPerso: [], reportes: {} },
+    patients: [], series: [], rdvs: [], paiements: []
+  };
+}
+function prochainId(db, type) { db.compteurs[type] += 1; return db.compteurs[type]; }
+function arrondi2(x) { return Math.round((x + Number.EPSILON) * 100) / 100; }
+function codeJour(dateIso) { return CODES_JOURS[D.jourSemaine(dateIso)]; } // undefined le dimanche
+const collateur = new Intl.Collator('fr', { sensitivity: 'base', ignorePunctuation: true });
+function comparerPatients(a, b) { return collateur.compare(a.nom, b.nom) || collateur.compare(a.prenom, b.prenom) || a.id - b.id; }
+
+// ---------- Patients ----------
+function cleSecuValide(nss) {
+  if (!/^[12478]\d{2}(0[1-9]|1[0-2]|[2-9]\d)(\d{2}|2A|2B)\d{6}\d{2}$/.test(nss)) return false;
+  const base = nss.slice(0, 13).replace('2A', '19').replace('2B', '18');
+  const cle = 97 - Number(BigInt(base) % 97n);
+  return cle === Number(nss.slice(13));
+}
+function telephoneNormalise(t) {
+  const c = String(t || '').replace(/[\s.\-()]/g, '');
+  const m = /^(?:\+33|0033|0)([1-9]\d{8})$/.exec(c);
+  if (!m) return null;
+  const n = '0' + m[1];
+  return n.replace(/(\d{2})(?=\d)/g, '$1 ');
+}
+function texte(v, max = 500) { return String(v == null ? '' : v).trim().slice(0, max); }
+
+// Valide et nettoie les champs d'une fiche. Retourne { erreurs: [{champ, message}], patient }.
+function validerPatient(d) {
+  const erreurs = [];
+  const err = (champ, message) => erreurs.push({ champ, message });
+  const p = {
+    nom: texte(d.nom, 80).toLocaleUpperCase('fr'),
+    prenom: texte(d.prenom, 80),
+    tel: telephoneNormalise(d.tel),
+    nss: texte(d.nss, 20).replace(/\s/g, '').toUpperCase(),
+    mutuelle: d.mutuelle === 'oui' || d.mutuelle === 'non' ? d.mutuelle : '',
+    email: texte(d.email, 120),
+    jours: [...new Set((Array.isArray(d.jours) ? d.jours : []).filter(j => CODES_JOURS.includes(j)))],
+    zoneC: d.zoneC === true,
+    tarif: Number(String(d.tarif).replace(',', '.')),
+    frequence: texte(d.frequence, 20),
+    pathologies: [0, 1, 2].map(i => texte((d.pathologies || [])[i], 120)),
+    antecedents: texte(d.antecedents, 2000),
+    traitements: [0, 1, 2, 3].map(i => texte((d.traitements || [])[i], 300)),
+    notes: texte(d.notes, 4000)
+  };
+  if (!p.nom) err('nom', 'Le nom est obligatoire');
+  if (!p.prenom) err('prenom', 'Le prénom est obligatoire');
+  if (!p.tel) err('tel', 'Téléphone invalide (format français, 10 chiffres)');
+  if (!p.nss) err('nss', 'Le numéro de Sécurité sociale est obligatoire');
+  else if (!cleSecuValide(p.nss)) err('nss', 'Numéro de Sécurité sociale invalide (15 caractères, clé incorrecte)');
+  if (!p.mutuelle) err('mutuelle', 'Indiquez si le patient a une mutuelle');
+  if (p.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)) err('email', 'Adresse e-mail invalide');
+  if (!p.jours.length) err('jours', 'Choisissez au moins un jour de consultation');
+  if (!Number.isFinite(p.tarif) || p.tarif <= 0 || p.tarif > 1000) err('tarif', 'Tarif invalide');
+  else p.tarif = arrondi2(p.tarif);
+  if (!FREQUENCES[p.frequence]) err('frequence', 'Choisissez une fréquence');
+  return { erreurs, patient: p };
+}
+function trouverPatient(db, id) {
+  const p = db.patients.find(x => x.id === Number(id));
+  if (!p) throw ERREUR('INCONNU', 'Patient introuvable');
+  return p;
+}
+function creerPatient(db, donnees) {
+  const { erreurs, patient } = validerPatient(donnees);
+  if (erreurs.length) throw Object.assign(ERREUR('VALIDATION', 'Fiche incomplète ou invalide'), { erreurs });
+  patient.id = prochainId(db, 'patient');
+  patient.archive = false;
+  db.patients.push(patient);
+  return patient;
+}
+function modifierPatient(db, id, donnees) {
+  const ancien = trouverPatient(db, id);
+  const { erreurs, patient } = validerPatient(donnees);
+  if (erreurs.length) throw Object.assign(ERREUR('VALIDATION', 'Fiche incomplète ou invalide'), { erreurs });
+  Object.assign(ancien, patient); // l'ancien tarif reste sur les séances déjà tarifées
+  return ancien;
+}
+function archiverPatient(db, id, archive) { const p = trouverPatient(db, id); p.archive = archive === true; return p; }
+
+// ---------- Rendez-vous ----------
+function trouverRdv(db, id) {
+  const r = db.rdvs.find(x => x.id === Number(id));
+  if (!r) throw ERREUR('INCONNU', 'Rendez-vous introuvable');
+  return r;
+}
+function creneauPris(db, date, heure, sauf) {
+  return db.rdvs.some(r => !r.annule && r.date === date && r.heure === heure && r.id !== sauf);
+}
+function verifierCreneau(date, heure) {
+  if (!D.estDate(date)) throw ERREUR('DATE', 'Date invalide');
+  const js = D.jourSemaine(date);
+  if (js === 6) throw ERREUR('DATE', 'Le cabinet est fermé le dimanche');
+  if (!D.estHeure(heure) || !D.creneaux(js).includes(heure)) throw ERREUR('HEURE', 'Heure hors des créneaux de 20 minutes du cabinet');
+}
+function nouveauRdv(db, o) {
+  const r = {
+    id: prochainId(db, 'rdv'), patientId: o.patientId, date: o.date, heure: o.heure,
+    lieuPrevu: o.lieuPrevu, serieId: o.serieId || null, indexSemaine: o.indexSemaine == null ? null : o.indexSemaine,
+    annule: false, presence: null, paiement: null, tarif: null
+  };
+  db.rdvs.push(r);
+  return r;
+}
+// Ajoute un rendez-vous seul ou le début d'une série hebdomadaire.
+function ajouterRdv(db, { patientId, date, heure, lieu, repeter }, aujourdhui) {
+  const patient = trouverPatient(db, patientId);
+  verifierCreneau(date, heure);
+  if (lieu !== 'cabinet' && lieu !== 'distanciel') throw ERREUR('LIEU', 'Choisissez le cabinet ou la distance');
+  if (creneauPris(db, date, heure)) throw ERREUR('PRIS', 'Ce créneau est déjà pris');
+  if (!repeter) return { rdv: nouveauRdv(db, { patientId: patient.id, date, heure, lieuPrevu: lieu }), serie: null };
+  const serie = { id: prochainId(db, 'serie'), patientId: patient.id, jourSem: D.jourSemaine(date), heure, debut: date, pas: FREQUENCES[patient.frequence] || 1, arret: null, genereJusqua: null };
+  db.series.push(serie);
+  // La première séance est au cabinet, puis le rythme s'applique (règle 13.6).
+  prolongerSeries(db, aujourdhui || date);
+  return { serie, rdv: db.rdvs.find(r => r.serieId === serie.id && r.indexSemaine === 0) };
+}
+// Crée les séances manquantes de chaque série, jusqu'à 6 mois après `aujourdhui`.
+function prolongerSeries(db, aujourdhui) {
+  const horizon = D.ajouterMois(aujourdhui, 6);
+  for (const s of db.series) {
+    if (s.arret) continue;
+    const dejaFaits = new Set(db.rdvs.filter(r => r.serieId === s.id).map(r => r.indexSemaine));
+    for (let k = 0; ; k++) {
+      const date = D.ajouterJours(s.debut, 7 * k);
+      if (date > horizon) break;
+      if (dejaFaits.has(k)) continue;
+      if (creneauPris(db, date, s.heure)) continue; // créneau déjà occupé : on saute
+      nouveauRdv(db, { patientId: s.patientId, date, heure: s.heure, lieuPrevu: k % s.pas === 0 ? 'cabinet' : 'distanciel', serieId: s.id, indexSemaine: k });
+    }
+    s.genereJusqua = horizon;
+  }
+}
+function annulerRdv(db, id) {
+  const r = trouverRdv(db, id);
+  if (r.presence || r.paiement) throw ERREUR('STATUT', 'Cette consultation a déjà un statut : décochez-le avant de l\'annuler');
+  r.annule = true;
+  return r;
+}
+// Annule la série à partir de `aPartirDe` : les séances à venir sont annulées, l'historique est gardé.
+function annulerSerie(db, serieId, aPartirDe) {
+  const s = db.series.find(x => x.id === Number(serieId));
+  if (!s) throw ERREUR('INCONNU', 'Série introuvable');
+  s.arret = aPartirDe;
+  for (const r of db.rdvs) if (r.serieId === s.id && r.date >= aPartirDe && !r.presence && !r.paiement) r.annule = true;
+  return s;
+}
+function deplacerRdv(db, id, date, heure) {
+  const r = trouverRdv(db, id);
+  if (r.presence || r.paiement) throw ERREUR('STATUT', 'Cette consultation a déjà un statut : elle ne peut plus être déplacée');
+  verifierCreneau(date, heure);
+  if (creneauPris(db, date, heure, r.id)) throw ERREUR('PRIS', 'Ce créneau est déjà pris');
+  r.date = date; r.heure = heure;
+  return r;
+}
+
+// Un rendez-vous de série est masqué pendant les vacances zone C, sauf pour un patient « Zone C » (voir 5).
+function visibleAgenda(db, r, periodes) {
+  if (r.annule) return false;
+  const p = db.patients.find(x => x.id === r.patientId);
+  if (!p) return false;
+  if (r.serieId && C.vacancesDuJour(r.date, periodes)) return p.zoneC === true && p.jours.includes(codeJour(r.date));
+  return true;
+}
+function lieuAffiche(db, r, periodes) {
+  if (r.serieId && C.vacancesDuJour(r.date, periodes)) return 'distanciel';
+  return r.lieuPrevu;
+}
+
+// ---------- Paiements, statuts, solde ----------
+function paiementsDuRdv(db, rdvId) { return db.paiements.filter(x => x.rdvId === rdvId); }
+function payeDuRdv(db, r) { return arrondi2(paiementsDuRdv(db, r.id).reduce((s, x) => s + x.montant, 0)); }
+function dueDuRdv(db, r) {
+  if (r.annule || r.paiement !== 'sus' || !r.tarif) return 0;
+  return Math.max(0, arrondi2(r.tarif - payeDuRdv(db, r)));
+}
+// « En sus » entièrement payé plus tard : il s'affiche « Réglé ».
+function paiementAffiche(db, r) {
+  if (r.paiement === 'sus' && dueDuRdv(db, r) === 0) return 'regle';
+  return r.paiement;
+}
+function soldePatientEuros(db, patientId) {
+  return arrondi2(db.rdvs.filter(r => r.patientId === patientId).reduce((s, r) => s + dueDuRdv(db, r), 0));
+}
+// Solde exprimé en séances (euros ÷ tarif), 2 décimales ; 0 si rien n'est dû.
+function soldeEnSeances(db, patientId) {
+  const p = db.patients.find(x => x.id === patientId);
+  if (!p || !p.tarif) return 0;
+  return arrondi2(soldePatientEuros(db, patientId) / p.tarif);
+}
+function creancesAnterieures(db, patientId, date) {
+  return db.rdvs.filter(r => r.patientId === patientId && r.date < date && dueDuRdv(db, r) > 0).length;
+}
+function honoree(r) { return r.presence === 'cabinet' || r.presence === 'distanciel'; }
+
+function retirerPaiements(db, rdvId) { db.paiements = db.paiements.filter(x => x.rdvId !== rdvId); }
+
+// Applique une case de Consultations du jour. champ : 'presence' ou 'paiement'.
+function appliquerStatut(db, rdvId, champ, valeur) {
+  const r = trouverRdv(db, rdvId);
+  const p = trouverPatient(db, r.patientId);
+  if (r.annule) throw ERREUR('ANNULE', 'Cette consultation est annulée');
+  if (champ === 'presence') {
+    if (![null, 'cabinet', 'distanciel', 'indisponible'].includes(valeur)) throw ERREUR('VALEUR', 'Statut inconnu');
+    if (valeur !== r.presence && !(honoree({ presence: valeur })) && r.paiement) {
+      if (paiementsDuRdv(db, r.id).some(x => x.source === 'comptabilite')) throw ERREUR('REGLEMENT', 'Un règlement a été saisi en Comptabilité pour cette séance : supprimez-le d\'abord');
+      r.paiement = null; retirerPaiements(db, r.id);
+    }
+    r.presence = valeur;
+    if (valeur === 'cabinet' || valeur === 'distanciel') { if (!r.tarif) r.tarif = p.tarif; }
+    return r;
+  }
+  if (champ === 'paiement') {
+    if (![null, 'regle', 'sus'].includes(valeur)) throw ERREUR('VALEUR', 'Statut de paiement inconnu');
+    if (valeur !== null && !honoree(r)) throw ERREUR('PRESENCE', 'Cochez d\'abord « Au cabinet » ou « En distanciel »');
+    if (valeur === paiementAffiche(db, r)) return r;
+    const reglements = paiementsDuRdv(db, r.id).filter(x => x.source === 'comptabilite');
+    if (reglements.length && valeur !== r.paiement) throw ERREUR('REGLEMENT', 'Un règlement a été saisi en Comptabilité pour cette séance : supprimez-le d\'abord');
+    retirerPaiements(db, r.id);
+    r.paiement = valeur;
+    if (valeur) { if (!r.tarif) r.tarif = p.tarif; }
+    if (valeur === 'regle') db.paiements.push({ id: prochainId(db, 'paiement'), reglementId: null, rdvId: r.id, patientId: r.patientId, date: r.date, montant: r.tarif, source: 'regle' });
+    return r;
+  }
+  throw ERREUR('CHAMP', 'Champ inconnu');
+}
+
+// Règlement saisi en Comptabilité : réglé d'abord la séance impayée la plus ancienne.
+function enregistrerReglement(db, patientId, montant, dateJour) {
+  const m = arrondi2(Number(String(montant).replace(',', '.')));
+  if (!Number.isFinite(m) || m <= 0) throw ERREUR('MONTANT', 'Montant invalide');
+  if (!D.estDate(dateJour)) throw ERREUR('DATE', 'Date invalide');
+  trouverPatient(db, patientId);
+  const dues = db.rdvs.filter(r => r.patientId === Number(patientId) && dueDuRdv(db, r) > 0)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.heure.localeCompare(b.heure));
+  const total = arrondi2(dues.reduce((s, r) => s + dueDuRdv(db, r), 0));
+  if (!dues.length) throw ERREUR('RIEN_DU', 'Ce patient ne doit rien');
+  if (m > total) throw ERREUR('TROP', `Le montant dépasse la somme due (${total.toFixed(2).replace('.', ',')} €)`);
+  const reglementId = prochainId(db, 'reglement');
+  let reste = m;
+  for (const r of dues) {
+    if (reste <= 0) break;
+    const part = Math.min(reste, dueDuRdv(db, r));
+    db.paiements.push({ id: prochainId(db, 'paiement'), reglementId, rdvId: r.id, patientId: r.patientId, date: dateJour, montant: arrondi2(part), source: 'comptabilite' });
+    reste = arrondi2(reste - part);
+  }
+  return { reglementId, montant: m };
+}
+function supprimerReglement(db, reglementId) {
+  const avant = db.paiements.length;
+  db.paiements = db.paiements.filter(x => x.reglementId !== Number(reglementId));
+  if (db.paiements.length === avant) throw ERREUR('INCONNU', 'Règlement introuvable');
+}
+
+module.exports = {
+  CODES_JOURS, FREQUENCES, DUREE_SEANCE, nouvelleBase, arrondi2, codeJour, comparerPatients,
+  cleSecuValide, telephoneNormalise, validerPatient, trouverPatient, creerPatient, modifierPatient, archiverPatient,
+  trouverRdv, ajouterRdv, prolongerSeries, annulerRdv, annulerSerie, deplacerRdv, visibleAgenda, lieuAffiche,
+  paiementsDuRdv, payeDuRdv, dueDuRdv, paiementAffiche, soldePatientEuros, soldeEnSeances, creancesAnterieures, honoree,
+  appliquerStatut, enregistrerReglement, supprimerReglement, ERREUR
+};

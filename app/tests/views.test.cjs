@@ -1,0 +1,164 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const Dm = require('../core/domain.js');
+const V = require('../core/views.js');
+
+function nss(base13) { return base13 + String(97 - Number(BigInt(base13) % 97n)).padStart(2, '0'); }
+const N = nss('1540250025005');
+function pat(nom, prenom, extra = {}) {
+  return { nom, prenom, tel: '06 12 34 56 78', nss: N, mutuelle: 'non', jours: ['L'], zoneC: false, tarif: 60, frequence: '1 semaine', ...extra };
+}
+// Semaine du 23/11/2026 : 3 patients, quelques statuts.
+function scenario() {
+  const db = Dm.nouvelleBase();
+  const a = Dm.creerPatient(db, pat('MARTIN', 'Claire')).id;
+  const b = Dm.creerPatient(db, pat('DUPONT', 'Paul', { tarif: 50 })).id;
+  const c = Dm.creerPatient(db, pat('BERNARD', 'Anne')).id;
+  const r = (p, date, heure, lieu) => Dm.ajouterRdv(db, { patientId: p, date, heure, lieu }).rdv.id;
+  const r1 = r(a, '2026-11-23', '09:00', 'cabinet');
+  const r2 = r(b, '2026-11-23', '09:20', 'cabinet');
+  const r3 = r(a, '2026-11-24', '10:00', 'distanciel');
+  const r4 = r(c, '2026-11-24', '11:00', 'cabinet');
+  const r5 = r(c, '2026-11-25', '11:00', 'cabinet');
+  Dm.appliquerStatut(db, r1, 'presence', 'cabinet'); Dm.appliquerStatut(db, r1, 'paiement', 'regle'); // 60
+  Dm.appliquerStatut(db, r2, 'presence', 'cabinet'); Dm.appliquerStatut(db, r2, 'paiement', 'sus'); // 50 dus
+  Dm.appliquerStatut(db, r3, 'presence', 'distanciel'); Dm.appliquerStatut(db, r3, 'paiement', 'regle'); // 60
+  Dm.appliquerStatut(db, r4, 'presence', 'indisponible');
+  return { db, a, b, c, r1, r2, r3, r4, r5 };
+}
+
+test('rétrospective : cartes, pourcentages et net perçu à 0,37', () => {
+  const { db } = scenario();
+  const R = V.retrospective(db, '2026-11-23');
+  assert.strictEqual(R.cartes.percu.valeur, 120);
+  assert.strictEqual(R.cartes.enSus.valeur, 50);
+  assert.strictEqual(R.cartes.percu.pourcentage, 71); // 120 / 170
+  assert.strictEqual(R.cartes.enSus.pourcentage, 29);
+  assert.strictEqual(R.cartes.net, 44.4); // 120 × 0,37
+  assert.strictEqual(R.cartes.honorees.valeur, 3);
+  assert.strictEqual(R.cartes.annulees.valeur, 1);
+  assert.strictEqual(R.cartes.honorees.pourcentage, 75); // 3 / 4 séances traitées
+  assert.strictEqual(R.cartes.moyenneSeance, 60);
+});
+test('rétrospective : le taux est modifiable', () => {
+  const { db } = scenario();
+  db.reglages.taux = 0.33;
+  assert.strictEqual(V.retrospective(db, '2026-11-23').cartes.net, 39.6);
+});
+test('rétrospective : répartition par jour et rendement', () => {
+  const { db } = scenario();
+  const R = V.retrospective(db, '2026-11-23');
+  const lun = R.jours[0], mar = R.jours[1], mer = R.jours[2];
+  assert.deepStrictEqual([lun.cabinet, lun.distanciel], [2, 0]);
+  assert.deepStrictEqual([mar.cabinet, mar.distanciel], [0, 1]);
+  // Lundi : séances 09:00 et 09:20 → amplitude 09:00 → 09:40 = 2/3 h ; revenu 60 (Réglé) + 50 (En sus) = 110
+  assert.strictEqual(lun.revenu, 110);
+  assert.strictEqual(lun.revenuMoyen, 55);
+  assert.strictEqual(lun.rendement, 165);
+  // Mardi : 1 séance de 20 min, revenu 60 → 180 €/h
+  assert.strictEqual(mar.rendement, 180);
+  // Mercredi : aucune séance réalisée → protection contre la division par zéro
+  assert.strictEqual(mer.rendement, null);
+  assert.strictEqual(mer.revenuMoyen, null);
+});
+test('rendement : un règlement de Comptabilité ne compte pas dans le jour', () => {
+  const { db, b } = scenario();
+  const avant = V.retrospective(db, '2026-11-23').jours[0].revenu;
+  Dm.enregistrerReglement(db, b, 50, '2026-11-27');
+  assert.strictEqual(V.retrospective(db, '2026-11-23').jours[0].revenu, avant);
+  // mais il compte dans les honoraires perçus de la semaine du paiement
+  assert.strictEqual(V.retrospective(db, '2026-11-23').cartes.percu.valeur, 170);
+  assert.strictEqual(V.retrospective(db, '2026-11-23').cartes.enSus.valeur, 0);
+});
+test('consultations du jour : cases, solde en séances et astérisques', () => {
+  const { db } = scenario();
+  const J = V.consultationsDuJour(db, '2026-11-23');
+  assert.strictEqual(J.sousTitre, 'Lundi 23 novembre 2026 · cases de statut exclusives');
+  assert.deepStrictEqual(J.boutonsJours.map(b => b.libelle), ['Lun 23', 'Mar 24', 'Mer 25', 'Jeu 26', 'Ven 27', 'Sam 28']);
+  assert.strictEqual(J.boutonsJours.filter(b => b.actif).length, 1);
+  const dupont = J.lignes.find(l => l.nom === 'DUPONT');
+  assert.strictEqual(dupont.paiement, 'sus');
+  assert.strictEqual(dupont.solde, 1); // 50 € ÷ tarif 50 €
+  assert.strictEqual(J.lignes.find(l => l.nom === 'MARTIN').solde, null);
+  assert.deepStrictEqual(J.lignes.map(l => l.heure), ['09:00', '09:20']);
+});
+test('solde en séances : 30 € de solde avec un tarif de 60 € = 0,5', () => {
+  const { db, a } = scenario();
+  const r6 = Dm.ajouterRdv(db, { patientId: a, date: '2026-11-26', heure: '10:00', lieu: 'cabinet' }).rdv.id;
+  Dm.appliquerStatut(db, r6, 'presence', 'cabinet'); Dm.appliquerStatut(db, r6, 'paiement', 'sus');
+  Dm.enregistrerReglement(db, a, 30, '2026-11-26');
+  assert.strictEqual(V.consultationsDuJour(db, '2026-11-26').lignes[0].solde, 0.5);
+});
+test('accueil : tuiles de la semaine, saint du jour, vacances', () => {
+  const { db } = scenario();
+  const A = V.accueil(db, '2026-11-26');
+  assert.strictEqual(A.semaine.consultations, 5);
+  assert.strictEqual(A.semaine.distanciel, 1);
+  assert.strictEqual(A.semaine.heures, 1); // 3 honorées × 20 min = 60 min
+  assert.strictEqual(A.dateDuJour.saint, 'Delphine');
+  assert.strictEqual(A.dateDuJour.numero, 26);
+  assert.strictEqual(A.dateDuJour.moisAnnee, 'novembre 2026');
+  assert.strictEqual(A.vacances.nom, 'Noël 2026');
+  assert.strictEqual(A.vacances.texte, 'du 19 décembre 2026 au 3 janvier 2027 inclus');
+  assert.strictEqual(A.vacances.nombre, 0);
+});
+test('accueil : « Règlements en sus » = patients du jour qui ont une dette', () => {
+  const { db } = scenario();
+  const A = V.accueil(db, '2026-11-23');
+  assert.strictEqual(A.aujourdhui.reglementsEnSus, 1);
+  assert.strictEqual(A.aujourdhui.dettes[0].nom, 'DUPONT');
+  assert.strictEqual(A.aujourdhui.dettes[0].du, 50);
+});
+test('comptabilité : règlement en attente et consultations réglées', () => {
+  const { db } = scenario();
+  const K = V.compta(db, 'semaine', '2026-11-25');
+  assert.strictEqual(K.attente.total, 50);
+  assert.strictEqual(K.attente.lignes[0].nom, 'DUPONT');
+  assert.deepStrictEqual(K.attente.lignes[0].dates, ['23/11']);
+  assert.strictEqual(K.attente.lignes[0].lieux, 'Au cabinet');
+  assert.strictEqual(K.regles.total, 120);
+  assert.strictEqual(K.regles.lignes.length, 1);
+  assert.deepStrictEqual(K.regles.lignes[0].dates, ['23/11', '24/11']);
+  assert.strictEqual(K.regles.lignes[0].lieux, 'Au cabinet / En distanciel');
+  assert.ok(K.options.length >= 15);
+});
+test('comptabilité : les anciennes dettes restent visibles dans les semaines suivantes', () => {
+  const { db } = scenario();
+  const K = V.compta(db, 'semaine', '2026-12-02');
+  assert.strictEqual(K.attente.total, 50);
+  assert.strictEqual(K.regles.total, 0);
+});
+test('comptabilité : périodes', () => {
+  assert.deepStrictEqual(V.plage('semaine', '2026-11-26'), { debut: '2026-11-23', fin: '2026-11-28', titre: 'Cette semaine' });
+  assert.deepStrictEqual(V.plage('semaine-derniere', '2026-11-26'), { debut: '2026-11-16', fin: '2026-11-21', titre: 'Semaine dernière' });
+  assert.strictEqual(V.plage('mois', '2026-11-26').fin, '2026-11-30');
+  assert.deepStrictEqual(V.plage('2028-02', '2026-11-26'), { debut: '2028-02-01', fin: '2028-02-29', titre: 'Février 2028' });
+});
+test('patients : tri, recherche sans accent, filtre alphabétique, archivage', () => {
+  const db = Dm.nouvelleBase();
+  Dm.creerPatient(db, pat('ÉLIE', 'Zoé')); Dm.creerPatient(db, pat('ELIE', 'Alain')); Dm.creerPatient(db, pat('MARTIN', 'Claire'));
+  const tous = V.patientsListe(db).patients.map(p => p.prenom);
+  assert.deepStrictEqual(tous, ['Alain', 'Zoé', 'Claire']);
+  assert.strictEqual(V.patientsListe(db, { q: 'elie' }).total, 2);
+  assert.strictEqual(V.patientsListe(db, { q: 'zoe' }).total, 1);
+  assert.strictEqual(V.patientsListe(db, { lettre: 'm' }).total, 1);
+  Dm.archiverPatient(db, 3, true);
+  assert.strictEqual(V.patientsListe(db).total, 2);
+  assert.strictEqual(V.patientsListe(db, { archives: true }).total, 1);
+});
+test('agenda : étiquettes, jour férié, vacances', () => {
+  const { db } = scenario();
+  const A = V.agenda(db, '2026-11-23', '2026-11-26');
+  assert.strictEqual(A.jours.length, 6);
+  assert.strictEqual(A.jours[0].titre, 'LUN 23/11');
+  assert.strictEqual(A.jours[0].etiquettes['09:00'][0].nom, 'MARTIN');
+  assert.strictEqual(A.jours[1].etiquettes['10:00'][0].lieu, 'distanciel');
+  assert.strictEqual(A.jours[1].etiquettes['11:00'][0].indisponible, true);
+  assert.strictEqual(A.jours[5].creneaux.at(-1), '11:40');
+  const noel = V.agenda(db, '2026-12-21', '2026-11-26');
+  assert.strictEqual(noel.jours[3].ferie, null);
+  assert.strictEqual(noel.jours[0].vacances, 'Noël 2026');
+  const j25 = V.agenda(db, '2026-12-21', '2026-11-26').jours[4];
+  assert.strictEqual(j25.date, '2026-12-25');
+  assert.strictEqual(j25.ferie, 'Noël');
+});
