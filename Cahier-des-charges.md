@@ -72,10 +72,14 @@ Version 2 — 26 novembre 2026. Réécrite à partir des 8 maquettes (Connexion,
 
 ## 4. Accueil (maquette « Accueil »)
 
-**Bandeau.**
-- « Bienvenue, Dr Patrick LAMBOULEY », avec un filet doré dessous.
-- « *Cabinet de Psychiatrie & Psychanalyse* » en italique.
-- Illustration des deux profils à droite.
+**Bandeau (avec la règle d'or de l'en-tête, section 2).**
+- « **Bienvenue, Dr Patrick LAMBOULEY** » en grand, en serif gras bleu nuit. Sur la maquette, il est sur 2 lignes et descend sous le trait doré du menu ; avec la règle d'or, il tient sur **une seule ligne**, au-dessus de ce trait.
+- Un **filet doré** court sous le titre.
+- « *Cabinet de Psychiatrie & Psychanalyse* » en serif italique, sur la ligne du dessous. Le bas de cette ligne est au niveau du trait doré du haut, pas plus bas.
+- **Illustration** des deux profils (arc vert et doré, vague verte), à droite. Sa taille est réduite pour que son bas reste au niveau du trait doré du haut, comme le titre.
+- **16 px** entre cette ligne de sous-titre et la carte « Cette semaine » (règle d'or de l'espacement).
+
+**Menu.** « Accueil » est l'élément actif, sur fond vert sauge.
 
 **Carte « Cette semaine ».** Elle couvre la semaine du lundi au samedi (« du Lundi 23 novembre 2026 au Samedi 28 novembre 2026 ») et contient cinq tuiles **non cliquables** :
 
@@ -87,7 +91,11 @@ Version 2 — 26 novembre 2026. Réécrite à partir des 8 maquettes (Connexion,
 | Date du jour (fond bleu nuit) | jour de la semaine, numéro, mois, année et **saint du jour** |
 | RDV pendant les vacances (fond pêche) | nombre de rendez-vous datés pendant les **prochaines vacances scolaires zone C**, avec leurs dates (« du 20 décembre 2026 au 3 janvier 2027 inclus ») |
 
-- Sous les tuiles, le lien « Voir l'agenda de la semaine → » ouvre l'Agenda sur la semaine en cours.
+- **Titre de la carte :** « **Cette semaine** » en serif gras, suivi, sur la même ligne, des dates en gris.
+- **Tuiles :** cinq tuiles de même taille, à coins arrondis. Les trois premières ont un fond gris-vert très clair, avec le chiffre en grand serif gras et le texte dessous (« Consultations », « Séances à distance », « Heures de consultation », l'heure s'écrit « 15 h »).
+- **Tuile « date du jour » :** fond bleu nuit, texte blanc : « Jeudi » (petit), « 26 » (très grand, serif gras), « novembre 2026 » (gras), puis, en petit, le **prénom du saint du jour** à la place de la mention « Saint du jour » de la maquette (décision 13.25).
+- **Tuile « vacances » :** fond pêche, « **0** RDV » (le « RDV » plus petit), puis en petit : « du 20 décembre 2026 à 3 janvier 2027 inclus (Vacances scolaires de la Zone C) », mot pour mot comme sur la maquette.
+- **Lien :** sous les tuiles, à droite, « Voir l'agenda de la semaine → » (vert, gras, souligné) ouvre l'Agenda sur la semaine en cours.
 
 **Saint du jour.**
 - Il vient d'un calendrier français intégré au site, qui couvre les 366 jours et marche donc sans Internet.
@@ -97,8 +105,10 @@ Version 2 — 26 novembre 2026. Réécrite à partir des 8 maquettes (Connexion,
 - Deux colonnes : « Revue française de psychanalyse » et « World Psychiatry ».
 - Chaque colonne présente 2 articles : un titre, un résumé et le lien « Lire l'article → », qui s'ouvre dans un nouvel onglet.
 - Le bloc est conservé, comme sur la maquette. Les liens demandent Internet ; sans Internet, un message discret l'indique.
+- **Présentation :** titre « Actualités » en serif gras noir. Les deux colonnes sont séparées par un fin trait vertical. Le nom de la revue est en serif vert foncé ; chaque titre d'article est en vert foncé gras ; le résumé est en petit gris, et commence par « Accès libre : » ou « Free access : ». Le lien « Lire l'article → » est à droite, en gras souligné. Un fin trait sépare les 2 articles d'une colonne.
+- **Largeur :** cette carte occupe environ les trois quarts de la largeur, à gauche de la carte « Aujourd'hui ».
 
-**Carte « Aujourd'hui · [date] ».** Elle contient trois tuiles :
+**Carte « Aujourd'hui · [date] ».** À droite de « Actualités », étroite. Le titre est « Aujourd'hui · », avec dessous la date en gras (« Jeudi 26 novembre 2026 »). Elle contient trois tuiles empilées, chacune avec un chiffre en grand serif gras suivi de son texte, sur fond gris-vert très clair (la dernière sur fond pêche) :
 - Consultations du jour ;
 - En distanciel ;
 - **Règlements en sus** (fond pêche) : nombre de patients du jour qui ont une dette.
@@ -108,6 +118,11 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 **Liste des règlements.** Un clic sur « Règlements en sus » ouvre la liste des patients concernés et le montant dû avant leur séance.
 
 **Jours fériés et vacances.** Ils sont indiqués sur l'Accueil quand ils tombent dans la semaine.
+
+**Règles d'or sur l'Accueil.**
+- Le titre, le filet et le sous-titre sont au-dessus du trait doré du haut ; les cartes commencent 16 px plus bas.
+- L'Accueil n'a pas de tableau : la règle de hauteur des tableaux ne s'applique pas. Les deux cartes du bas (« Actualités » et « Aujourd'hui ») gardent la hauteur de la maquette et ne descendent pas plus bas que le trait doré du bas du menu.
+- Les mentions de prototype de la maquette (« Prototype local · données fictives ») n'apparaissent que dans le mode DÉMO.
 
 ## 5. Agenda (maquette « Agenda »)
 
@@ -501,6 +516,7 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 - **13.9 :** le navigateur du docteur est **Firefox** (Danny, 27/11/2026).
 - **13.10 :** le 2ᵉ utilisateur est **Madame Karine LAMBOULEY**, avec les mêmes droits que le docteur et sa propre interface, c'est-à-dire son propre compte et sa propre session (Danny, 27/11/2026).
 - **13.23 :** chaque utilisateur a **son propre agenda** (Danny, 27/11/2026). Le lien « Mot de passe oublié ? » de la page de connexion est validé.
+- **13.25 :** la tuile « date du jour » de l'Accueil affiche le **prénom du saint du jour** (par exemple « Saint Albert »), à la place de la mention « Saint du jour » de la maquette (Danny, 28/11/2026).
 - **13.10 (remplacé) :** deux installations séparées, une pour le docteur et une pour Mme Karine LAMBOULEY, avec des données entièrement séparées et des couleurs différentes pour Mme LAMBOULEY (Danny, 27/11/2026). Cela remplace l'idée d'un 2ᵉ compte dans la même installation et la décision 13.23.
 - **13.11 :** les séances passées gardent l'ancien tarif.
 - **13.12 :** dossier « Cabinet-Sauvegardes » dans Documents ; tout gardé 7 jours, puis 1 sauvegarde par jour pendant 2 ans.
