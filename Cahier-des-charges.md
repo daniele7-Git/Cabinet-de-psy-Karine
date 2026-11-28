@@ -137,7 +137,11 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 - Titre « Agenda — semaine du Lundi 23 novembre 2026 ».
 - Sous-titre « Du Lundi … au Samedi … · créneaux de 20 minutes ».
 - Bouton « Enregistrer » : tout est enregistré automatiquement ; le bouton confirme « Tout est enregistré ».
-- Navigation : « ‹ Semaine précédente », « Cette semaine » (revient à la semaine de la date de référence) et « Semaine suivante › ».
+- Navigation (règle de Danny du 29/11/2026) : trois boutons qui se calent **toujours sur la semaine en cours**, sans avancer de semaine en semaine :
+  - « Cette semaine » affiche la semaine en cours ;
+  - « ‹ Semaine précédente » affiche la semaine juste avant la semaine en cours ;
+  - « Semaine suivante › » affiche la semaine juste après la semaine en cours, même si l'on était sur la semaine précédente ;
+  - le bouton choisi est en **bleu nuit**, les deux autres sont blancs.
 - Bouton « + Rendez-vous ».
 
 **Grille.**

@@ -3,15 +3,14 @@ import { get } from '../api.js';
 import { page, toast } from '../ui.js';
 import { ouvrirRendezVous, ouvrirModification } from '../rdv.js';
 
-let lundiAffiche = null;
+// Décalage par rapport à la semaine en cours : -1 = semaine précédente, 0 = cette semaine, 1 = semaine suivante.
+let decalage = 0;
 function decaler(iso, n) { const [y, m, d] = iso.split('-').map(Number); const t = new Date(Date.UTC(y, m - 1, d + n)); return t.toISOString().slice(0, 10); }
 function lundiDe(iso) { const [y, m, d] = iso.split('-').map(Number); const js = (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7; return decaler(iso, -js); }
 
 export async function rendre(ctx) {
   const ref = ctx.etat.reference;
-  if (!lundiAffiche) lundiAffiche = lundiDe(ref);
-  const A = await get('/api/agenda?lundi=' + lundiAffiche);
-  const cetteSemaine = A.lundi === lundiDe(ref);
+  const A = await get('/api/agenda?lundi=' + decaler(lundiDe(ref), 7 * decalage));
 
   const grille = h('div', { class: 'grille-agenda', style: { 'grid-template-columns': '78px repeat(6, minmax(0, 1fr))' }, role: 'grid', 'aria-label': 'Agenda de la semaine' });
   grille.append(h('div', { class: 'tete heure', texte: 'HEURE' }), ...A.jours.map(j => h('div', { class: 'tete', texte: j.titre, title: [j.ferie, j.vacances].filter(Boolean).join(' · ') || null })));
@@ -35,9 +34,9 @@ export async function rendre(ctx) {
 
   const nav = h('div', { class: 'ligne-outils' },
     h('div', { style: { display: 'flex', gap: '10px' } },
-      h('button', { class: 'pastille', type: 'button', texte: '‹ Semaine précédente', on: { click: () => { lundiAffiche = decaler(A.lundi, -7); ctx.rafraichir(); } } }),
-      h('button', { class: 'pastille' + (cetteSemaine ? ' actif' : ''), type: 'button', texte: 'Cette semaine', on: { click: () => { lundiAffiche = lundiDe(ref); ctx.rafraichir(); } } }),
-      h('button', { class: 'pastille', type: 'button', texte: 'Semaine suivante ›', on: { click: () => { lundiAffiche = decaler(A.lundi, 7); ctx.rafraichir(); } } })),
+      h('button', { class: 'pastille' + (decalage === -1 ? ' actif' : ''), type: 'button', 'aria-pressed': String(decalage === -1), texte: '‹ Semaine précédente', on: { click: () => { decalage = -1; ctx.rafraichir(); } } }),
+      h('button', { class: 'pastille' + (decalage === 0 ? ' actif' : ''), type: 'button', 'aria-pressed': String(decalage === 0), texte: 'Cette semaine', on: { click: () => { decalage = 0; ctx.rafraichir(); } } }),
+      h('button', { class: 'pastille' + (decalage === 1 ? ' actif' : ''), type: 'button', 'aria-pressed': String(decalage === 1), texte: 'Semaine suivante ›', on: { click: () => { decalage = 1; ctx.rafraichir(); } } })),
     h('button', { class: 'btn vert petit', type: 'button', texte: '+ Rendez-vous', on: { click: () => ouvrirRendezVous({ date: ref, surCree: ctx.rafraichir }) } }));
 
   const legende = h('div', { class: 'legende' },
