@@ -314,6 +314,8 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Onglets collés (Danny, 28/11/2026) :** le titre de chaque bloc (« Identité », « Consultation », « Suivi thérapeutique », « Dernières consultations ») est un onglet **collé** à l'encart blanc qui est dessous, sans espace entre les deux, comme un intercalaire.
 
 ### 8.1 Bloc « Identité »
+**Disposition (Danny, 29/11/2026) :** 3 colonnes. Première ligne : Nom, Prénom (large), Téléphone (étroit). Deuxième ligne : N° Sécurité sociale, **E-mail** (sous le Prénom, même largeur), **Mutuelle** (sous le Téléphone, même largeur). Le Prénom a la largeur qu'avait le Téléphone, et inversement ; l'E-mail a la place de la Mutuelle, et inversement.
+
 - **Nom** (obligatoire).
 - **Prénom** (obligatoire).
 - **Téléphone** (obligatoire, format français contrôlé). **Mise en forme automatique (Danny, 29/11/2026) :** dès qu'un numéro est saisi, les chiffres sont regroupés **2 par 2, séparés par un espace** (« 06 12 34 56 78 »). Un numéro tapé ou collé au format international (« +33 6 12 34 56 78 ») est converti en « 06 12 34 56 78 ». Seuls les chiffres sont gardés, dans la limite de 10.

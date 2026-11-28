@@ -160,8 +160,8 @@ export async function ouvrirFiche({ id, surEnregistre }) {
     h('div', { class: 'bloc-corps' }, h('div', { class: 'grille-ident' },
       champ('nom', 'Nom *', nom), champ('prenom', 'Prénom *', prenom), champ('tel', 'Téléphone *', tel),
       champ('nss', 'N° Sécurité sociale *', groupe),
-      champ('mutuelle', 'Mutuelle *', h('div', { style: { display: 'flex', gap: '18px', height: '34px', alignItems: 'center' } }, radiosMutuelle)),
-      champ('email', 'E-mail', email))));
+      champ('email', 'E-mail', email),
+      champ('mutuelle', 'Mutuelle *', h('div', { style: { display: 'flex', gap: '18px', height: '34px', alignItems: 'center' } }, radiosMutuelle)))));
   const consultation = h('div', {},
     h('div', { class: 'bloc-titre', texte: 'Consultation' }),
     h('div', { class: 'bloc-corps' }, h('div', { class: 'grille-conso' },
