@@ -65,6 +65,7 @@ Version 2 — 26 novembre 2026. Réécrite à partir des 8 maquettes (Connexion,
   - juste sous le mot de passe, le lien bleu « **Mot de passe oublié →** » ;
   - le bouton vert « Se connecter » ;
   - la mention bleue, sur deux lignes, « Accès réservé · données de santé confidentielles ».
+- **Fond de la page : crème `#f7f6f1`** (décision de Danny du 28/11/2026), le même que les autres pages. Il remplace le fond rosé de l'image d'origine.
 - La carte est blanche, à coins arrondis et à ombre légère. Il n'y a **pas de menu bleu nuit** sur cette page : les règles d'or du menu ne s'y appliquent pas.
 
 **Règles.**
