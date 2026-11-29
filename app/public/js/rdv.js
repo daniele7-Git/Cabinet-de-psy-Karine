@@ -29,14 +29,31 @@ export async function ouvrirRendezVous({ date, heure, patientId, surCree }) {
   remplir(patients, patientId);
   const champDate = h('input', { class: 'entree', id: 'rdv-date', type: 'date', value: date || '' });
   const selectHeure = h('select', { class: 'entree', id: 'rdv-heure', 'aria-label': 'Heure' });
-  const majHeures = () => {
-    const c = champDate.value ? creneauxDuJour(champDate.value) : [];
-    selectHeure.replaceChildren(...c.map(x => h('option', { value: x, texte: x, selected: x === (heure || '09:00') })));
-  };
+  const msg = h('div', { class: 'msg-erreur', role: 'alert' });
+  const info = h('div', { class: 'info-semaine', role: 'status' });
+  // Seuls les créneaux encore libres de l'agenda sont proposés pour la date choisie.
+  let demande = 0;
+  async function majHeures() {
+    const moi = ++demande;
+    info.textContent = '';
+    if (!champDate.value) { selectHeure.replaceChildren(h('option', { value: '', texte: "Choisissez d'abord une date" })); selectHeure.disabled = true; return; }
+    try {
+      const r = await get('/api/creneaux-libres?date=' + encodeURIComponent(champDate.value));
+      if (moi !== demande) return;
+      if (!r.libres.length) {
+        selectHeure.replaceChildren(h('option', { value: '', texte: 'Aucun créneau libre' }));
+        selectHeure.disabled = true;
+        info.textContent = nomJour(champDate.value) === 'dimanche' ? 'Le cabinet est fermé le dimanche : choisissez une autre date.' : 'Aucun créneau libre ce jour-là : choisissez une autre date.';
+        return;
+      }
+      const voulu = r.libres.includes(heure) ? heure : (r.libres.includes('09:00') ? '09:00' : r.libres[0]);
+      selectHeure.replaceChildren(...r.libres.map(x => h('option', { value: x, texte: x, selected: x === voulu })));
+      selectHeure.disabled = false;
+    } catch (e) { if (moi === demande) msg.textContent = e.message; }
+  }
   majHeures();
   champDate.addEventListener('change', majHeures);
   const lieu = h('select', { class: 'entree', id: 'rdv-lieu', 'aria-label': 'Lieu' }, h('option', { value: 'cabinet', texte: 'Au cabinet' }), h('option', { value: 'distanciel', texte: 'À distance' }));
-  const msg = h('div', { class: 'msg-erreur', role: 'alert' });
   selection.addEventListener('change', async () => {
     if (selection.value !== 'nouveau') return;
     selection.value = '';
@@ -48,6 +65,7 @@ export async function ouvrirRendezVous({ date, heure, patientId, surCree }) {
       h('div', { class: 'champ' }, h('label', { for: 'rdv-patient', texte: 'Patient' }), selection),
       h('div', { class: 'champ' }, h('label', { for: 'rdv-date', texte: 'Date' }), champDate),
       h('div', { class: 'champ' }, h('label', { for: 'rdv-heure', texte: 'Heure' }), selectHeure),
+      info,
       h('div', { class: 'champ' }, h('label', { for: 'rdv-lieu', texte: 'Lieu' }), lieu),
       msg
     ],
@@ -57,6 +75,7 @@ export async function ouvrirRendezVous({ date, heure, patientId, surCree }) {
         msg.textContent = '';
         if (!selection.value) { msg.textContent = 'Choisissez un patient.'; return; }
         if (!champDate.value) { msg.textContent = 'Choisissez une date.'; return; }
+        if (selectHeure.disabled || !selectHeure.value) { msg.textContent = 'Aucun créneau libre à cette date : choisissez une autre date.'; return; }
         try {
           await post('/api/rdv', { patientId: Number(selection.value), date: champDate.value, heure: selectHeure.value, lieu: lieu.value, repeter: false });
           fermer(); toast('Rendez-vous ajouté'); if (surCree) surCree();

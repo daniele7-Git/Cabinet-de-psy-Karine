@@ -175,7 +175,7 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 **Ajouter un rendez-vous** (bouton « + Rendez-vous », sans choisir de créneau dans la grille). On renseigne :
 - le patient : existant, ou nouveau, auquel cas la fiche médicale complète s'ouvre pour le créer ;
 - la date ;
-- l'heure ;
+- l'heure : la liste ne propose **que les créneaux encore libres** à la date choisie (règle de Danny du 29/11/2026). Un créneau déjà pris n'est pas proposé. Si la date n'a plus aucun créneau libre, ou si c'est un dimanche, la liste est grisée, un message demande de choisir une autre date et « Ajouter » est refusé. Cela vaut aussi pour la date du jour ;
 - le lieu (cabinet ou à distance) ;
 - ~~la répétition éventuelle~~ : la case « Répéter chaque semaine, selon la fréquence de la fiche du patient » est **supprimée** (Danny, 29/11/2026). La fenêtre ne crée donc qu'un rendez-vous seul. Les règles de répétition ci-dessous restent décrites, mais n'ont plus de bouton pour les déclencher (voir 13.29).
 
