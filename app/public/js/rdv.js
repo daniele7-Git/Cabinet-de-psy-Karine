@@ -36,7 +36,6 @@ export async function ouvrirRendezVous({ date, heure, patientId, surCree }) {
   majHeures();
   champDate.addEventListener('change', majHeures);
   const lieu = h('select', { class: 'entree', id: 'rdv-lieu', 'aria-label': 'Lieu' }, h('option', { value: 'cabinet', texte: 'Au cabinet' }), h('option', { value: 'distanciel', texte: 'À distance' }));
-  const repeter = h('input', { type: 'checkbox', id: 'rdv-repeter' });
   const msg = h('div', { class: 'msg-erreur', role: 'alert' });
   selection.addEventListener('change', async () => {
     if (selection.value !== 'nouveau') return;
@@ -50,7 +49,6 @@ export async function ouvrirRendezVous({ date, heure, patientId, surCree }) {
       h('div', { class: 'champ' }, h('label', { for: 'rdv-date', texte: 'Date' }), champDate),
       h('div', { class: 'champ' }, h('label', { for: 'rdv-heure', texte: 'Heure' }), selectHeure),
       h('div', { class: 'champ' }, h('label', { for: 'rdv-lieu', texte: 'Lieu' }), lieu),
-      h('label', { class: 'cb' }, repeter, 'Répéter chaque semaine, selon la fréquence de la fiche du patient'),
       msg
     ],
     boutons: (fermer) => [
@@ -60,7 +58,7 @@ export async function ouvrirRendezVous({ date, heure, patientId, surCree }) {
         if (!selection.value) { msg.textContent = 'Choisissez un patient.'; return; }
         if (!champDate.value) { msg.textContent = 'Choisissez une date.'; return; }
         try {
-          await post('/api/rdv', { patientId: Number(selection.value), date: champDate.value, heure: selectHeure.value, lieu: lieu.value, repeter: repeter.checked });
+          await post('/api/rdv', { patientId: Number(selection.value), date: champDate.value, heure: selectHeure.value, lieu: lieu.value, repeter: false });
           fermer(); toast('Rendez-vous ajouté'); if (surCree) surCree();
         } catch (e) { msg.textContent = e.message; }
       } } })

@@ -177,7 +177,7 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 - la date ;
 - l'heure ;
 - le lieu (cabinet ou à distance) ;
-- la répétition éventuelle (voir ci-dessous).
+- ~~la répétition éventuelle~~ : la case « Répéter chaque semaine, selon la fréquence de la fiche du patient » est **supprimée** (Danny, 29/11/2026). La fenêtre ne crée donc qu'un rendez-vous seul. Les règles de répétition ci-dessous restent décrites, mais n'ont plus de bouton pour les déclencher (voir 13.29).
 
 **Rendez-vous répétés (règle donnée par Danny le 26/11/2026).**
 - **Règle générale :** le docteur reçoit le patient **une fois par semaine**, à son jour habituel.
@@ -602,6 +602,7 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 | 13.26 | Comptabilité : ligne « Total perçu » | Avec les règles d'or, le tableau du bas finit au trait doré ; la ligne « Total perçu » est dessous. | Validé par Danny le 28/11/2026 : oui, elle compte comme une légende. |
 | 13.27 | Comptabilité : résumé de la période | Le résumé n'est pas sur la maquette. | Validé par Danny le 28/11/2026 : il n'est pas affiché. |
 | 13.28 | Agenda : couleurs des rendez-vous | Quelle couleur pour le cabinet et pour la distance ? | Validé par Danny le 28/11/2026 : **vert pour au cabinet, bleu pour en distanciel**. |
+| 13.29 | Rendez-vous répétés | Sans la case « Répéter chaque semaine », comment les séries (1 semaine, 15 jours, 3 semaines, 1 mois) sont-elles créées ? | Proposition **non validée** : créer la série automatiquement à partir de la fiche du patient (jours habituels + fréquence), ou remettre un moyen de la créer dans la fenêtre. |
 | 13.21 | Colonne Solde en séances | Combien de décimales afficher ? | Validé par Danny le 27/11/2026 : 2 décimales (« 0,50 »), case vide si le solde est 0. |
 | 13.22 | Rendement et revenu par jour | Que veut dire « perçu dans la journée » et comment calculer l'heure de fin de la dernière séance ? | Validé par Danny le 27/11/2026 : perçu = séances du jour cochées « Réglé » + « En sus », sans aucun règlement de la Comptabilité ; heure de fin = heure de début de la dernière séance + 20 minutes. |
 | 13.15 | Règlement partiel | Exemple : 2 séances à 60 € dues, le patient paie 90 €. | Tranché par Danny le 27/11/2026 : la Comptabilité calcule le solde restant ; la date de la séance la plus ancienne n’est retirée qu’une fois cette séance entièrement payée. |
