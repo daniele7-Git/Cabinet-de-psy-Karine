@@ -70,6 +70,8 @@ Version 2 — 26 novembre 2026. Réécrite à partir des 8 maquettes (Connexion,
   - le bouton vert « Se connecter » ;
   - la mention bleue, sur deux lignes, « Accès réservé · données de santé confidentielles ».
 - **Fond de la page : crème `#f7f6f1`** (décision de Danny du 28/11/2026), le même que les autres pages. Il remplace le fond rosé de l'image d'origine.
+- **Case « Afficher » (Danny, 29/11/2026) :** sur la ligne du mot « Mot de passe », à droite, une case à cocher **« Afficher »** montre le mot de passe en clair quand elle est cochée, et le masque quand elle est décochée. À la création du compte, elle agit aussi sur la confirmation du mot de passe.
+- **Police agrandie (Danny, 29/11/2026) :** dans la carte « Connexion », le titre passe à 42 px, les libellés et le texte du champ à 19-20 px, le lien « Mot de passe oublié → » à 19 px et le bouton « Se connecter » à 21 px.
 - **Disposition de la maquette (Danny, 29/11/2026) :** la page est une **scène aux proportions de la maquette** (1567 × 1004), centrée dans l'écran et mise à l'échelle de la fenêtre. Le logo (en entier, avec « ÉCOUTER • COMPRENDRE • ACCOMPAGNER » et « La parole au service de la santé mentale ») est dans la moitié gauche, la carte « Connexion » à droite à mi-hauteur, et la vague en bas, sur toute la largeur de l'écran, derrière le logo. Les positions sont celles de la maquette : logo de 13 % à 68 % de la largeur, carte de 70,5 % à 97 %. Rien ne se chevauche, quelle que soit la taille de la fenêtre.
 - La carte est blanche, à coins arrondis et à ombre légère. Il n'y a **pas de menu bleu nuit** sur cette page : les règles d'or du menu ne s'y appliquent pas.
 

@@ -351,3 +351,17 @@ table.tab-patients td:is(:nth-child(2), :nth-child(3), :nth-child(4)) { border-r
 .connexion .scene .logo { position: absolute; left: 12.76%; top: 12.95%; width: 55.52%; height: auto; z-index: 1; }
 .connexion .scene .vague { position: absolute; left: 50%; top: 78.2%; width: max(100vw, 100%); height: auto; transform: translateX(-50%); z-index: 0; }
 .connexion .scene .carte-connexion { position: absolute; left: 70.5%; top: 50.2%; width: 413px; min-width: 0; max-height: none; overflow: visible; transform: translateY(-50%) scale(var(--echelle)); transform-origin: left center; z-index: 2; padding: 28px 30px 24px; }
+
+/* Carte de connexion : police agrandie et case « Afficher » à droite de « Mot de passe » */
+.carte-connexion h1 { font-size: 42px; }
+.carte-connexion .sous { font-size: 19px; }
+.carte-connexion label { font-size: 19px; }
+.carte-connexion .entree { height: 56px; font-size: 20px; }
+.carte-connexion .oublie { font-size: 19px; }
+.carte-connexion .btn-connexion { height: 58px; font-size: 21px; }
+.carte-connexion .mention { font-size: 16.5px; }
+.carte-connexion .aide-demo { font-size: 15px; }
+.carte-connexion .ligne-mdp { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 6px; }
+.carte-connexion .ligne-mdp > label { margin: 0; }
+.carte-connexion .cb.afficher { font-size: 17px; font-weight: normal; color: var(--nuit); margin: 0; gap: 8px; }
+.carte-connexion .cb.afficher input { width: 20px; height: 20px; }

@@ -10,6 +10,8 @@ export function ecranConnexion(racine, etat, { surOuvert }) {
   const entreeEmail = h('input', { class: 'entree', type: 'email', id: 'email', autocomplete: 'username', placeholder: 'nom@exemple.fr', value: etat.email || '', 'aria-label': 'Identifiant' });
   const entreeMdp = h('input', { class: 'entree', type: 'password', id: 'mdp', autocomplete: creation ? 'new-password' : 'current-password', placeholder: '••••••••', 'aria-label': 'Mot de passe' });
   const entreeConf = h('input', { class: 'entree', type: 'password', id: 'conf', autocomplete: 'new-password', 'aria-label': 'Confirmation du mot de passe' });
+  // Case « Afficher » : montre ou masque le mot de passe (et sa confirmation à la création du compte).
+  const caseAfficher = h('label', { class: 'cb afficher' }, h('input', { type: 'checkbox', id: 'afficher-mdp', on: { change: (e) => { const t = e.target.checked ? 'text' : 'password'; entreeMdp.type = t; entreeConf.type = t; } } }), 'Afficher');
   const bouton = h('button', { class: 'btn btn-connexion', type: 'submit', texte: creation ? 'Créer mon compte' : 'Se connecter' });
   if (etat.email) entreeEmail.readOnly = false;
 
@@ -36,7 +38,7 @@ export function ecranConnexion(racine, etat, { surOuvert }) {
     h('div', { class: 'filet' }),
     h('p', { class: 'sous', texte: creation ? 'Première utilisation : choisissez votre identifiant et votre mot de passe.' : 'Espace personnel du cabinet' }),
     h('label', { for: 'email', texte: 'Identifiant' }), entreeEmail,
-    h('label', { for: 'mdp', texte: 'Mot de passe' }), entreeMdp,
+    h('div', { class: 'ligne-mdp' }, h('label', { for: 'mdp', texte: 'Mot de passe' }), caseAfficher), entreeMdp,
     creation ? [h('label', { for: 'conf', texte: 'Confirmer le mot de passe' }), entreeConf, h('p', { class: 'mention', texte: '10 caractères au minimum. Choisissez une phrase facile à retenir.' })] : null,
     creation ? null : h('button', { class: 'oublie', type: 'button', texte: 'Mot de passe oublié →', on: { click: () => motDePasseOublie(surOuvert) } }),
     creation ? h('button', { class: 'oublie', type: 'button', texte: 'Importer une sauvegarde →', on: { click: () => importer(surOuvert) } }) : null,
