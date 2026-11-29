@@ -3,12 +3,12 @@ import { get, post } from './api.js';
 import { toast, fenetre } from './ui.js';
 import { jetons, remplir, libelleJeton, numeroInternational } from './modeles.js';
 
-// Carte « Gestion de notifications aux patients » (Réglages).
+// Carte « Bibliothèque de messages prédéfinis pour retard, absence ou fermeture » (Réglages).
 export async function carteNotifications() {
   const N = await get('/api/notifications');
   const corps = h('div', { class: 'notif-liste' });
   const carte = h('section', { class: 'carte bloc-reglage bloc-notifications' },
-    h('h2', { texte: 'Gestion de notifications aux patients' }),
+    h('h2', { texte: 'Bibliothèque de messages prédéfinis pour retard, absence ou fermeture' }),
     corps);
 
   // Un seul menu déroulant : les messages, groupés par type (absence, retard, fermeture).
