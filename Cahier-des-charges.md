@@ -214,7 +214,7 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 
 **Calendriers intégrés.**
 - **Jours fériés :** calculés pour toutes les années.
-- **Vacances zone C :** toutes les années officielles déjà publiées (au minimum 2026–2027 et 2027–2028). Un écran « Réglages » permet d'ajouter les années suivantes. Aucun bandeau d'avertissement n'est affiché sur l'Accueil (supprimé à la demande de Danny, le 29/11/2026) ; les réglages se limitent à 2 années civiles.
+- **Vacances zone C :** les périodes (Toussaint, Noël, hiver, printemps, été) sont **intégrées au site** pour 2026–2027 et 2027–2028. Il n'y a **plus de cadre « Vacances » dans les Réglages** (supprimé à la demande de Danny, le 29/11/2026) : les périodes ne se modifient donc plus depuis l'écran. Les dates d'hiver et de printemps 2027 sont indicatives, à confirmer sur le calendrier officiel.
 
 ## 6. Consultations du jour (maquette « Consultations du jour »)
 
@@ -277,6 +277,7 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Réglage à faire une fois sur l'iPhone :** Réglages → Messages → « Transfert de SMS » → activer le MacBook Pro.
 
 ### Texte du SMS
+**Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Un bouton « Rétablir le message d'origine » remet le texte ci-dessous. Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
 > Bonjour.
 > J'ai tenté de vous joindre aujourd'hui, dans la perspective de notre rendez-vous habituel prévu ce jour.
 > Je vous serais reconnaissant de bien vouloir me confirmer, par retour de message, si notre rendez-vous est bien maintenu.

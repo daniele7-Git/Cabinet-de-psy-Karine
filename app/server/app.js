@@ -14,6 +14,16 @@ const M = require('../core/domain.js');
 const V = require('../core/views.js');
 
 const DELAI_VERROUILLAGE_MS = 30 * 60 * 1000; // 30 minutes par défaut (décision de Danny du 29/11/2026)
+// Message SMS d'origine (envoyé quand un patient est « Indisponible → SMS »).
+const SMS_DEFAUT = [
+  'Bonjour.',
+  "J'ai tenté de vous joindre aujourd'hui, dans la perspective de notre rendez-vous habituel prévu ce jour.",
+  'Je vous serais reconnaissant de bien vouloir me confirmer, par retour de message, si notre rendez-vous est bien maintenu.',
+  "Dans l'attente de votre retour.",
+  'Bien cordialement,',
+  '',
+  'Patrick LAMBOULEY'
+].join('\n');
 // Durées de verrouillage proposées : de 5 minutes à 1 heure, de 5 en 5.
 const DUREES_MIN = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60];
 const MIMES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp' };
@@ -223,6 +233,14 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
     if (c.reporte === true) liste.add(id); else liste.delete(id);
     st.db.reglages.reportes[lundi] = [...liste]; return { ok: true };
   }));
+  route('GET', '/api/reglages/sms', false, lire(null, (st) => ({ message: st.db.reglages.messageSms || SMS_DEFAUT, defaut: SMS_DEFAUT })));
+  route('POST', '/api/reglages/sms', false, ecrire(null, (st, c) => {
+    const m = String(c.message == null ? '' : c.message).replace(/\r\n/g, '\n').trim();
+    if (!m) throw new ErreurHttp(400, 'Le message ne peut pas être vide.');
+    if (m.length > 600) throw new ErreurHttp(400, 'Le message est trop long (600 caractères au maximum).');
+    st.db.reglages.messageSms = m === SMS_DEFAUT ? null : m;
+    return { message: st.db.reglages.messageSms || SMS_DEFAUT };
+  }));
   route('POST', '/api/reglages/verrouillage', false, ecrire(null, (st, c) => {
     const minutes = Number(c.minutes);
     if (!DUREES_MIN.includes(minutes)) throw new ErreurHttp(400, 'Durée de verrouillage invalide : de 10 minutes à 1 heure, de 5 en 5.');
@@ -334,4 +352,4 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
   return { serveur, demarrer, arreter, fichier, etat, verrouiller, demoIdentifiants: demo ? DEMO : null };
 }
 
-module.exports = { DUREES_MIN, creerApp, DEMO, dossierDonnees, dossierSauvegardes, empreinteCode };
+module.exports = { SMS_DEFAUT, DUREES_MIN, creerApp, DEMO, dossierDonnees, dossierSauvegardes, empreinteCode };

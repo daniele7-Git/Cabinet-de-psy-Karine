@@ -7,15 +7,6 @@ import { ouvrirOrdonnance } from '../ordonnance.js';
 
 let jourAffiche = null;
 
-const TEXTE_SMS = [
-  'Bonjour.',
-  'J\'ai tenté de vous joindre aujourd\'hui, dans la perspective de notre rendez-vous habituel prévu ce jour.',
-  'Je vous serais reconnaissant de bien vouloir me confirmer, par retour de message, si notre rendez-vous est bien maintenu.',
-  'Dans l\'attente de votre retour.',
-  'Bien cordialement,',
-  '',
-  'Patrick LAMBOULEY'
-].join('\n');
 
 function numeroInternational(tel) {
   const c = String(tel || '').replace(/\D/g, '');
@@ -33,9 +24,12 @@ function iconeCaducee() {
 // Le dimanche (jour fermé), on affiche le lundi suivant.
 function jourDeTravail(iso) { const [y, m, d] = iso.split('-').map(Number); return (new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 0) ? new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10) : iso; }
 
-export function ouvrirSms(patient) {
+// Le texte du SMS est celui des Réglages (« Message SMS »).
+export async function ouvrirSms(patient) {
   const numero = numeroInternational(patient.telephone);
   if (!numero) { toast('Numéro de téléphone manquant ou invalide : le SMS ne peut pas être préparé.', true); return; }
+  let TEXTE_SMS;
+  try { TEXTE_SMS = (await get('/api/reglages/sms')).message; } catch (e) { toast(e.message, true); return; }
   const lien = `sms:${numero}&body=${encodeURIComponent(TEXTE_SMS)}`;
   fenetre({
     titre: `SMS à ${patient.nom} ${patient.prenom}`,

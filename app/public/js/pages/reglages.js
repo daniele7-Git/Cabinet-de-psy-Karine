@@ -20,27 +20,7 @@ function libelleDuree(m) { return m === 60 ? '1 heure' : m + ' minutes'; }
 function texteVerrouillage(ms) { return 'Le compte se verrouille tout seul après ' + libelleDuree(Math.round(ms / 60000)) + ' sans activité.'; }
 
 export async function rendre(ctx) {
-  const [V, B] = await Promise.all([get('/api/reglages/vacances'), get('/api/sauvegardes')]);
-
-  // ----- Vacances scolaires zone C -----
-  const perso = V.perso.map(p => ({ ...p }));
-  const zone = h('div', {});
-  function dessinerPerso() {
-    zone.replaceChildren(...perso.map((p, i) => h('div', { class: 'rang' },
-      h('div', { class: 'champ' }, h('label', { texte: 'Nom' }), h('input', { class: 'entree', value: p.nom, on: { input: (e) => { p.nom = e.target.value; } } })),
-      h('div', { class: 'champ' }, h('label', { texte: 'Premier jour' }), h('input', { class: 'entree', type: 'date', min: V.fenetre.debut, max: V.fenetre.fin, value: p.debut, on: { input: (e) => { p.debut = e.target.value; } } })),
-      h('div', { class: 'champ' }, h('label', { texte: 'Dernier jour' }), h('input', { class: 'entree', type: 'date', min: V.fenetre.debut, max: V.fenetre.fin, value: p.fin, on: { input: (e) => { p.fin = e.target.value; } } })),
-      h('button', { class: 'btn rouge petit', type: 'button', texte: 'Retirer', on: { click: () => { perso.splice(i, 1); dessinerPerso(); } } }))));
-  }
-  dessinerPerso();
-  const liste = h('ul', {}, V.periodes.map(p => h('li', { texte: `${p.nom} : du ${p.debut.slice(8)}/${p.debut.slice(5, 7)}/${p.debut.slice(0, 4)} au ${p.fin.slice(8)}/${p.fin.slice(5, 7)}/${p.fin.slice(0, 4)} inclus${p.verifie === 'indicatif' ? ' (dates indicatives, à confirmer)' : ''}` })));
-  const blocVacances = h('section', { class: 'carte bloc-reglage' },
-    h('h2', { texte: 'Vacances scolaires zone C' }),
-    h('p', { texte: `Les vacances se règlent sur 2 années seulement : de ${V.fenetre.debut.slice(0, 4)} à ${V.fenetre.fin.slice(0, 4)}. Si une période manque ou si une date est à corriger, ajoutez-la ici (calendrier officiel : education.gouv.fr).` }), liste,
-    h('h2', { texte: 'Périodes ajoutées', style: { marginTop: '14px' } }), zone,
-    h('div', { class: 'rang' },
-      h('button', { class: 'btn blanc petit', type: 'button', texte: '+ Ajouter une période', on: { click: () => { perso.push({ nom: 'Vacances', debut: '', fin: '' }); dessinerPerso(); } } }),
-      h('button', { class: 'btn vert petit', type: 'button', texte: 'Enregistrer les périodes', on: { click: async () => { try { await post('/api/reglages/vacances', { periodes: perso }); toast('Périodes enregistrées'); ctx.rafraichir(); } catch (e) { toast(e.message, true); } } } })));
+  const [B, SMS] = await Promise.all([get('/api/sauvegardes'), get('/api/reglages/sms')]);
 
   // ----- Sauvegardes -----
   const blocSauv = h('section', { class: 'carte bloc-reglage' },
@@ -59,6 +39,36 @@ export async function rendre(ctx) {
       fenetre({ titre: 'Exporter les données', corps: [h('p', { texte: 'Choisissez un mot de passe d\'export (10 caractères minimum). Notez-le : il sera demandé pour restaurer.' }), h('div', { class: 'champ' }, h('label', { for: 'mdp-export', texte: 'Mot de passe d\'export' }), mdp), msg],
         boutons: (fermer) => [h('button', { class: 'btn annuler', type: 'button', texte: 'Annuler', on: { click: fermer } }), h('button', { class: 'btn vert', type: 'button', texte: 'Exporter', on: { click: async () => { try { const r = await post('/api/export', { motDePasseExport: mdp.value }); telecharger(r.nom, r.contenu); fermer(); toast('Fichier d\'export téléchargé'); } catch (e) { msg.textContent = e.message; } } } })] });
     } } })));
+
+  // ----- Message SMS (envoyé quand un patient est « Indisponible → SMS ») -----
+  const texteSms = h('div', { class: 'sms-bloc', id: 'texte-sms', texte: SMS.message });
+  const blocSms = h('section', { class: 'carte bloc-reglage' },
+    h('h2', { texte: 'Message SMS' }),
+    h('p', { texte: 'Ce message est préparé quand une consultation est cochée « Indisponible → SMS ». Vous le vérifiez avant de l\'envoyer.' }),
+    texteSms,
+    h('div', { class: 'rang' }, h('button', { class: 'btn petit', type: 'button', texte: 'Changer le message', on: { click: () => {
+      const zone = h('textarea', { class: 'entree', id: 'sms-message', rows: 9, maxlength: 600, style: { height: '220px', resize: 'vertical', lineHeight: '1.45' } });
+      zone.value = texteSms.textContent;
+      const compteur = h('div', { class: 'info-semaine', role: 'status' });
+      const maj = () => { compteur.textContent = `${zone.value.length} / 600 caractères`; };
+      zone.addEventListener('input', maj); maj();
+      const msg = h('div', { class: 'msg-erreur', role: 'alert' });
+      fenetre({
+        titre: 'Changer le message', classe: 'modif-rdv',
+        corps: [h('div', { class: 'champ' }, h('label', { for: 'sms-message', texte: 'Texte du SMS' }), zone), compteur, msg],
+        boutons: (fermer) => [
+          h('button', { class: 'btn annuler', type: 'button', texte: 'Annuler', on: { click: fermer } }),
+          h('button', { class: 'btn vert', type: 'button', texte: 'Valider', on: { click: async () => {
+            msg.textContent = '';
+            try { const r = await post('/api/reglages/sms', { message: zone.value }); texteSms.textContent = r.message; fermer(); toast('Message enregistré'); } catch (e) { msg.textContent = e.message; }
+          } } })
+        ]
+      });
+    } } }),
+      h('button', { class: 'btn blanc petit', type: 'button', texte: 'Rétablir le message d\'origine', on: { click: async () => {
+        if (!await confirmer('Rétablir le message d\'origine ? Votre message actuel sera remplacé.', { oui: 'Confirmer' })) return;
+        try { const r = await post('/api/reglages/sms', { message: SMS.defaut }); texteSms.textContent = r.message; toast('Message d\'origine rétabli'); } catch (e) { toast(e.message, true); }
+      } } })));
 
   // ----- Mot de passe -----
   const blocMdp = h('section', { class: 'carte bloc-reglage' },
@@ -88,7 +98,7 @@ export async function rendre(ctx) {
     } } })));
 
   return page({
-    titre: 'Réglages', sousTitre: 'Vacances scolaires, sauvegardes, transfert et mot de passe',
-    contenu: h('div', { class: 'reglages-grille' }, blocVacances, blocSauv, blocExport, blocMdp), bas: null
+    titre: 'Réglages', sousTitre: 'Message SMS, sauvegardes, transfert et mot de passe',
+    contenu: h('div', { class: 'reglages-grille' }, blocSms, blocSauv, blocExport, blocMdp), bas: null
   });
 }

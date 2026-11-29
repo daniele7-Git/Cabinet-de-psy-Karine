@@ -309,3 +309,24 @@ test('durée de verrouillage réglable de 10 minutes à 1 heure, de 5 en 5', asy
   assert.strictEqual((await appel('GET', '/api/etat')).json.delaiVerrouillage, 900000);
   await a.arreter();
 });
+
+test('message SMS : texte d\'origine, modification, rétablissement', async () => {
+  const { SMS_DEFAUT } = require('../server/app.js');
+  const { app, client } = await demarrer();
+  try {
+    await creerCompte(client);
+    let r = await client.appel('GET', '/api/reglages/sms');
+    assert.strictEqual(r.json.message, SMS_DEFAUT);
+    assert.ok(r.json.message.startsWith('Bonjour.') && r.json.message.endsWith('Patrick LAMBOULEY'));
+    r = await client.appel('POST', '/api/reglages/sms', { message: '  Bonjour, merci de me rappeler.\r\nDr LAMBOULEY  ' });
+    assert.strictEqual(r.statut, 200);
+    assert.strictEqual(r.json.message, 'Bonjour, merci de me rappeler.\nDr LAMBOULEY');
+    assert.strictEqual((await client.appel('GET', '/api/reglages/sms')).json.message, 'Bonjour, merci de me rappeler.\nDr LAMBOULEY');
+    assert.strictEqual((await client.appel('POST', '/api/reglages/sms', { message: '   ' })).statut, 400);
+    assert.strictEqual((await client.appel('POST', '/api/reglages/sms', { message: 'x'.repeat(601) })).statut, 400);
+    assert.strictEqual((await client.appel('POST', '/api/reglages/sms', {})).statut, 400);
+    r = await client.appel('POST', '/api/reglages/sms', { message: SMS_DEFAUT });
+    assert.strictEqual(r.json.message, SMS_DEFAUT);
+    assert.strictEqual((await client.appel('GET', '/api/reglages/sms')).json.message, SMS_DEFAUT);
+  } finally { await app.arreter(); }
+});
