@@ -99,7 +99,7 @@ function patientFiche(db, id, aujourdhui) {
 
 // ---------- Accueil ----------
 function accueil(db, ref) {
-  const lundi = D.lundiDe(ref), samedi = D.ajouterJours(lundi, 5);
+  const lundi = D.lundiDeTravail(ref), samedi = D.ajouterJours(lundi, 5);
   const semaine = rdvsEntre(db, lundi, samedi);
   const traitees = semaine.filter(M.honoree);
   const per = periodes(db);
@@ -139,11 +139,11 @@ function accueil(db, ref) {
 
 // ---------- Périodes (Comptabilité) ----------
 function plage(cle, ref) {
-  if (cle === 'semaine-derniere') { const l = D.ajouterJours(D.lundiDe(ref), -7); return { debut: l, fin: D.ajouterJours(l, 5), titre: 'Semaine dernière' }; }
+  if (cle === 'semaine-derniere') { const l = D.ajouterJours(D.lundiDeTravail(ref), -7); return { debut: l, fin: D.ajouterJours(l, 5), titre: 'Semaine dernière' }; }
   if (cle === 'mois') { const { y, m } = D.parse(ref); return { debut: D.vers(y, m, 1), fin: D.vers(y, m, new Date(Date.UTC(y, m, 0)).getUTCDate()), titre: 'Mois en cours' }; }
   const mm = /^(\d{4})-(\d{2})$/.exec(cle || '');
   if (mm) { const y = Number(mm[1]), m = Number(mm[2]); if (m >= 1 && m <= 12) return { debut: D.vers(y, m, 1), fin: D.vers(y, m, new Date(Date.UTC(y, m, 0)).getUTCDate()), titre: `${D.majuscule(D.MOIS[m - 1])} ${y}` }; }
-  const l = D.lundiDe(ref);
+  const l = D.lundiDeTravail(ref);
   return { debut: l, fin: D.ajouterJours(l, 5), titre: 'Cette semaine' };
 }
 function optionsPeriodes(ref, nbMois = 12) {

@@ -5,7 +5,8 @@ import { page, toast, imprimer } from '../ui.js';
 let lundiAffiche = null;
 const NS = 'http://www.w3.org/2000/svg';
 function decaler(iso, n) { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); }
-function lundiDe(iso) { const [y, m, d] = iso.split('-').map(Number); const js = (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7; return decaler(iso, -js); }
+// Le dimanche (jour fermé), la semaine de travail est celle qui commence le lendemain.
+function lundiDe(iso) { const [y, m, d] = iso.split('-').map(Number); const js = (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7; return decaler(iso, js === 6 ? 1 : -js); }
 
 // Histogramme à 2 barres par jour (SVG, sans bibliothèque).
 function histogramme({ jours, series, axeTitre, graduations, formater, largeur = 640, hauteur = 380, pas }) {

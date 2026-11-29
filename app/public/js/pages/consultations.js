@@ -30,6 +30,9 @@ function iconeCaducee() {
     s('path', { d: 'M13 3v23' }), s('path', { d: 'M13 3c-3 0-6 2-9 1 2 3 5 3 9 3M13 3c3 0 6 2 9 1-2 3-5 3-9 3' }), s('path', { d: 'M8 11c6 0 6 5 0 5s-1 5 5 5M18 11c-6 0-6 5 0 5' }));
 }
 
+// Le dimanche (jour fermé), on affiche le lundi suivant.
+function jourDeTravail(iso) { const [y, m, d] = iso.split('-').map(Number); return (new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 0) ? new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10) : iso; }
+
 export function ouvrirSms(patient) {
   const numero = numeroInternational(patient.telephone);
   if (!numero) { toast('Numéro de téléphone manquant ou invalide : le SMS ne peut pas être préparé.', true); return; }
@@ -51,7 +54,7 @@ export function ouvrirSms(patient) {
 
 export async function rendre(ctx) {
   const ref = ctx.etat.reference;
-  if (!jourAffiche) jourAffiche = ref;
+  if (!jourAffiche) jourAffiche = jourDeTravail(ref);
   const C = await get('/api/consultations?date=' + jourAffiche);
 
   async function basculer(ligne, champ, valeur) {

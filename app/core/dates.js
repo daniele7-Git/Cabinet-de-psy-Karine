@@ -25,6 +25,10 @@ function ecartJours(a, b) { return Math.round((utc(b) - utc(a)) / 86400000); }
 function jourSemaine(s) { return (new Date(utc(s)).getUTCDay() + 6) % 7; }
 function lundiDe(s) { return ajouterJours(s, -jourSemaine(s)); }
 // Lundi à samedi
+// Lundi de la semaine de travail : le dimanche (jour fermé), c'est la semaine qui commence le lendemain.
+function lundiDeTravail(s) { return jourSemaine(s) === 6 ? ajouterJours(s, 1) : lundiDe(s); }
+// Jour affiché par défaut dans « Consultations du jour » : le lundi suivant si l'on est dimanche.
+function jourDeTravail(s) { return jourSemaine(s) === 6 ? ajouterJours(s, 1) : s; }
 function joursDeSemaine(lundi) { return [0, 1, 2, 3, 4, 5].map(i => ajouterJours(lundi, i)); }
 function aujourdhui(maintenant = new Date()) {
   return vers(maintenant.getFullYear(), maintenant.getMonth() + 1, maintenant.getDate());
@@ -62,7 +66,7 @@ function creneaux(jourSem) {
 }
 
 module.exports = {
-  MOIS, JOURS, JOURS_COURTS, estDate, parse, vers, ajouterJours, ecartJours, jourSemaine, lundiDe,
+  MOIS, JOURS, JOURS_COURTS, estDate, parse, vers, ajouterJours, ecartJours, jourSemaine, lundiDe, lundiDeTravail, jourDeTravail,
   joursDeSemaine, aujourdhui, ajouterMois, dateLongue, jourMois, dateCourte, dateSansJour,
   estHeure, enMinutes, depuisMinutes, creneaux, pad, majuscule
 };

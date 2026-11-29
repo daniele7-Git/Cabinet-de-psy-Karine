@@ -6,7 +6,8 @@ import { ouvrirRendezVous, ouvrirModification } from '../rdv.js';
 // Décalage par rapport à la semaine en cours : -1 = semaine précédente, 0 = cette semaine, 1 = semaine suivante.
 let decalage = 0;
 function decaler(iso, n) { const [y, m, d] = iso.split('-').map(Number); const t = new Date(Date.UTC(y, m - 1, d + n)); return t.toISOString().slice(0, 10); }
-function lundiDe(iso) { const [y, m, d] = iso.split('-').map(Number); const js = (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7; return decaler(iso, -js); }
+// Le dimanche (jour fermé), la semaine de travail est celle qui commence le lendemain.
+function lundiDe(iso) { const [y, m, d] = iso.split('-').map(Number); const js = (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7; return decaler(iso, js === 6 ? 1 : -js); }
 
 export async function rendre(ctx) {
   const ref = ctx.etat.reference;

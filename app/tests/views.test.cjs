@@ -176,3 +176,15 @@ test('créneaux libres : enlève les créneaux pris, vide le dimanche, 15 créne
   Dm.annulerRdv(db, 5);
   assert.ok(V.creneauxLibres(db, '2026-11-25').includes('11:00'));
 });
+test('dimanche : la semaine de travail est celle qui commence le lendemain', () => {
+  const { db } = scenario();
+  assert.strictEqual(require('../core/dates.js').lundiDeTravail('2026-11-29'), '2026-11-30');
+  assert.strictEqual(require('../core/dates.js').lundiDeTravail('2026-11-28'), '2026-11-23');
+  assert.strictEqual(require('../core/dates.js').jourDeTravail('2026-11-29'), '2026-11-30');
+  assert.strictEqual(require('../core/dates.js').jourDeTravail('2026-11-26'), '2026-11-26');
+  const A = V.accueil(db, '2026-11-29');
+  assert.strictEqual(A.semaine.debut, '2026-11-30');
+  assert.strictEqual(A.dateDuJour.jourSemaine, 'Dimanche');
+  assert.deepStrictEqual(V.plage('semaine', '2026-11-29'), { debut: '2026-11-30', fin: '2026-12-05', titre: 'Cette semaine' });
+  assert.strictEqual(V.plage('semaine-derniere', '2026-11-29').debut, '2026-11-23');
+});
