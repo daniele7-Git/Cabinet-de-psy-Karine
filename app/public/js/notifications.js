@@ -9,28 +9,24 @@ export async function carteNotifications() {
   const corps = h('div', { class: 'notif-liste' });
   const carte = h('section', { class: 'carte bloc-reglage bloc-notifications' },
     h('h2', { texte: 'Gestion de notifications aux patients' }),
-    h('p', { texte: 'Choisissez la situation (absence, retard, annulation…), puis le message. Il peut être modifié, puis envoyé à un patient ou à tous les patients concernés (les éléments entre crochets sont à compléter avant l\'envoi).' }),
+    h('p', { texte: 'Choisissez un message (absence, retard ou fermeture du cabinet). Il peut être modifié, puis envoyé à un patient ou à tous les patients concernés (les éléments entre crochets sont à compléter avant l\'envoi).' }),
     corps);
 
-  // Deux menus déroulants : la situation, puis le message de cette situation.
-  let catId = N.categories[0].id, msgId = N.categories[0].messages[0].id;
-  const menuCat = h('select', { class: 'entree', id: 'notif-categorie', 'aria-label': 'Situation' },
-    N.categories.map(c => h('option', { value: c.id, texte: c.titre })));
+  // Un seul menu déroulant : les messages, groupés par type (absence, retard, fermeture).
+  let msgId = N.categories[0].messages[0].id;
   const menuMsg = h('select', { class: 'entree', id: 'notif-message', 'aria-label': 'Message à envoyer' });
   const apercuMsg = h('div', { class: 'sms-bloc', id: 'notif-apercu' });
-  const courant = () => N.categories.find(c => c.id === catId).messages.find(m => m.id === msgId);
+  const tous = () => N.categories.flatMap(c => c.messages);
+  const courant = () => tous().find(m => m.id === msgId);
 
   function dessiner() {
-    menuCat.value = catId;
-    const cat = N.categories.find(c => c.id === catId);
-    menuMsg.replaceChildren(...cat.messages.map(m => h('option', { value: m.id, texte: m.titre + (m.modifie ? ' (modifié)' : '') })));
+    menuMsg.replaceChildren(...N.categories.map(c => h('optgroup', { label: c.titre },
+      c.messages.map(m => h('option', { value: m.id, texte: m.titre + (m.modifie ? ' (modifié)' : '') })))));
     menuMsg.value = msgId;
     apercuMsg.textContent = courant().texte;
   }
-  menuCat.addEventListener('change', () => { catId = menuCat.value; msgId = N.categories.find(c => c.id === catId).messages[0].id; dessiner(); });
   menuMsg.addEventListener('change', () => { msgId = menuMsg.value; dessiner(); });
   corps.append(
-    h('div', { class: 'champ', style: { maxWidth: '460px' } }, h('label', { for: 'notif-categorie', texte: 'Situation' }), menuCat),
     h('div', { class: 'champ', style: { maxWidth: '460px' } }, h('label', { for: 'notif-message', texte: 'Message' }), menuMsg),
     apercuMsg,
     h('div', { class: 'rang' },

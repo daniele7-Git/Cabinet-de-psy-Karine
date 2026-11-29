@@ -371,7 +371,7 @@ test('notifications : liste, modification, retour au texte d\'origine, refus', a
   try {
     await creerCompte(client);
     let r = await client.appel('GET', '/api/notifications');
-    assert.strictEqual(r.json.categories.length, 6);
+    assert.strictEqual(r.json.categories.length, 3);
     const orig = r.json.categories[0].messages[0].texte;
     r = await client.appel('POST', '/api/notifications/absence-exceptionnelle', { texte: ' Nouveau texte ' });
     assert.strictEqual(r.statut, 200); assert.strictEqual(r.json.modifie, true);

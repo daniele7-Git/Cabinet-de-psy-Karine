@@ -1,5 +1,5 @@
 'use strict';
-// Messages prêts à envoyer aux patients, classés par catégorie.
+// Messages prêts à envoyer aux patients, .
 // Les éléments entre crochets ([date], [heure], [XX]) sont complétés au moment de l'envoi.
 
 const CATEGORIES = [
@@ -40,23 +40,6 @@ Merci de votre compréhension.` }
     ]
   },
   {
-    id: 'annulation', titre: 'Annulation et modification de rendez-vous', messages: [
-      { id: 'annulation-exceptionnelle', titre: 'Annulation exceptionnelle', texte: `Bonjour,
-
-Je suis contraint(e) d'annuler votre rendez-vous du [date] à [heure]. Je vous invite à me contacter afin de convenir d'un nouveau créneau.
-
-Merci de votre compréhension.` },
-      { id: 'annulation-confirmation', titre: 'Confirmation d\'annulation', texte: `Bonjour,
-
-J'ai bien pris en compte votre demande d'annulation. Votre rendez-vous du [date] à [heure] est annulé.` },
-      { id: 'modification-rdv', titre: 'Modification de rendez-vous', texte: `Bonjour,
-
-Je dois modifier votre rendez-vous initialement prévu le [date] à [heure]. Je vous invite à me contacter afin de convenir d'un nouvel horaire.
-
-Merci de votre compréhension.` }
-    ]
-  },
-  {
     id: 'fermeture', titre: 'Fermeture exceptionnelle du cabinet', messages: [
       { id: 'fermeture-journee', titre: 'Fermeture pour la journée', texte: `Bonjour,
 
@@ -68,41 +51,6 @@ Je vous remercie de votre compréhension.` },
 Mon cabinet sera fermé du [date] au [date]. Je reprendrai mon activité à partir du [date].
 
 Merci de votre compréhension.` }
-    ]
-  },
-  {
-    id: 'rappel', titre: 'Informations et rappels aux patients', messages: [
-      { id: 'rappel-rdv', titre: 'Rappel de rendez-vous', texte: `Bonjour,
-
-Je vous rappelle votre rendez-vous prévu le [date] à [heure]. Je vous remercie de me prévenir en cas d'empêchement.` },
-      { id: 'demande-confirmation', titre: 'Demande de confirmation', texte: `Bonjour,
-
-Je vous remercie de bien vouloir me confirmer votre présence à votre rendez-vous du [date] à [heure].` },
-      { id: 'patient-en-retard', titre: 'Patient en retard', texte: `Bonjour,
-
-Je constate que vous n'êtes pas encore arrivé(e) pour votre rendez-vous. Pourriez-vous m'indiquer votre heure d'arrivée estimée ?` },
-      { id: 'documents-a-apporter', titre: 'Documents à apporter', texte: `Bonjour,
-
-Je vous rappelle de prévoir les documents nécessaires à votre consultation : carte Vitale, carte de mutuelle et éventuels examens médicaux.` }
-    ]
-  },
-  {
-    id: 'planifiees', titre: 'Absences planifiées', messages: [
-      { id: 'conges-annuels', titre: 'Congés annuels', texte: `Bonjour,
-
-Je serai en congés du [date] au [date]. Je reprendrai mon activité le [date].
-
-Merci de votre compréhension.` },
-      { id: 'formation', titre: 'Formation professionnelle', texte: `Bonjour,
-
-Je serai exceptionnellement indisponible le [date] en raison d'une formation professionnelle. Je vous proposerai une nouvelle date pour votre rendez-vous.
-
-Merci de votre compréhension.` },
-      { id: 'raison-personnelle', titre: 'Absence pour raison personnelle', texte: `Bonjour,
-
-Je serai exceptionnellement absent(e) le [date] pour raison personnelle. Je ne pourrai donc pas assurer les consultations prévues ce jour-là.
-
-Je vous contacterai afin de reprogrammer votre rendez-vous.` }
     ]
   }
 ];

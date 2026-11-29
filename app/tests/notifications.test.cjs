@@ -3,11 +3,11 @@ const test = require('node:test');
 const assert = require('node:assert');
 const N = require('../core/notifications.js');
 
-test('notifications : 6 catégories, 18 messages, identifiants uniques', () => {
-  assert.strictEqual(N.CATEGORIES.length, 6);
+test('notifications : 3 catégories, 8 messages, identifiants uniques', () => {
+  assert.strictEqual(N.CATEGORIES.length, 3);
   const tous = N.tousLesMessages();
-  assert.strictEqual(tous.length, 18);
-  assert.strictEqual(new Set(tous.map(m => m.id)).size, 18);
+  assert.strictEqual(tous.length, 8);
+  assert.strictEqual(new Set(tous.map(m => m.id)).size, 8);
   for (const m of tous) assert.ok(m.texte.startsWith('Bonjour,') && m.texte.length <= N.MAX_CARACTERES, m.id);
 });
 test('notifications : texte modifié prioritaire', () => {
