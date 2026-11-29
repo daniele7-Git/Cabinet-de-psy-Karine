@@ -282,6 +282,8 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 ### Texte du SMS
 **Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Il n'y a **pas** de bouton « Rétablir le message d'origine » (supprimé à la demande de Danny, le 29/11/2026) : pour retrouver le texte d'origine, il suffit de le retaper dans la fenêtre « Changer le message ». Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
 
+- **Signature des messages (Danny, 30/11/2026)** : chaque message de la bibliothèque se termine par « Patrick LAMBOULEY » (ligne séparée). Un message déjà modifié et enregistré garde son texte tel quel : la signature est à y ajouter à la main.
+
 - **Mot de passe : 8 caractères minimum (Danny, 29/11/2026)** : la carte « Mot de passe » indique « Veuillez saisir un mot de passe différent des trois derniers (8 caractères minimum) ». La longueur minimale passe de 10 à 8 caractères pour tous les mots de passe (création du compte, changement, clé de secours, export).
 
 - **Verrouillage de compte (Danny, 29/11/2026)** : le texte indique « Le compte se verrouille tout seul après 30 minutes sans activité (par défaut). » (la mention « (par défaut) » n’apparaît que pour 30 minutes). Choisir une autre durée dans la liste ne l’applique plus tout de suite : un bouton vert « Valider », toujours visible à côté de la liste, enregistre le choix. Les boutons « Changer » des cartes Mot de passe et Message SMS s’appellent « Modifier ».

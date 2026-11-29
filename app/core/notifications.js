@@ -55,6 +55,12 @@ Merci de votre compréhension.` }
   }
 ];
 
+// Chaque message se termine par la signature du docteur.
+const SIGNATURE = `
+
+Patrick LAMBOULEY`;
+for (const c of CATEGORIES) for (const m of c.messages) m.texte += SIGNATURE;
+
 const MAX_CARACTERES = 600;
 function tousLesMessages() { return CATEGORIES.flatMap(c => c.messages.map(m => ({ ...m, categorie: c.id }))); }
 function trouverMessage(id) { return tousLesMessages().find(m => m.id === id) || null; }

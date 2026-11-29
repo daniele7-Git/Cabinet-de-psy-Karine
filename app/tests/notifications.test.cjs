@@ -8,7 +8,7 @@ test('notifications : 3 catégories, 8 messages, identifiants uniques', () => {
   const tous = N.tousLesMessages();
   assert.strictEqual(tous.length, 8);
   assert.strictEqual(new Set(tous.map(m => m.id)).size, 8);
-  for (const m of tous) assert.ok(m.texte.startsWith('Bonjour,') && m.texte.length <= N.MAX_CARACTERES, m.id);
+  for (const m of tous) assert.ok(m.texte.startsWith('Bonjour,') && m.texte.endsWith('Patrick LAMBOULEY') && m.texte.length <= N.MAX_CARACTERES, m.id);
 });
 test('notifications : texte modifié prioritaire', () => {
   const l = N.listeNotifications({ 'retard-leger': 'Autre texte' });
