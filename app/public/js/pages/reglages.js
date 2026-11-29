@@ -101,7 +101,7 @@ export async function rendre(ctx) {
       (() => {
         const choix = h('select', { class: 'entree', id: 'duree-verrouillage', 'aria-label': 'Durée avant le verrouillage automatique' },
           DUREES.map(m => h('option', { value: String(m), texte: libelleDuree(m) + (m === 30 ? ' (par défaut)' : ''), selected: m === Math.round(ctx.etat.delaiVerrouillage / 60000) })));
-        const valider = h('button', { class: 'btn vert petit', type: 'button', texte: 'Valider', style: { marginLeft: '8px' }, on: { click: async () => {
+        const valider = h('button', { class: 'btn vert petit', type: 'button', texte: 'Valider', style: { marginTop: '8px' }, on: { click: async () => {
           try {
             const r = await post('/api/reglages/verrouillage', { minutes: Number(choix.value) });
             ctx.etat.delaiVerrouillage = r.delaiVerrouillage;
@@ -109,7 +109,7 @@ export async function rendre(ctx) {
             toast('Durée de verrouillage : ' + libelleDuree(r.minutes));
           } catch (e) { toast(e.message, true); choix.value = String(Math.round(ctx.etat.delaiVerrouillage / 60000)); }
         } } });
-        return h('div', { style: { display: 'flex', alignItems: 'center' } }, choix, valider);
+        return h('div', {}, choix, valider);
       })()));
 
   const blocNotif = await carteNotifications();
