@@ -45,10 +45,11 @@ export function ecranConnexion(racine, etat, { surOuvert }) {
     etat.identifiantsDemo ? h('div', { class: 'aide-demo' }, h('b', { texte: 'Mode démonstration. ' }), `Identifiant : ${etat.identifiantsDemo.email} · mot de passe : ${etat.identifiantsDemo.motDePasse}`) : null
   ];
   monter(racine,
-    h('div', { class: 'connexion' },
+    h('div', { class: 'connexion' }, h('div', { class: 'scene' },
       h('img', { class: 'logo', src: '/assets/logo-cabinet.png', alt: 'Cabinet de psychiatrie et psychanalyse, Dr Patrick LAMBOULEY' }),
       h('img', { class: 'vague', src: '/assets/vague.png', alt: '' }),
-      h('form', { class: 'carte-connexion', on: { submit: envoyer }, novalidate: true }, corps)));
+      h('form', { class: 'carte-connexion', on: { submit: envoyer }, novalidate: true }, corps))));
+  ajusterEchelle(racine);
   (etat.email ? entreeMdp : entreeEmail).focus();
 }
 
@@ -124,4 +125,14 @@ function importer(surOuvert) {
       } } })
     ]
   });
+}
+
+// La carte est dessinée pour une scène de 1567 px de large : on la met à l'échelle de la scène affichée.
+function ajusterEchelle(racine) {
+  const scene = racine.querySelector('.scene');
+  if (!scene) return;
+  const regler = () => { scene.style.setProperty('--echelle', String(scene.clientWidth / 1567)); };
+  regler();
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(regler).observe(scene);
+  else window.addEventListener('resize', regler);
 }
