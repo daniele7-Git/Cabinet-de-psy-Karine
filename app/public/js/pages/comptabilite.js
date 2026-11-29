@@ -33,7 +33,7 @@ export async function rendre(ctx) {
       h('td', { texte: l.dates.join(', ') }), h('td', { class: 'c', texte: l.lieux }),
       h('td', { class: 'n montant-du', texte: euro(l.montant) }), h('td', { class: 'n' }, champ), h('td', { class: 'n montant-du', texte: euro(l.solde) }));
   });
-  const tabAttente = h('table', { class: 'tab' },
+  const tabAttente = h('table', { class: 'tab tab-attente' },
     h('thead', {}, h('tr', {}, h('th', { texte: 'Patient' }), h('th', { texte: 'Consultations' }), h('th', { class: 'c', texte: 'Lieu' }), h('th', { class: 'n', texte: 'Montant' }), h('th', { class: 'n', texte: 'Règlement' }), h('th', { class: 'n', texte: 'Solde' }))),
     h('tbody', {}, attente.length ? attente : h('tr', {}, h('td', { colspan: 6, class: 'vide-message', texte: 'Aucun règlement en attente.' }))));
 
