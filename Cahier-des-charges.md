@@ -202,6 +202,7 @@ En dessous, le lien « Voir les consultations du jour → » ouvre Consultations
 - une case **Nouveau créneau** : elle propose **seulement les créneaux de 20 minutes encore libres** dans l'agenda à cette date (elle reste grisée tant que la date n'est pas choisie) ;
 - le bouton vert **« Valider »** : il déplace le rendez-vous ;
 - le bouton rouge **« Annuler »** : il annule le rendez-vous après une confirmation (le rendez-vous reste dans l'historique).
+- **Fenêtre de confirmation (Danny, 29/11/2026) :** elle propose deux boutons de même taille : « Annuler » en **rouge** (on ne fait rien) et **« Confirmer » en vert** (le rendez-vous est annulé). Toute confirmation sans danger a son bouton principal en vert.
 
 La fenêtre est **étroite** (380 px), avec un rappel du rendez-vous dans un cadre beige, des libellés en petites capitales et deux boutons de même taille côte à côte.
 
