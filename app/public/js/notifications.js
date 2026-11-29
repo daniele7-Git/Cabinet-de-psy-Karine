@@ -9,7 +9,6 @@ export async function carteNotifications() {
   const corps = h('div', { class: 'notif-liste' });
   const carte = h('section', { class: 'carte bloc-reglage bloc-notifications' },
     h('h2', { texte: 'Gestion de notifications aux patients' }),
-    h('p', { texte: 'Choisissez un message (absence, retard ou fermeture du cabinet). Il peut être modifié, puis envoyé à un patient ou à tous les patients concernés (les éléments entre crochets sont à compléter avant l\'envoi).' }),
     corps);
 
   // Un seul menu déroulant : les messages, groupés par type (absence, retard, fermeture).
