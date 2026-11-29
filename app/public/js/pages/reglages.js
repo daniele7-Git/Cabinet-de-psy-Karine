@@ -18,7 +18,7 @@ function dateSauvegarde(nom) {
 // Durées proposées : de 5 minutes à 1 heure, de 5 en 5 (30 minutes par défaut).
 const DUREES = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60];
 function libelleDuree(m) { return m === 60 ? '1 heure' : m + ' minutes'; }
-function texteVerrouillage(ms) { return 'Le compte se verrouille tout seul après ' + libelleDuree(Math.round(ms / 60000)) + ' sans activité.'; }
+function texteVerrouillage(ms) { const m = Math.round(ms / 60000); return 'Le compte se verrouille tout seul après ' + libelleDuree(m) + ' sans activité' + (m === 30 ? ' (par défaut)' : '') + '.'; }
 
 export async function rendre(ctx) {
   const [B, SMS] = await Promise.all([get('/api/sauvegardes'), get('/api/reglages/sms')]);
@@ -102,15 +102,17 @@ export async function rendre(ctx) {
       (() => {
         const choix = h('select', { class: 'entree', id: 'duree-verrouillage', 'aria-label': 'Durée avant le verrouillage automatique' },
           DUREES.map(m => h('option', { value: String(m), texte: libelleDuree(m) + (m === 30 ? ' (par défaut)' : ''), selected: m === Math.round(ctx.etat.delaiVerrouillage / 60000) })));
-        choix.addEventListener('change', async () => {
+        const valider = h('button', { class: 'btn vert petit', type: 'button', texte: 'Valider', style: { display: 'none', marginLeft: '8px' }, on: { click: async () => {
           try {
             const r = await post('/api/reglages/verrouillage', { minutes: Number(choix.value) });
             ctx.etat.delaiVerrouillage = r.delaiVerrouillage;
             document.getElementById('texte-verrouillage').textContent = texteVerrouillage(r.delaiVerrouillage);
+            valider.style.display = 'none';
             toast('Durée de verrouillage : ' + libelleDuree(r.minutes));
-          } catch (e) { toast(e.message, true); choix.value = String(Math.round(ctx.etat.delaiVerrouillage / 60000)); }
-        });
-        return choix;
+          } catch (e) { toast(e.message, true); choix.value = String(Math.round(ctx.etat.delaiVerrouillage / 60000)); valider.style.display = 'none'; }
+        } } });
+        choix.addEventListener('change', () => { valider.style.display = Number(choix.value) === Math.round(ctx.etat.delaiVerrouillage / 60000) ? 'none' : ''; });
+        return h('div', { style: { display: 'flex', alignItems: 'center' } }, choix, valider);
       })()));
 
   const blocNotif = await carteNotifications();
