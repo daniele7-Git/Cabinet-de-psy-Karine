@@ -277,7 +277,7 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Réglage à faire une fois sur l'iPhone :** Réglages → Messages → « Transfert de SMS » → activer le MacBook Pro.
 
 ### Texte du SMS
-**Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Un bouton « Rétablir le message d'origine » remet le texte ci-dessous. Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
+**Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Il n'y a **pas** de bouton « Rétablir le message d'origine » (supprimé à la demande de Danny, le 29/11/2026) : pour retrouver le texte d'origine, il suffit de le retaper dans la fenêtre « Changer le message ». Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
 > Bonjour.
 > J'ai tenté de vous joindre aujourd'hui, dans la perspective de notre rendez-vous habituel prévu ce jour.
 > Je vous serais reconnaissant de bien vouloir me confirmer, par retour de message, si notre rendez-vous est bien maintenu.

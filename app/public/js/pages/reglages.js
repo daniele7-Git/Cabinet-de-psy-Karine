@@ -64,11 +64,7 @@ export async function rendre(ctx) {
           } } })
         ]
       });
-    } } }),
-      h('button', { class: 'btn blanc petit', type: 'button', texte: 'Rétablir le message d\'origine', on: { click: async () => {
-        if (!await confirmer('Rétablir le message d\'origine ? Votre message actuel sera remplacé.', { oui: 'Confirmer' })) return;
-        try { const r = await post('/api/reglages/sms', { message: SMS.defaut }); texteSms.textContent = r.message; toast('Message d\'origine rétabli'); } catch (e) { toast(e.message, true); }
-      } } })));
+    } } })));
 
   // ----- Mot de passe -----
   const blocMdp = h('section', { class: 'carte bloc-reglage' },
