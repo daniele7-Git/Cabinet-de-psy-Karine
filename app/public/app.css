@@ -412,3 +412,10 @@ table.tab-patients td:is(:nth-child(2), :nth-child(3), :nth-child(4)) { border-r
 .tab-attente tbody td { height: 44px; padding-top: 0; padding-bottom: 0; box-sizing: border-box; }
 .tab-attente tbody td .reglement { height: 32px; }
 .tab-attente tbody tr { height: 44px; }
+
+/* Patients : largeur des colonnes (Danny, 30/11/2026) */
+.tab-patients { table-layout: fixed; }
+.tab-patients th:nth-child(1), .tab-patients th:nth-child(2) { width: 24%; }
+.tab-patients th:nth-child(3) { width: 150px; }
+.tab-patients th:nth-child(5) { width: 148px; }
+.tab-patients td { overflow: hidden; text-overflow: ellipsis; }
