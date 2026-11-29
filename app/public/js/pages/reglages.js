@@ -26,8 +26,8 @@ export async function rendre(ctx) {
   // ----- Sauvegardes -----
   const blocSauv = h('section', { class: 'carte bloc-reglage' },
     h('h2', { texte: 'Sauvegardes' }),
-    h('p', { texte: `Une sauvegarde chiffrée est faite automatiquement toutes les 30 minutes dans le dossier « ${B.dossier} ». Toutes les sauvegardes des 7 derniers jours sont gardées, puis une par jour pendant 2 ans.` }),
-    h('p', { texte: B.liste.length ? `Dernière sauvegarde : ${dateSauvegarde(B.liste[0])} (${B.liste.length} sauvegarde${B.liste.length > 1 ? 's' : ''} récentes)` : 'Aucune sauvegarde pour le moment.' }),
+    h('p', { texte: `Sauvegarde chiffrée automatique toutes les 30 minutes dans « ${B.dossier} ». Gardées : 7 jours complets, puis 1 par jour pendant 2 ans.` }),
+    h('p', { texte: B.liste.length ? `Dernière sauvegarde : ${dateSauvegarde(B.liste[0])}` : 'Aucune sauvegarde pour le moment.' }),
     h('div', { class: 'rang' }, h('button', { class: 'btn vert petit', type: 'button', texte: 'Sauvegarder maintenant', on: { click: async () => { try { const r = await post('/api/sauvegarde'); toast('Sauvegarde faite : ' + r.fichier); ctx.rafraichir(); } catch (e) { toast(e.message, true); } } } })));
 
   // ----- Export -----
