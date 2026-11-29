@@ -70,6 +70,7 @@ Version 2 — 26 novembre 2026. Réécrite à partir des 8 maquettes (Connexion,
   - le bouton vert « Se connecter » ;
   - la mention bleue, sur deux lignes, « Accès réservé · données de santé confidentielles ».
 - **Fond de la page : crème `#f7f6f1`** (décision de Danny du 28/11/2026), le même que les autres pages. Il remplace le fond rosé de l'image d'origine.
+- **Logo entier (Danny, 29/11/2026) :** le logo (avec « ÉCOUTER • COMPRENDRE • ACCOMPAGNER » et « La parole au service de la santé mentale ») est **toujours affiché en entier** : sa hauteur s'adapte à la hauteur de l'écran, et il est placé **au-dessus de la vague**, qui ne le recouvre jamais. La carte « Connexion » est centrée verticalement et reste dans l'écran.
 - La carte est blanche, à coins arrondis et à ombre légère. Il n'y a **pas de menu bleu nuit** sur cette page : les règles d'or du menu ne s'y appliquent pas.
 
 **Règles.**
