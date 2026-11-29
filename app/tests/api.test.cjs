@@ -330,3 +330,38 @@ test('message SMS : texte d\'origine, modification, rétablissement', async () =
     assert.strictEqual((await client.appel('GET', '/api/reglages/sms')).json.message, SMS_DEFAUT);
   } finally { await app.arreter(); }
 });
+
+test('mot de passe : différent des trois derniers', async () => {
+  const { app, client } = await demarrer();
+  try {
+    await creerCompte(client); // mot de passe n°1 = MDP
+    const changer = (ancien, nouveau) => client.appel('POST', '/api/mot-de-passe', { ancien, nouveau });
+    const p1 = MDP, p2 = 'deuxieme-mot-de-passe', p3 = 'troisieme-mot-de-passe', p4 = 'quatrieme-mot-de-passe';
+    // identique au mot de passe actuel : refusé
+    let r = await changer(p1, p1); assert.strictEqual(r.statut, 400); assert.match(r.json.erreur, /trois derniers/);
+    assert.strictEqual((await changer(p1, p2)).statut, 200);
+    assert.strictEqual((await changer(p2, p1)).statut, 400); // p1 est l'un des trois derniers
+    assert.strictEqual((await changer(p2, p3)).statut, 200);
+    assert.strictEqual((await changer(p3, p2)).statut, 400);
+    assert.strictEqual((await changer(p3, p1)).statut, 400); // p1, p2, p3 sont les trois derniers
+    assert.strictEqual((await changer(p3, p4)).statut, 200); // les trois derniers deviennent p2, p3, p4
+    assert.strictEqual((await changer(p4, p1)).statut, 200); // p1 est sorti des trois derniers : permis
+    // mauvais mot de passe actuel et mot de passe trop court restent refusés
+    assert.strictEqual((await changer('faux-mot-de-passe-long', 'cinquieme-mot-de-passe')).statut, 401);
+    assert.strictEqual((await changer(p1, 'court')).statut, 400);
+    // le nouveau mot de passe fonctionne vraiment à la connexion
+    await client.appel('POST', '/api/verrouiller', {});
+    assert.strictEqual((await client.appel('POST', '/api/connexion', { email: 'docteur@exemple.fr', motDePasse: p1 })).statut, 200);
+  } finally { await app.arreter(); }
+});
+test('mot de passe oublié : le nouveau mot de passe doit aussi différer des trois derniers', async () => {
+  const { app, client } = await demarrer();
+  try {
+    const { cleSecours } = await creerCompte(client);
+    await client.appel('POST', '/api/verrouiller', {});
+    let r = await client.appel('POST', '/api/secours', { cleSecours, nouveauMotDePasse: MDP });
+    assert.strictEqual(r.statut, 400); assert.match(r.json.erreur, /trois derniers/);
+    r = await client.appel('POST', '/api/secours', { cleSecours, nouveauMotDePasse: 'un-autre-mot-de-passe' });
+    assert.strictEqual(r.statut, 200);
+  } finally { await app.arreter(); }
+});

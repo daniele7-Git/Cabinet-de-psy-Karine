@@ -67,8 +67,34 @@ export async function rendre(ctx) {
     } } })));
 
   // ----- Mot de passe -----
+  const MSG_REGLE_MDP = 'Veuillez saisir un mot de passe différent des trois derniers';
   const blocMdp = h('section', { class: 'carte bloc-reglage' },
     h('h2', { texte: 'Mot de passe' }),
+    h('p', { texte: MSG_REGLE_MDP }),
+    h('div', { class: 'rang' }, h('button', { class: 'btn vert petit', type: 'button', texte: 'Changer', on: { click: () => {
+      const ancien = h('input', { class: 'entree', id: 'mdp-ancien', type: 'password', autocomplete: 'current-password' });
+      const nouveau = h('input', { class: 'entree', id: 'mdp-nouveau', type: 'password', autocomplete: 'new-password' });
+      const msg = h('div', { class: 'msg-erreur', role: 'alert' });
+      fenetre({
+        titre: 'Changer le mot de passe', classe: 'modif-rdv',
+        corps: [
+          h('div', { class: 'champ' }, h('label', { for: 'mdp-ancien', texte: 'Mot de passe actuel' }), ancien),
+          h('div', { class: 'champ' }, h('label', { for: 'mdp-nouveau', texte: 'Nouveau mot de passe' }), nouveau),
+          h('p', { class: 'info-semaine', texte: MSG_REGLE_MDP + ' (10 caractères au minimum).' }), msg
+        ],
+        boutons: (fermer) => [
+          h('button', { class: 'btn annuler', type: 'button', texte: 'Annuler', on: { click: fermer } }),
+          h('button', { class: 'btn vert', type: 'button', texte: 'Changer', on: { click: async () => {
+            msg.textContent = '';
+            try { await post('/api/mot-de-passe', { ancien: ancien.value, nouveau: nouveau.value }); fermer(); toast('Mot de passe changé'); } catch (e) { msg.textContent = e.message; }
+          } } })
+        ]
+      });
+    } } })));
+
+  // ----- Verrouillage de compte -----
+  const blocVerrouillage = h('section', { class: 'carte bloc-reglage' },
+    h('h2', { texte: 'Verrouillage de compte' }),
     h('p', { id: 'texte-verrouillage', texte: texteVerrouillage(ctx.etat.delaiVerrouillage) }),
     h('div', { class: 'champ', style: { maxWidth: '320px', marginBottom: '10px' } },
       h('label', { for: 'duree-verrouillage', texte: 'Verrouillage automatique après' }),
@@ -84,17 +110,10 @@ export async function rendre(ctx) {
           } catch (e) { toast(e.message, true); choix.value = String(Math.round(ctx.etat.delaiVerrouillage / 60000)); }
         });
         return choix;
-      })()),
-    h('div', { class: 'rang' }, h('button', { class: 'btn petit', type: 'button', texte: 'Changer le mot de passe', on: { click: () => {
-      const ancien = h('input', { class: 'entree', id: 'mdp-ancien', type: 'password', autocomplete: 'current-password' });
-      const nouveau = h('input', { class: 'entree', id: 'mdp-nouveau', type: 'password', autocomplete: 'new-password' });
-      const msg = h('div', { class: 'msg-erreur', role: 'alert' });
-      fenetre({ titre: 'Changer le mot de passe', corps: [h('div', { class: 'champ' }, h('label', { for: 'mdp-ancien', texte: 'Mot de passe actuel' }), ancien), h('div', { class: 'champ' }, h('label', { for: 'mdp-nouveau', texte: 'Nouveau mot de passe (10 caractères minimum)' }), nouveau), msg],
-        boutons: (fermer) => [h('button', { class: 'btn annuler', type: 'button', texte: 'Annuler', on: { click: fermer } }), h('button', { class: 'btn vert', type: 'button', texte: 'Changer', on: { click: async () => { try { await post('/api/mot-de-passe', { ancien: ancien.value, nouveau: nouveau.value }); fermer(); toast('Mot de passe changé'); } catch (e) { msg.textContent = e.message; } } } })] });
-    } } })));
+      })()));
 
   return page({
-    titre: 'Réglages', sousTitre: 'Message SMS, sauvegardes, transfert et mot de passe',
-    contenu: h('div', { class: 'reglages-grille' }, blocSms, blocSauv, blocExport, blocMdp), bas: null
+    titre: 'Réglages', sousTitre: 'Message SMS, sauvegardes, transfert, mot de passe et verrouillage',
+    contenu: h('div', { class: 'reglages-grille' }, blocSms, blocSauv, blocExport, blocMdp, blocVerrouillage), bas: null
   });
 }

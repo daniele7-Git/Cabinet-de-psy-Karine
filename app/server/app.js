@@ -57,6 +57,23 @@ function empreinteCode(dossiers, extensions = ['.js']) {
 }
 const DOSSIERS_CODE = [path.join(__dirname, '..', 'core'), __dirname];
 
+// Historique des 3 derniers mots de passe (empreintes salées, stockées dans les données chiffrées).
+const MSG_DEJA_UTILISE = 'Ce mot de passe a déjà été utilisé : saisissez un mot de passe différent des trois derniers.';
+function empreinteMdp(mdp, sel) { return crypto.scryptSync(String(mdp), sel, 32).toString('base64'); }
+function dansHistorique(db, mdp) {
+  return (db.reglages.historiqueMdp || []).some((e) => {
+    const a = Buffer.from(empreinteMdp(mdp, Buffer.from(e.sel, 'base64')));
+    const b = Buffer.from(e.hash);
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+  });
+}
+function ajouterHistorique(db, mdp) {
+  const sel = crypto.randomBytes(16);
+  const liste = db.reglages.historiqueMdp || [];
+  liste.push({ sel: sel.toString('base64'), hash: empreinteMdp(mdp, sel) });
+  db.reglages.historiqueMdp = liste.slice(-3);
+}
+
 class ErreurHttp extends Error {
   constructor(statut, message, extra) { super(message); this.statut = statut; this.extra = extra || {}; }
 }
@@ -145,6 +162,7 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
     const db = M.nouvelleBase();
     try {
       const { store, cleSecours } = Store.creer(fichier, { email: corps.email, motDePasse: corps.motDePasse, dbInitiale: db });
+      ajouterHistorique(store.db, corps.motDePasse); store.sauver();
       if (demo) remplirDemo(store.db, aujourdhui());
       const s = ouvrirSession(store);
       poserCookie(res, s.id);
@@ -178,7 +196,9 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
     if (maintenant() < etat.bloqueJusqua) throw new ErreurHttp(429, 'Trop d\'essais. Patientez quelques secondes.');
     try {
       const store = Store.ouvrirAvecCleSecours(fichier, corps.cleSecours);
+      if (dansHistorique(store.db, String(corps.nouveauMotDePasse || ''))) { store.fermer(); throw new ErreurHttp(400, MSG_DEJA_UTILISE); }
       store.changerMotDePasse(String(corps.nouveauMotDePasse || ''));
+      ajouterHistorique(store.db, String(corps.nouveauMotDePasse || '')); store.sauver();
       etat.echecs = 0;
       const s = ouvrirSession(store);
       poserCookie(res, s.id);
@@ -194,7 +214,12 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
   route('POST', '/api/mot-de-passe', false, (req, corps) => {
     const st = exigerSession(req);
     try { Store.ouvrir(fichier, { email: st.entete.email, motDePasse: String(corps.ancien || '') }).fermer(); } catch { throw new ErreurHttp(401, 'Mot de passe actuel incorrect'); }
-    try { st.changerMotDePasse(String(corps.nouveau || '')); } catch (e) { throw new ErreurHttp(400, e.message); }
+    const nouveau = String(corps.nouveau || '');
+    // Comptes créés avant l'historique : on y enregistre d'abord le mot de passe actuel.
+    if (!(st.db.reglages.historiqueMdp || []).length) ajouterHistorique(st.db, String(corps.ancien || ''));
+    if (dansHistorique(st.db, nouveau)) throw new ErreurHttp(400, MSG_DEJA_UTILISE);
+    try { st.changerMotDePasse(nouveau); } catch (e) { throw new ErreurHttp(400, e.message); }
+    ajouterHistorique(st.db, nouveau); st.sauver();
     return { ok: true };
   });
 
@@ -271,6 +296,7 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
     if (!db || !Array.isArray(db.patients) || !Array.isArray(db.rdvs) || !db.compteurs) throw new ErreurHttp(400, 'Fichier d\'export invalide');
     try {
       const { store, cleSecours } = Store.creer(fichier, { email: c.email, motDePasse: c.motDePasse, dbInitiale: db });
+      db.reglages = db.reglages || {}; ajouterHistorique(store.db, c.motDePasse); store.sauver();
       const s = ouvrirSession(store); poserCookie(res, s.id);
       return { cleSecours, reference: s.reference, patients: db.patients.length };
     } catch (e) { if (e instanceof ErreurStore) throw new ErreurHttp(400, e.message); throw e; }
