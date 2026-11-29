@@ -278,3 +278,34 @@ test('versionPages : change quand un fichier des pages change', async () => {
     assert.strictEqual((await client.appel('GET', '/api/etat')).json.versionPages, a);
   } finally { await app.arreter(); }
 });
+test('durée de verrouillage réglable de 10 minutes à 1 heure, de 5 en 5', async () => {
+  const { DUREES_MIN } = require('../server/app.js');
+  assert.deepStrictEqual(DUREES_MIN, [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cabinet-api-'));
+  const horloge = { t: new Date(2026, 10, 26, 10, 0, 0) };
+  const opts = { dossier: path.join(tmp, 'data'), sauvegardes: path.join(tmp, 'bk'), port: 0, horloge: () => horloge.t };
+  let a = creerApp(opts); let port = await a.demarrer(); const c = { cookie: '' };
+  const appel = async (m, chemin, corps) => {
+    const res = await fetch(`http://127.0.0.1:${port}${chemin}`, { method: m, headers: { 'Content-Type': 'application/json', 'X-Cabinet': '1', Cookie: c.cookie }, body: corps === undefined ? undefined : JSON.stringify(corps) });
+    const sc = res.headers.get('set-cookie'); if (sc) c.cookie = sc.split(';')[0];
+    return { statut: res.status, json: await res.json() };
+  };
+  await appel('POST', '/api/creer', { email: 'docteur@exemple.fr', motDePasse: MDP, confirmation: MDP });
+  assert.strictEqual((await appel('GET', '/api/etat')).json.delaiVerrouillage, 300000);
+  for (const invalide of [7, 0, 65, 'abc', null, 120]) assert.strictEqual((await appel('POST', '/api/reglages/verrouillage', { minutes: invalide })).statut, 400, String(invalide));
+  const r = await appel('POST', '/api/reglages/verrouillage', { minutes: 15 });
+  assert.strictEqual(r.statut, 200); assert.strictEqual(r.json.delaiVerrouillage, 900000);
+  assert.strictEqual((await appel('GET', '/api/etat')).json.delaiVerrouillage, 900000);
+  // 10 minutes d'inactivité : toujours ouvert ; 16 minutes : verrouillé
+  horloge.t = new Date(horloge.t.getTime() + 10 * 60000);
+  assert.strictEqual((await appel('GET', '/api/patients')).statut, 200);
+  horloge.t = new Date(horloge.t.getTime() + 16 * 60000);
+  assert.strictEqual((await appel('GET', '/api/patients')).statut, 401);
+  await a.arreter();
+  // le choix survit à un redémarrage et à une reconnexion
+  a = creerApp(opts); port = await a.demarrer(); c.cookie = '';
+  assert.strictEqual((await appel('GET', '/api/etat')).json.delaiVerrouillage, 300000); // verrouillé : valeur par défaut
+  await appel('POST', '/api/connexion', { email: 'docteur@exemple.fr', motDePasse: MDP });
+  assert.strictEqual((await appel('GET', '/api/etat')).json.delaiVerrouillage, 900000);
+  await a.arreter();
+});

@@ -14,6 +14,8 @@ const M = require('../core/domain.js');
 const V = require('../core/views.js');
 
 const DELAI_VERROUILLAGE_MS = 5 * 60 * 1000;
+// Durées de verrouillage proposées : 5 minutes (par défaut), puis de 10 minutes à 1 heure, de 5 en 5.
+const DUREES_MIN = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60];
 const MIMES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp' };
 const DEMO = { email: 'demo@exemple.fr', motDePasse: 'demo-demo-2026' };
 
@@ -54,7 +56,7 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
   sauvegardes = sauvegardes || dossierSauvegardes(demo);
   const fichier = path.join(dossier, 'cabinet.enc');
   const publicDir = path.join(__dirname, '..', 'public');
-  const etat = { store: null, session: null, echecs: 0, bloqueJusqua: 0, port, derniereSauvegarde: 0, codeDemarrage: empreinteCode(DOSSIERS_CODE) };
+  const etat = { store: null, session: null, echecs: 0, bloqueJusqua: 0, port, derniereSauvegarde: 0, codeDemarrage: empreinteCode(DOSSIERS_CODE), delaiMs: delaiVerrouillage };
 
   const aujourdhui = () => D.aujourdhui(horloge());
   const maintenant = () => horloge().getTime();
@@ -66,6 +68,9 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
   }
   function ouvrirSession(store) {
     etat.store = store;
+    // Durée de verrouillage choisie dans Réglages (5 minutes par défaut).
+    const minutes = Number(store.db.reglages.delaiVerrouillageMin);
+    etat.delaiMs = DUREES_MIN.includes(minutes) ? minutes * 60000 : delaiVerrouillage;
     const ref = aujourdhui();
     M.prolongerSeries(store.db, ref);
     store.sauver();
@@ -75,14 +80,14 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
   function etatPublic() {
     const existe = Store.existe(fichier);
     // miseAJour : le code a changé depuis le démarrage du serveur ; il faut redémarrer pour rester synchronisé avec les pages.
-    const base = { versionPages: empreinteCode([publicDir], ['.js', '.css', '.html', '.png', '.jpeg', '.jpg', '.webp']), demo, delaiVerrouillage, port, identifiantsDemo: demo ? DEMO : undefined, miseAJour: empreinteCode(DOSSIERS_CODE) !== etat.codeDemarrage, redemarrageAuto: process.env.CABINET_RELANCE === '1' };
+    const base = { versionPages: empreinteCode([publicDir], ['.js', '.css', '.html', '.png', '.jpeg', '.jpg', '.webp']), demo, delaiVerrouillage: etat.delaiMs, port, identifiantsDemo: demo ? DEMO : undefined, miseAJour: empreinteCode(DOSSIERS_CODE) !== etat.codeDemarrage, redemarrageAuto: process.env.CABINET_RELANCE === '1' };
     if (!existe) return { ...base, etat: 'creation' };
     const email = Store.lireEntete(fichier).email;
     if (etat.session && etat.store) return { ...base, etat: 'ouvert', email, reference: etat.session.reference };
     return { ...base, etat: 'verrouille', email };
   }
   const minuteur = setInterval(() => {
-    if (etat.session && maintenant() - etat.session.derniere > delaiVerrouillage) verrouiller();
+    if (etat.session && maintenant() - etat.session.derniere > etat.delaiMs) verrouiller();
     const t = maintenant();
     if (t - etat.derniereSauvegarde > 30 * 60 * 1000) sauvegardeAuto();
   }, 5000);
@@ -100,7 +105,7 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
   function exigerSession(req) {
     const s = etat.session;
     if (!s || !etat.store || cookies(req).sid !== s.id) throw new ErreurHttp(401, 'Session verrouillée', { verrouille: true });
-    if (maintenant() - s.derniere > delaiVerrouillage) { verrouiller(); throw new ErreurHttp(401, 'Session verrouillée', { verrouille: true }); }
+    if (maintenant() - s.derniere > etat.delaiMs) { verrouiller(); throw new ErreurHttp(401, 'Session verrouillée', { verrouille: true }); }
     s.derniere = maintenant();
     return etat.store;
   }
@@ -218,6 +223,14 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
     if (c.reporte === true) liste.add(id); else liste.delete(id);
     st.db.reglages.reportes[lundi] = [...liste]; return { ok: true };
   }));
+  route('POST', '/api/reglages/verrouillage', false, ecrire(null, (st, c) => {
+    const minutes = Number(c.minutes);
+    if (!DUREES_MIN.includes(minutes)) throw new ErreurHttp(400, 'Durée de verrouillage invalide : de 10 minutes à 1 heure, de 5 en 5.');
+    st.db.reglages.delaiVerrouillageMin = minutes;
+    etat.delaiMs = minutes * 60000;
+    if (etat.session) etat.session.derniere = maintenant();
+    return { minutes, delaiVerrouillage: etat.delaiMs };
+  }));
   route('GET', '/api/reglages/vacances', false, lire(null, (st) => {
     const fen = C.fenetreVacances(etat.session.reference);
     return { fenetre: fen, periodes: V.periodes(st.db).filter(p => p.fin >= fen.debut && p.debut <= fen.fin), perso: st.db.reglages.vacancesPerso };
@@ -321,4 +334,4 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
   return { serveur, demarrer, arreter, fichier, etat, verrouiller, demoIdentifiants: demo ? DEMO : null };
 }
 
-module.exports = { creerApp, DEMO, dossierDonnees, dossierSauvegardes, empreinteCode };
+module.exports = { DUREES_MIN, creerApp, DEMO, dossierDonnees, dossierSauvegardes, empreinteCode };

@@ -14,6 +14,11 @@ function dateSauvegarde(nom) {
   return m ? `${m[3]}/${m[2]}/${m[1]} à ${m[4]}:${m[5]}` : nom;
 }
 
+// Durées proposées : 5 minutes (par défaut), puis de 10 minutes à 1 heure, de 5 en 5.
+const DUREES = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60];
+function libelleDuree(m) { return m === 60 ? '1 heure' : m + ' minutes'; }
+function texteVerrouillage(ms) { return 'Le compte se verrouille tout seul après ' + libelleDuree(Math.round(ms / 60000)) + ' sans activité.'; }
+
 export async function rendre(ctx) {
   const [V, B] = await Promise.all([get('/api/reglages/vacances'), get('/api/sauvegardes')]);
 
@@ -58,7 +63,22 @@ export async function rendre(ctx) {
   // ----- Mot de passe -----
   const blocMdp = h('section', { class: 'carte bloc-reglage' },
     h('h2', { texte: 'Mot de passe' }),
-    h('p', { texte: 'Le compte se verrouille tout seul après 5 minutes sans activité.' }),
+    h('p', { id: 'texte-verrouillage', texte: texteVerrouillage(ctx.etat.delaiVerrouillage) }),
+    h('div', { class: 'champ', style: { maxWidth: '320px', marginBottom: '10px' } },
+      h('label', { for: 'duree-verrouillage', texte: 'Verrouillage automatique après' }),
+      (() => {
+        const choix = h('select', { class: 'entree', id: 'duree-verrouillage', 'aria-label': 'Durée avant le verrouillage automatique' },
+          DUREES.map(m => h('option', { value: String(m), texte: libelleDuree(m) + (m === 5 ? ' (par défaut)' : ''), selected: m === Math.round(ctx.etat.delaiVerrouillage / 60000) })));
+        choix.addEventListener('change', async () => {
+          try {
+            const r = await post('/api/reglages/verrouillage', { minutes: Number(choix.value) });
+            ctx.etat.delaiVerrouillage = r.delaiVerrouillage;
+            document.getElementById('texte-verrouillage').textContent = texteVerrouillage(r.delaiVerrouillage);
+            toast('Durée de verrouillage : ' + libelleDuree(r.minutes));
+          } catch (e) { toast(e.message, true); choix.value = String(Math.round(ctx.etat.delaiVerrouillage / 60000)); }
+        });
+        return choix;
+      })()),
     h('div', { class: 'rang' }, h('button', { class: 'btn petit', type: 'button', texte: 'Changer le mot de passe', on: { click: () => {
       const ancien = h('input', { class: 'entree', id: 'mdp-ancien', type: 'password', autocomplete: 'current-password' });
       const nouveau = h('input', { class: 'entree', id: 'mdp-nouveau', type: 'password', autocomplete: 'new-password' });
