@@ -367,9 +367,26 @@ table.tab-patients td:is(:nth-child(2), :nth-child(3), :nth-child(4)) { border-r
 .carte-connexion .cb.afficher input { width: 20px; height: 20px; }
 
 /* Gestion de notifications aux patients */
-.bloc-notifications { grid-column: 1 / -1; }
+
 .bloc-notifications h3 { font-size: 16px; margin: 14px 0 6px; color: var(--nuit, #0f3556); }
 .notif-ligne { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid #e3dfd3; }
 .notif-ligne .rang { margin-top: 0; flex-wrap: nowrap; }
 .notif-destinataires { max-height: 200px; overflow: auto; margin-top: 8px; }
 .notif-destinataire { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 0; border-bottom: 1px solid #eee9db; }
+
+/* Réglages : tous les encarts sur une seule page (3 colonnes) */
+.reglages-grille { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "sms sauv exp" "notif notif mdp" "notif notif verrou"; }
+.reglages-grille > :nth-child(1) { grid-area: sms; }
+.reglages-grille > :nth-child(2) { grid-area: sauv; }
+.reglages-grille > :nth-child(3) { grid-area: exp; }
+.reglages-grille > :nth-child(4) { grid-area: mdp; }
+.reglages-grille > :nth-child(5) { grid-area: verrou; }
+.reglages-grille > :nth-child(6) { grid-area: notif; }
+.bloc-reglage { padding: 14px 18px; }
+.bloc-reglage p { margin: 4px 0 8px; }
+.bloc-reglage .sms-bloc { font-size: 13px; max-height: 150px; overflow: auto; }
+.bloc-notifications .sms-bloc { max-height: 180px; }
+.reglages-grille { gap: 12px; }
+.bloc-reglage .sms-bloc { max-height: 100px; }
+.bloc-notifications .sms-bloc { max-height: 120px; }
+.bloc-notifications p { margin: 2px 0 6px; }

@@ -34,7 +34,7 @@ export async function rendre(ctx) {
   const blocExport = h('section', { class: 'carte bloc-reglage' },
     h('h2', { texte: 'Transfert vers un autre ordinateur' }),
     h('p', { texte: 'L\'export crée un fichier unique, chiffré avec un mot de passe d\'export de votre choix. Sur l\'autre ordinateur, ouvrez le site la première fois et choisissez « Importer une sauvegarde ».' }),
-    h('div', { class: 'rang' }, h('button', { class: 'btn petit', type: 'button', texte: 'Exporter mes données', on: { click: () => {
+    h('div', { class: 'rang' }, h('button', { class: 'btn vert petit', type: 'button', texte: 'Exporter mes données', on: { click: () => {
       const mdp = h('input', { class: 'entree', type: 'password', id: 'mdp-export', autocomplete: 'new-password' });
       const msg = h('div', { class: 'msg-erreur', role: 'alert' });
       fenetre({ titre: 'Exporter les données', corps: [h('p', { texte: 'Choisissez un mot de passe d\'export (10 caractères minimum). Notez-le : il sera demandé pour restaurer.' }), h('div', { class: 'champ' }, h('label', { for: 'mdp-export', texte: 'Mot de passe d\'export' }), mdp), msg],
@@ -47,7 +47,7 @@ export async function rendre(ctx) {
     h('h2', { texte: 'Message SMS' }),
     h('p', { texte: 'Ce message est préparé quand une consultation est cochée « Indisponible → SMS ». Vous le vérifiez avant de l\'envoyer.' }),
     texteSms,
-    h('div', { class: 'rang' }, h('button', { class: 'btn petit', type: 'button', texte: 'Changer le message', on: { click: () => {
+    h('div', { class: 'rang' }, h('button', { class: 'btn vert petit', type: 'button', texte: 'Changer le message', on: { click: () => {
       const zone = h('textarea', { class: 'entree', id: 'sms-message', rows: 9, maxlength: 600, style: { height: '220px', resize: 'vertical', lineHeight: '1.45' } });
       zone.value = texteSms.textContent;
       const compteur = h('div', { class: 'info-semaine', role: 'status' });

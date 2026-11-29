@@ -30,7 +30,7 @@ export async function carteNotifications() {
     h('div', { class: 'champ', style: { maxWidth: '460px' } }, h('label', { for: 'notif-message', texte: 'Message' }), menuMsg),
     apercuMsg,
     h('div', { class: 'rang' },
-      h('button', { class: 'btn petit', type: 'button', texte: 'Modifier', on: { click: () => modifier(courant()) } }),
+      h('button', { class: 'btn vert petit', type: 'button', texte: 'Modifier', on: { click: () => modifier(courant()) } }),
       h('button', { class: 'btn vert petit', type: 'button', texte: 'Envoyer', on: { click: () => envoyer(courant()) } })));
 
   function modifier(m) {
