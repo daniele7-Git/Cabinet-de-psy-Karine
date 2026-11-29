@@ -291,7 +291,7 @@ test('durée de verrouillage réglable de 10 minutes à 1 heure, de 5 en 5', asy
     return { statut: res.status, json: await res.json() };
   };
   await appel('POST', '/api/creer', { email: 'docteur@exemple.fr', motDePasse: MDP, confirmation: MDP });
-  assert.strictEqual((await appel('GET', '/api/etat')).json.delaiVerrouillage, 1200000); // 20 minutes par défaut
+  assert.strictEqual((await appel('GET', '/api/etat')).json.delaiVerrouillage, 1800000); // 30 minutes par défaut
   for (const invalide of [7, 0, 65, 'abc', null, 120]) assert.strictEqual((await appel('POST', '/api/reglages/verrouillage', { minutes: invalide })).statut, 400, String(invalide));
   const r = await appel('POST', '/api/reglages/verrouillage', { minutes: 15 });
   assert.strictEqual(r.statut, 200); assert.strictEqual(r.json.delaiVerrouillage, 900000);
@@ -304,7 +304,7 @@ test('durée de verrouillage réglable de 10 minutes à 1 heure, de 5 en 5', asy
   await a.arreter();
   // le choix survit à un redémarrage et à une reconnexion
   a = creerApp(opts); port = await a.demarrer(); c.cookie = '';
-  assert.strictEqual((await appel('GET', '/api/etat')).json.delaiVerrouillage, 1200000); // verrouillé : valeur par défaut
+  assert.strictEqual((await appel('GET', '/api/etat')).json.delaiVerrouillage, 1800000); // verrouillé : valeur par défaut
   await appel('POST', '/api/connexion', { email: 'docteur@exemple.fr', motDePasse: MDP });
   assert.strictEqual((await appel('GET', '/api/etat')).json.delaiVerrouillage, 900000);
   await a.arreter();
