@@ -37,7 +37,7 @@ function genererCleSecours() {
   return s.match(/.{4}/g).join('-');
 }
 function motDePasseValide(mdp) {
-  return typeof mdp === 'string' && mdp.length >= 10;
+  return typeof mdp === 'string' && mdp.length >= 8;
 }
 
 class ErreurStore extends Error {
@@ -63,7 +63,7 @@ class Store {
 
   static creer(fichier, { email, motDePasse, dbInitiale }) {
     if (fs.existsSync(fichier)) throw new ErreurStore('EXISTE', 'Un compte existe déjà');
-    if (!motDePasseValide(motDePasse)) throw new ErreurStore('MDP', 'Le mot de passe doit avoir au moins 10 caractères');
+    if (!motDePasseValide(motDePasse)) throw new ErreurStore('MDP', 'Le mot de passe doit avoir au moins 8 caractères');
     if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new ErreurStore('EMAIL', 'Adresse e-mail invalide');
     const cleDonnees = crypto.randomBytes(32);
     const cleSecours = genererCleSecours();
@@ -116,7 +116,7 @@ class Store {
 
   // Change le mot de passe (la clé de données ne change pas).
   changerMotDePasse(nouveau) {
-    if (!motDePasseValide(nouveau)) throw new ErreurStore('MDP', 'Le mot de passe doit avoir au moins 10 caractères');
+    if (!motDePasseValide(nouveau)) throw new ErreurStore('MDP', 'Le mot de passe doit avoir au moins 8 caractères');
     const salt = crypto.randomBytes(16);
     this.entete.saltMdp = b64(salt);
     this.entete.enveloppeMdp = chiffrer(deriver(nouveau, salt), this.cle);
@@ -143,7 +143,7 @@ class Store {
 
 // Export chiffré pour le transfert vers un autre ordinateur (mot de passe d'export).
 function exporter(db, motDePasseExport) {
-  if (!motDePasseValide(motDePasseExport)) throw new ErreurStore('MDP', "Le mot de passe d'export doit avoir au moins 10 caractères");
+  if (!motDePasseValide(motDePasseExport)) throw new ErreurStore('MDP', "Le mot de passe d'export doit avoir au moins 8 caractères");
   const salt = crypto.randomBytes(16);
   return JSON.stringify({
     format: FORMAT + '-export',

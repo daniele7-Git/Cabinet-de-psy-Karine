@@ -36,7 +36,7 @@ export async function rendre(ctx) {
     h('div', { class: 'rang' }, h('button', { class: 'btn vert petit', type: 'button', texte: 'Exporter mes données', on: { click: () => {
       const mdp = h('input', { class: 'entree', type: 'password', id: 'mdp-export', autocomplete: 'new-password' });
       const msg = h('div', { class: 'msg-erreur', role: 'alert' });
-      fenetre({ titre: 'Exporter les données', corps: [h('p', { texte: 'Choisissez un mot de passe d\'export (10 caractères minimum). Notez-le : il sera demandé pour restaurer.' }), h('div', { class: 'champ' }, h('label', { for: 'mdp-export', texte: 'Mot de passe d\'export' }), mdp), msg],
+      fenetre({ titre: 'Exporter les données', corps: [h('p', { texte: 'Choisissez un mot de passe d\'export (8 caractères minimum). Notez-le : il sera demandé pour restaurer.' }), h('div', { class: 'champ' }, h('label', { for: 'mdp-export', texte: 'Mot de passe d\'export' }), mdp), msg],
         boutons: (fermer) => [h('button', { class: 'btn annuler', type: 'button', texte: 'Annuler', on: { click: fermer } }), h('button', { class: 'btn vert', type: 'button', texte: 'Exporter', on: { click: async () => { try { const r = await post('/api/export', { motDePasseExport: mdp.value }); telecharger(r.nom, r.contenu); fermer(); toast('Fichier d\'export téléchargé'); } catch (e) { msg.textContent = e.message; } } } })] });
     } } })));
 
@@ -70,7 +70,7 @@ export async function rendre(ctx) {
   const MSG_REGLE_MDP = 'Veuillez saisir un mot de passe différent des trois derniers';
   const blocMdp = h('section', { class: 'carte bloc-reglage' },
     h('h2', { texte: 'Mot de passe' }),
-    h('p', { texte: MSG_REGLE_MDP }),
+    h('p', { texte: MSG_REGLE_MDP + ' (8 caractères minimum)' }),
     h('div', { class: 'rang' }, h('button', { class: 'btn vert petit', type: 'button', texte: 'Modifier', on: { click: () => {
       const ancien = h('input', { class: 'entree', id: 'mdp-ancien', type: 'password', autocomplete: 'current-password' });
       const nouveau = h('input', { class: 'entree', id: 'mdp-nouveau', type: 'password', autocomplete: 'new-password' });
@@ -80,7 +80,7 @@ export async function rendre(ctx) {
         corps: [
           h('div', { class: 'champ' }, h('label', { for: 'mdp-ancien', texte: 'Mot de passe actuel' }), ancien),
           h('div', { class: 'champ' }, h('label', { for: 'mdp-nouveau', texte: 'Nouveau mot de passe' }), nouveau),
-          h('p', { class: 'info-semaine', texte: MSG_REGLE_MDP + ' (10 caractères au minimum).' }), msg
+          h('p', { class: 'info-semaine', texte: MSG_REGLE_MDP + ' (8 caractères au minimum).' }), msg
         ],
         boutons: (fermer) => [
           h('button', { class: 'btn annuler', type: 'button', texte: 'Annuler', on: { click: fermer } }),

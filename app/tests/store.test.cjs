@@ -31,7 +31,7 @@ test('mauvais mot de passe ou mauvais identifiant : message neutre', () => {
 });
 test('mot de passe trop court et e-mail invalide refusés', () => {
   const f = path.join(dossier(), 'c.enc');
-  assert.throws(() => Store.creer(f, { email: 'a@b.fr', motDePasse: 'court', dbInitiale: {} }), /10 caractères/);
+  assert.throws(() => Store.creer(f, { email: 'a@b.fr', motDePasse: 'court', dbInitiale: {} }), /8 caractères/);
   assert.throws(() => Store.creer(f, { email: 'pas-un-email', motDePasse: 'un-mot-de-passe-long', dbInitiale: {} }), /e-mail/);
 });
 test('sauver puis rouvrir garde les modifications, avec copie .prev', () => {

@@ -39,7 +39,7 @@ export function ecranConnexion(racine, etat, { surOuvert }) {
     h('p', { class: 'sous', texte: creation ? 'Première utilisation : choisissez votre identifiant et votre mot de passe.' : 'Espace personnel du cabinet' }),
     h('label', { for: 'email', texte: 'Identifiant' }), entreeEmail,
     h('div', { class: 'ligne-mdp' }, h('label', { for: 'mdp', texte: 'Mot de passe' }), caseAfficher), entreeMdp,
-    creation ? [h('label', { for: 'conf', texte: 'Confirmer le mot de passe' }), entreeConf, h('p', { class: 'mention', texte: '10 caractères au minimum. Choisissez une phrase facile à retenir.' })] : null,
+    creation ? [h('label', { for: 'conf', texte: 'Confirmer le mot de passe' }), entreeConf, h('p', { class: 'mention', texte: '8 caractères au minimum. Choisissez une phrase facile à retenir.' })] : null,
     creation ? null : h('button', { class: 'oublie', type: 'button', texte: 'Mot de passe oublié →', on: { click: () => motDePasseOublie(surOuvert) } }),
     creation ? h('button', { class: 'oublie', type: 'button', texte: 'Importer une sauvegarde →', on: { click: () => importer(surOuvert) } }) : null,
     msg, bouton,
@@ -81,7 +81,7 @@ function motDePasseOublie(surOuvert) {
   const f = fenetre({
     titre: 'Mot de passe oublié',
     corps: [
-      h('p', { texte: 'Saisissez la clé de secours imprimée à la création du compte, puis choisissez un nouveau mot de passe (10 caractères minimum).' }),
+      h('p', { texte: 'Saisissez la clé de secours imprimée à la création du compte, puis choisissez un nouveau mot de passe (8 caractères minimum).' }),
       h('div', { class: 'champ' }, h('label', { for: 'cle', texte: 'Clé de secours' }), cle),
       h('div', { class: 'champ' }, h('label', { for: 'nouveau', texte: 'Nouveau mot de passe' }), nouveau),
       msg
@@ -110,7 +110,7 @@ function importer(surOuvert) {
       h('div', { class: 'champ' }, h('label', { for: 'imp-fichier', texte: "Fichier d'export (.cabinet)" }), fichier),
       h('div', { class: 'champ' }, h('label', { for: 'imp-mdp-export', texte: "Mot de passe d'export" }), mdpExport),
       h('div', { class: 'champ' }, h('label', { for: 'imp-email', texte: 'Identifiant de cet ordinateur (e-mail)' }), email),
-      h('div', { class: 'champ' }, h('label', { for: 'imp-mdp', texte: 'Mot de passe de cet ordinateur (10 caractères minimum)' }), mdp),
+      h('div', { class: 'champ' }, h('label', { for: 'imp-mdp', texte: 'Mot de passe de cet ordinateur (8 caractères minimum)' }), mdp),
       msg
     ],
     boutons: (fermer) => [

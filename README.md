@@ -17,7 +17,7 @@ Le cahier des charges complet est dans [Cahier-des-charges.md](Cahier-des-charge
 
 Une fenêtre noire s'ouvre et le navigateur affiche le site. **Gardez la fenêtre noire ouverte** tant que vous travaillez ; fermez-la pour arrêter le site.
 
-La **première fois**, le site demande de créer le compte (identifiant, mot de passe d'au moins 10 caractères). Il affiche alors une **clé de secours** : imprimez-la et rangez-la sous clé. Elle permet de retrouver les données si le mot de passe est oublié.
+La **première fois**, le site demande de créer le compte (identifiant, mot de passe d'au moins 8 caractères). Il affiche alors une **clé de secours** : imprimez-la et rangez-la sous clé. Elle permet de retrouver les données si le mot de passe est oublié.
 
 ## Mises à jour
 
