@@ -390,3 +390,6 @@ table.tab-patients td:is(:nth-child(2), :nth-child(3), :nth-child(4)) { border-r
 .bloc-reglage .sms-bloc { max-height: 100px; }
 .bloc-notifications .sms-bloc { max-height: 120px; }
 .bloc-notifications p { margin: 2px 0 6px; }
+
+/* Réglages : Mot de passe et Notifications en haut, les autres en dessous (Danny, 29/11/2026) */
+.reglages-grille { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas: "mdp notif notif notif" "sms sauv exp verrou"; }
