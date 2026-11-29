@@ -402,3 +402,8 @@ table.tab-patients td:is(:nth-child(2), :nth-child(3), :nth-child(4)) { border-r
 
 /* Réglages : les encarts descendent jusqu'au trait doré du bas (règle d'or, Danny, 30/11/2026) */
 .reglages-grille { height: calc(100% - 2px); align-content: stretch; grid-template-rows: auto 1fr; overflow: auto; }
+
+/* Réglages : rangée du haut plus haute, rangée du bas plus courte (Danny, 30/11/2026) */
+.reglages-grille { grid-template-rows: 3fr 2fr; }
+.bloc-reglage .sms-bloc { max-height: 230px; }
+.bloc-notifications .sms-bloc { max-height: 250px; }

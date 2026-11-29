@@ -282,7 +282,7 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 ### Texte du SMS
 **Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Il n'y a **pas** de bouton « Rétablir le message d'origine » (supprimé à la demande de Danny, le 29/11/2026) : pour retrouver le texte d'origine, il suffit de le retaper dans la fenêtre « Changer le message ». Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
 
-- **Réglages : règle des traits dorés (Danny, 30/11/2026)** : sur la partie droite, les encarts commencent 16 px sous le sous-titre et la rangée du bas descend jusqu’au trait doré du bas (mesuré : 840 px sur un écran de 900 px de haut).
+- **Réglages : règle des traits dorés (Danny, 30/11/2026)** : sur la partie droite, les encarts commencent 16 px sous le sous-titre et la rangée du haut est plus haute (3 parts) que celle du bas (2 parts), qui descend jusqu’au trait doré du bas (mesuré : 840 px sur un écran de 900 px de haut).
 
 - **Signature des messages (Danny, 30/11/2026)** : chaque message de la bibliothèque se termine par « Patrick LAMBOULEY » (ligne séparée). Un message déjà modifié et enregistré garde son texte tel quel : la signature est à y ajouter à la main.
 
