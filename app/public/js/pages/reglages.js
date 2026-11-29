@@ -1,6 +1,7 @@
 import { h } from '../dom.js';
 import { get, post } from '../api.js';
 import { page, toast, fenetre, confirmer } from '../ui.js';
+import { carteNotifications } from '../notifications.js';
 
 function telecharger(nom, contenu) {
   const url = URL.createObjectURL(new Blob([contenu], { type: 'application/octet-stream' }));
@@ -112,8 +113,10 @@ export async function rendre(ctx) {
         return choix;
       })()));
 
+  const blocNotif = await carteNotifications();
+
   return page({
-    titre: 'Réglages', sousTitre: 'Message SMS, sauvegardes, transfert, mot de passe et verrouillage',
-    contenu: h('div', { class: 'reglages-grille' }, blocSms, blocSauv, blocExport, blocMdp, blocVerrouillage), bas: null
+    titre: 'Réglages', sousTitre: 'Message SMS, notifications, sauvegardes, transfert, mot de passe et verrouillage',
+    contenu: h('div', { class: 'reglages-grille' }, blocSms, blocSauv, blocExport, blocMdp, blocVerrouillage, blocNotif), bas: null
   });
 }

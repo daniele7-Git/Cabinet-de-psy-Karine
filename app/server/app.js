@@ -12,6 +12,7 @@ const D = require('../core/dates.js');
 const C = require('../core/calendars.js');
 const M = require('../core/domain.js');
 const V = require('../core/views.js');
+const N = require('../core/notifications.js');
 
 const DELAI_VERROUILLAGE_MS = 30 * 60 * 1000; // 30 minutes par défaut (décision de Danny du 29/11/2026)
 // Message SMS d'origine (envoyé quand un patient est « Indisponible → SMS »).
@@ -266,6 +267,19 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
     st.db.reglages.messageSms = m === SMS_DEFAUT ? null : m;
     return { message: st.db.reglages.messageSms || SMS_DEFAUT };
   }));
+  route('GET', '/api/notifications', false, lire(null, (st) => ({ categories: N.listeNotifications(st.db.reglages.notifications), max: N.MAX_CARACTERES })));
+  route('POST', '/api/notifications/([a-z-]+)', false, (req, c, s, u, m) => {
+    const st = exigerSession(req);
+    const modele = N.trouverMessage(m[1]);
+    if (!modele) throw new ErreurHttp(404, 'Message inconnu.');
+    const t = String(c.texte == null ? '' : c.texte).replace(/\r\n/g, '\n').trim();
+    if (!t) throw new ErreurHttp(400, 'Le message ne peut pas être vide.');
+    if (t.length > N.MAX_CARACTERES) throw new ErreurHttp(400, `Le message est trop long (${N.MAX_CARACTERES} caractères au maximum).`);
+    if (!st.db.reglages.notifications || typeof st.db.reglages.notifications !== 'object') st.db.reglages.notifications = {};
+    if (t === modele.texte) delete st.db.reglages.notifications[modele.id]; else st.db.reglages.notifications[modele.id] = t;
+    st.sauver();
+    return { id: modele.id, texte: t, modifie: t !== modele.texte };
+  });
   route('POST', '/api/reglages/verrouillage', false, ecrire(null, (st, c) => {
     const minutes = Number(c.minutes);
     if (!DUREES_MIN.includes(minutes)) throw new ErreurHttp(400, 'Durée de verrouillage invalide : de 10 minutes à 1 heure, de 5 en 5.');
