@@ -89,8 +89,8 @@ test('verrouillage manuel puis connexion ; message neutre ; temporisation après
     assert.strictEqual((await client.appel('GET', '/api/patients')).statut, 200);
   } finally { await app.arreter(); }
 });
-test('verrouillage automatique après 5 minutes sans activité', async () => {
-  const { app, client, horloge } = await demarrer();
+test('verrouillage automatique après 5 minutes sans activité (durée de 5 minutes réglée)', async () => {
+  const { app, client, horloge } = await demarrer({ delaiVerrouillage: 5 * 60 * 1000 });
   try {
     await creerCompte(client);
     horloge.t = new Date(horloge.t.getTime() + 4 * 60 * 1000);
@@ -291,7 +291,7 @@ test('durée de verrouillage réglable de 10 minutes à 1 heure, de 5 en 5', asy
     return { statut: res.status, json: await res.json() };
   };
   await appel('POST', '/api/creer', { email: 'docteur@exemple.fr', motDePasse: MDP, confirmation: MDP });
-  assert.strictEqual((await appel('GET', '/api/etat')).json.delaiVerrouillage, 300000);
+  assert.strictEqual((await appel('GET', '/api/etat')).json.delaiVerrouillage, 1200000); // 20 minutes par défaut
   for (const invalide of [7, 0, 65, 'abc', null, 120]) assert.strictEqual((await appel('POST', '/api/reglages/verrouillage', { minutes: invalide })).statut, 400, String(invalide));
   const r = await appel('POST', '/api/reglages/verrouillage', { minutes: 15 });
   assert.strictEqual(r.statut, 200); assert.strictEqual(r.json.delaiVerrouillage, 900000);
@@ -304,7 +304,7 @@ test('durée de verrouillage réglable de 10 minutes à 1 heure, de 5 en 5', asy
   await a.arreter();
   // le choix survit à un redémarrage et à une reconnexion
   a = creerApp(opts); port = await a.demarrer(); c.cookie = '';
-  assert.strictEqual((await appel('GET', '/api/etat')).json.delaiVerrouillage, 300000); // verrouillé : valeur par défaut
+  assert.strictEqual((await appel('GET', '/api/etat')).json.delaiVerrouillage, 1200000); // verrouillé : valeur par défaut
   await appel('POST', '/api/connexion', { email: 'docteur@exemple.fr', motDePasse: MDP });
   assert.strictEqual((await appel('GET', '/api/etat')).json.delaiVerrouillage, 900000);
   await a.arreter();

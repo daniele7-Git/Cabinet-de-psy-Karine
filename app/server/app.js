@@ -13,8 +13,8 @@ const C = require('../core/calendars.js');
 const M = require('../core/domain.js');
 const V = require('../core/views.js');
 
-const DELAI_VERROUILLAGE_MS = 5 * 60 * 1000;
-// Durées de verrouillage proposées : 5 minutes (par défaut), puis de 10 minutes à 1 heure, de 5 en 5.
+const DELAI_VERROUILLAGE_MS = 20 * 60 * 1000; // 20 minutes par défaut (décision de Danny du 29/11/2026)
+// Durées de verrouillage proposées : de 5 minutes à 1 heure, de 5 en 5.
 const DUREES_MIN = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60];
 const MIMES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp' };
 const DEMO = { email: 'demo@exemple.fr', motDePasse: 'demo-demo-2026' };
@@ -68,7 +68,7 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
   }
   function ouvrirSession(store) {
     etat.store = store;
-    // Durée de verrouillage choisie dans Réglages (5 minutes par défaut).
+    // Durée de verrouillage choisie dans Réglages (20 minutes par défaut).
     const minutes = Number(store.db.reglages.delaiVerrouillageMin);
     etat.delaiMs = DUREES_MIN.includes(minutes) ? minutes * 60000 : delaiVerrouillage;
     const ref = aujourdhui();

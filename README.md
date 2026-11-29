@@ -47,7 +47,7 @@ L'import ne remplace jamais des données déjà présentes.
 
 - Le site n'écoute que sur `127.0.0.1` : il est invisible depuis le réseau.
 - Données chiffrées (AES-256) ; la clé est protégée par le mot de passe et par la clé de secours.
-- Verrouillage automatique après **5 minutes** sans activité par défaut, réglable de 10 minutes à 1 heure dans **Réglages**.
+- Verrouillage automatique après **20 minutes** sans activité par défaut, réglable de 5 minutes à 1 heure dans **Réglages**.
 - Cinq erreurs de mot de passe de suite : attente avant de réessayer.
 
 ## Pour les développeurs
