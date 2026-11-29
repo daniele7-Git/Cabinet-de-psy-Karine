@@ -55,6 +55,10 @@ Merci de votre compréhension.` }
   }
 ];
 
+// Ordre d'affichage : retard, absence, fermeture.
+const ORDRE = ['retard', 'absence', 'fermeture'];
+CATEGORIES.sort((a, b) => ORDRE.indexOf(a.id) - ORDRE.indexOf(b.id));
+
 // Chaque message se termine par la signature du docteur.
 const SIGNATURE = `
 

@@ -12,9 +12,9 @@ test('notifications : 3 catégories, 8 messages, identifiants uniques', () => {
 });
 test('notifications : texte modifié prioritaire', () => {
   const l = N.listeNotifications({ 'retard-leger': 'Autre texte' });
-  const m = l[1].messages[0];
+  const m = l[0].messages[0];
   assert.strictEqual(m.texte, 'Autre texte'); assert.strictEqual(m.modifie, true);
-  assert.strictEqual(l[1].messages[1].modifie, false);
+  assert.strictEqual(l[0].messages[1].modifie, false);
   assert.strictEqual(N.trouverMessage('inconnu'), null);
 });
 test('modeles : jetons, remplir, numéro', async () => {
