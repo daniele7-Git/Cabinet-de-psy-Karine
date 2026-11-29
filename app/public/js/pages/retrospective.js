@@ -30,17 +30,18 @@ function histogramme({ jours, series, axeTitre, graduations, formater, largeur =
     const bw = Math.max(12, Math.round(lb * 0.58)); // la barre elle-même est plus fine
     series.forEach((sr, k) => {
       const v = j[sr.cle];
-      const x = x0 + largeurJour / 2 - lb + k * lb;
+      // Les deux barres d'un même jour sont rapprochées : seulement 3 px d'écart entre elles.
+      const centre = x0 + largeurJour / 2 + (k - (series.length - 1) / 2) * (bw + 3);
       if (v === null || v === undefined) {
-        svg.append(s('text', { x: x + lb / 2, y: H - bas - 6, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 'bold', fill: '#222' }, '-'));
+        svg.append(s('text', { x: centre, y: H - bas - 6, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 'bold', fill: '#222' }, '-'));
         return;
       }
       const y = yDe(v);
-      svg.append(s('rect', { x: x + (lb - bw) / 2, y, width: bw, height: Math.max(0, H - bas - y), fill: sr.couleur }));
+      svg.append(s('rect', { x: centre - bw / 2, y, width: bw, height: Math.max(0, H - bas - y), fill: sr.couleur }));
       // Valeur sur une ligne, unité sur la ligne du dessous, pour que les étiquettes ne se chevauchent pas.
       const [valeurTexte, ...unite] = formater.valeur(v, sr).split(' ');
-      const etiquette = s('text', { x: x + lb / 2, y: y - (unite.length ? 18 : 6), 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 'bold', fill: '#111' }, s('tspan', { x: x + lb / 2, dy: 0 }, valeurTexte));
-      if (unite.length) etiquette.append(s('tspan', { x: x + lb / 2, dy: 13 }, unite.join(' ')));
+      const etiquette = s('text', { x: centre, y: y - (unite.length ? 18 : 6), 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 'bold', fill: '#111' }, s('tspan', { x: centre, dy: 0 }, valeurTexte));
+      if (unite.length) etiquette.append(s('tspan', { x: centre, dy: 13 }, unite.join(' ')));
       svg.append(etiquette);
     });
     svg.append(s('text', { x: x0 + largeurJour / 2, y: H - bas + 22, 'text-anchor': 'middle', 'font-size': 12, fill: '#111' }, j.libelle));
@@ -93,7 +94,7 @@ export async function rendre(ctx) {
   const g2 = h('section', { class: 'carte graphique', 'aria-label': 'Rendement et revenu par jour' },
     h('h2', { texte: 'Rendement et revenu par jour' }),
     zoneGraphique((largeur, hauteur) => histogramme({ largeur, hauteur, jours: R.jours, series: [{ cle: 'rendement', couleur: '#10a083', libelle: 'Rendement horaire (€/h)', unite: ' €/h' }, { cle: 'revenuMoyen', couleur: '#cdaa45', libelle: 'Revenu moyen par séance (€)', unite: ' €' }],
-      axeTitre: 'Euros', graduations: (m) => Math.max(10, Math.ceil(m / 10) * 10), pas: (m) => (m > 100 ? Math.ceil(m / 80) * 10 : 10), formater: { axe: (v) => v + ' €', valeur: (v, sr) => decimal2(v) + (sr.unite || '') } })),
+      axeTitre: 'Euros', graduations: (m) => Math.max(10, Math.ceil(m / 10) * 10), pas: (m) => (m > 100 ? Math.ceil(m / 80) * 10 : 10), formater: { axe: (v) => v + ' €', valeur: (v, sr) => Math.round(v) + (sr.unite || '') } })),
     legende([{ couleur: '#10a083', libelle: 'Rendement horaire (€/h)' }, { couleur: '#cdaa45', libelle: 'Revenu moyen par séance (€)' }]));
 
   const nav = [
