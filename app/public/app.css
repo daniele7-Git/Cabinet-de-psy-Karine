@@ -396,3 +396,6 @@ table.tab-patients td:is(:nth-child(2), :nth-child(3), :nth-child(4)) { border-r
 
 /* Réglages : Message SMS en haut à gauche, Mot de passe en dessous (Danny, 29/11/2026) */
 .reglages-grille { grid-template-areas: "sms notif notif notif" "mdp sauv exp verrou"; }
+
+/* Réglages : Verrouillage de compte et Sauvegardes permutés (Danny, 29/11/2026) */
+.reglages-grille { grid-template-areas: "sms notif notif notif" "mdp verrou exp sauv"; }
