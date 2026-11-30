@@ -422,3 +422,7 @@ table.tab-patients td:is(:nth-child(2), :nth-child(3), :nth-child(4)) { border-r
 
 /* Réglages : boutons plus petits (Danny, 30/11/2026) */
 .reglages-grille .btn, .reglages-grille a.btn { height: 28px; padding: 0 11px; font-size: 12.5px; border-radius: 8px; }
+
+/* Réglages : Message SMS moins haut ; la rangée du bas prend le reste jusqu'au trait doré du bas (Danny, 30/11/2026) */
+.reglages-grille { grid-template-rows: auto 1fr; }
+.bloc-reglage .sms-bloc { max-height: 206px; }

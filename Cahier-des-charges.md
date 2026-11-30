@@ -282,6 +282,8 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 ### Texte du SMS
 **Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Il n'y a **pas** de bouton « Rétablir le message d'origine » (supprimé à la demande de Danny, le 29/11/2026) : pour retrouver le texte d'origine, il suffit de le retaper dans la fenêtre « Changer le message ». Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
 
+- **Réglages : Message SMS moins haut (Danny, 30/11/2026)** : la rangée du haut prend la hauteur de son contenu (le message SMS s’affiche en entier, sans barre de défilement) et la rangée du bas prend tout le reste, jusqu’au trait doré du bas (842 px).
+
 - **Réglages : boutons plus petits (Danny, 30/11/2026)** : tous les boutons des encarts de Réglages passent de 36 px à 28 px de haut (texte 12,5 px). Les encarts restent entre le sous-titre (+16 px) et le trait doré du bas (842 px).
 
 - **Patients : colonnes du tableau (Danny, 30/11/2026)** : « Dossier patient » est ajustée à la largeur de son titre (148 px), « Téléphone » est réduite (150 px), « Nom », « Prénom » (24 % chacune) et « E-mail » (le reste) sont élargies.
