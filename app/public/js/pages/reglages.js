@@ -44,7 +44,7 @@ export async function rendre(ctx) {
   const texteSms = h('div', { class: 'sms-bloc', id: 'texte-sms', texte: SMS.message });
   const blocSms = h('section', { class: 'carte bloc-reglage' },
     h('h2', { texte: 'Message SMS' }),
-    h('p', { texte: 'Ce message est préparé quand une consultation est cochée « Indisponible → SMS ». Vous le vérifiez avant de l\'envoyer.' }),
+    h('p', { texte: 'Contenu du message d\'une consultation cochée « Indisponible → SMS ».' }),
     texteSms,
     h('div', { class: 'rang' }, h('button', { class: 'btn vert petit', type: 'button', texte: 'Modifier', on: { click: () => {
       const zone = h('textarea', { class: 'entree', id: 'sms-message', rows: 9, maxlength: 600, style: { height: '220px', resize: 'vertical', lineHeight: '1.45' } });
