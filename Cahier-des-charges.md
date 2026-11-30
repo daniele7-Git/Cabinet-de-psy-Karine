@@ -282,6 +282,8 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 ### Texte du SMS
 **Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Il n'y a **pas** de bouton « Rétablir le message d'origine » (supprimé à la demande de Danny, le 29/11/2026) : pour retrouver le texte d'origine, il suffit de le retaper dans la fenêtre « Changer le message ». Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
 
+- **Réglages : les deux traits dorés et boutons alignés (Danny, 30/11/2026)** : les encarts sont entre le trait doré du haut (+16 px sous le sous-titre) et le trait doré du bas. Les boutons de la rangée du bas (Modifier du mot de passe, Valider du verrouillage, Exporter mes données, Sauvegarder maintenant) sont sur le même plan horizontal, en bas de leurs encarts (mesuré : même hauteur, 679 à 707 px sur un écran de 780 px).
+
 - **Réglages : message SMS en entier, boutons alignés (Danny, 30/11/2026)** : le message SMS et celui de la bibliothèque s’affichent en entier (plus de barre de défilement) ; le bouton « Modifier » du Message SMS est à la même hauteur que le bouton « Modifier » de la bibliothèque (boutons placés en bas de chaque encart, y compris dans la rangée du bas).
 
 - **Réglages : largeurs de la rangée du haut (Danny, 30/11/2026)** : « Message SMS » occupe la moitié de la largeur (6 colonnes sur 12, au lieu de 4) et « Bibliothèque de messages prédéfinis » l’autre moitié (6 colonnes, au lieu de 8).

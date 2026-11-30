@@ -93,24 +93,22 @@ export async function rendre(ctx) {
     } } })));
 
   // ----- Verrouillage de compte -----
+  const choixDuree = h('select', { class: 'entree', id: 'duree-verrouillage', 'aria-label': 'Durée avant le verrouillage automatique' },
+    DUREES.map(m => h('option', { value: String(m), texte: libelleDuree(m) + (m === 30 ? ' (par défaut)' : ''), selected: m === Math.round(ctx.etat.delaiVerrouillage / 60000) })));
+  const validerDuree = h('button', { class: 'btn vert petit', type: 'button', texte: 'Valider', on: { click: async () => {
+    try {
+      const r = await post('/api/reglages/verrouillage', { minutes: Number(choixDuree.value) });
+      ctx.etat.delaiVerrouillage = r.delaiVerrouillage;
+      document.getElementById('texte-verrouillage').textContent = texteVerrouillage(r.delaiVerrouillage);
+      toast('Durée de verrouillage : ' + libelleDuree(r.minutes));
+    } catch (e) { toast(e.message, true); choixDuree.value = String(Math.round(ctx.etat.delaiVerrouillage / 60000)); }
+  } } });
   const blocVerrouillage = h('section', { class: 'carte bloc-reglage' },
     h('h2', { texte: 'Verrouillage de compte' }),
     h('p', { id: 'texte-verrouillage', texte: texteVerrouillage(ctx.etat.delaiVerrouillage) }),
     h('div', { class: 'champ', style: { maxWidth: '320px', marginBottom: '10px' } },
-      h('label', { for: 'duree-verrouillage', texte: 'Verrouillage automatique après' }),
-      (() => {
-        const choix = h('select', { class: 'entree', id: 'duree-verrouillage', 'aria-label': 'Durée avant le verrouillage automatique' },
-          DUREES.map(m => h('option', { value: String(m), texte: libelleDuree(m) + (m === 30 ? ' (par défaut)' : ''), selected: m === Math.round(ctx.etat.delaiVerrouillage / 60000) })));
-        const valider = h('button', { class: 'btn vert petit', type: 'button', texte: 'Valider', style: { marginTop: '8px' }, on: { click: async () => {
-          try {
-            const r = await post('/api/reglages/verrouillage', { minutes: Number(choix.value) });
-            ctx.etat.delaiVerrouillage = r.delaiVerrouillage;
-            document.getElementById('texte-verrouillage').textContent = texteVerrouillage(r.delaiVerrouillage);
-            toast('Durée de verrouillage : ' + libelleDuree(r.minutes));
-          } catch (e) { toast(e.message, true); choix.value = String(Math.round(ctx.etat.delaiVerrouillage / 60000)); }
-        } } });
-        return h('div', {}, choix, valider);
-      })()));
+      h('label', { for: 'duree-verrouillage', texte: 'Verrouillage automatique après' }), choixDuree),
+    h('div', { class: 'rang' }, validerDuree));
 
   const blocNotif = await carteNotifications();
 
