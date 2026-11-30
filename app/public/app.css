@@ -432,3 +432,6 @@ table.tab-patients td:is(:nth-child(2), :nth-child(3), :nth-child(4)) { border-r
   grid-template-areas: "sms sms sms sms notif notif notif notif notif notif notif notif" "mdp mdp mdp verrou verrou verrou exp exp exp sauv sauv sauv"; }
 .bloc-reglage .sms-bloc { max-height: 110px; }
 .bloc-notifications .sms-bloc { max-height: 110px; }
+
+/* Réglages : Message SMS plus large, Bibliothèque moins large (Danny, 30/11/2026) */
+.reglages-grille { grid-template-areas: "sms sms sms sms sms sms notif notif notif notif notif notif" "mdp mdp mdp verrou verrou verrou exp exp exp sauv sauv sauv"; }
