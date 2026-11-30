@@ -455,3 +455,6 @@ table.tab-patients td:is(:nth-child(2), :nth-child(3), :nth-child(4)) { border-r
   .reglages-grille label { font-size: 12px; }
   .reglages-grille > .bloc-reglage > .rang, .bloc-notifications .notif-liste > .rang { padding-top: 4px; margin-top: auto; }
 }
+
+/* Réglages : encarts du bas à la hauteur de leur contenu, ceux du haut prennent le reste (jusqu'aux deux traits dorés) (Danny, 30/11/2026) */
+.reglages-grille { grid-template-rows: 1fr auto; }
