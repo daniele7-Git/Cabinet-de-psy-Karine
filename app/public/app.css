@@ -419,3 +419,6 @@ table.tab-patients td:is(:nth-child(2), :nth-child(3), :nth-child(4)) { border-r
 .tab-patients th:nth-child(3) { width: 150px; }
 .tab-patients th:nth-child(5) { width: 148px; }
 .tab-patients td { overflow: hidden; text-overflow: ellipsis; }
+
+/* Réglages : boutons plus petits (Danny, 30/11/2026) */
+.reglages-grille .btn, .reglages-grille a.btn { height: 28px; padding: 0 11px; font-size: 12.5px; border-radius: 8px; }
