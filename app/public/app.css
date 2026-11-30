@@ -426,3 +426,9 @@ table.tab-patients td:is(:nth-child(2), :nth-child(3), :nth-child(4)) { border-r
 /* Réglages : Message SMS moins haut ; la rangée du bas prend le reste jusqu'au trait doré du bas (Danny, 30/11/2026) */
 .reglages-grille { grid-template-rows: auto 1fr; }
 .bloc-reglage .sms-bloc { max-height: 206px; }
+
+/* Réglages : tient sur un écran peu haut (≥ 720 px) – Message SMS plus large donc moins haut (Danny, 30/11/2026) */
+.reglages-grille { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto 1fr;
+  grid-template-areas: "sms sms sms sms notif notif notif notif notif notif notif notif" "mdp mdp mdp verrou verrou verrou exp exp exp sauv sauv sauv"; }
+.bloc-reglage .sms-bloc { max-height: 185px; }
+.bloc-notifications .sms-bloc { max-height: 140px; }
