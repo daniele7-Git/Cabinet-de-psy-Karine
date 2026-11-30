@@ -435,3 +435,10 @@ table.tab-patients td:is(:nth-child(2), :nth-child(3), :nth-child(4)) { border-r
 
 /* Réglages : Message SMS plus large, Bibliothèque moins large (Danny, 30/11/2026) */
 .reglages-grille { grid-template-areas: "sms sms sms sms sms sms notif notif notif notif notif notif" "mdp mdp mdp verrou verrou verrou exp exp exp sauv sauv sauv"; }
+
+/* Réglages : message affiché en entier ; boutons « Modifier » alignés en bas des deux encarts du haut (Danny, 30/11/2026) */
+.bloc-reglage .sms-bloc, .bloc-notifications .sms-bloc { max-height: none; overflow: visible; }
+.reglages-grille > .bloc-reglage { display: flex; flex-direction: column; }
+.reglages-grille > .bloc-reglage > .rang { margin-top: auto; padding-top: 8px; }
+.bloc-notifications .notif-liste { display: flex; flex-direction: column; flex: 1; }
+.bloc-notifications .notif-liste > .rang { margin-top: auto; padding-top: 8px; }

@@ -282,6 +282,8 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 ### Texte du SMS
 **Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Il n'y a **pas** de bouton « Rétablir le message d'origine » (supprimé à la demande de Danny, le 29/11/2026) : pour retrouver le texte d'origine, il suffit de le retaper dans la fenêtre « Changer le message ». Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
 
+- **Réglages : message SMS en entier, boutons alignés (Danny, 30/11/2026)** : le message SMS et celui de la bibliothèque s’affichent en entier (plus de barre de défilement) ; le bouton « Modifier » du Message SMS est à la même hauteur que le bouton « Modifier » de la bibliothèque (boutons placés en bas de chaque encart, y compris dans la rangée du bas).
+
 - **Réglages : largeurs de la rangée du haut (Danny, 30/11/2026)** : « Message SMS » occupe la moitié de la largeur (6 colonnes sur 12, au lieu de 4) et « Bibliothèque de messages prédéfinis » l’autre moitié (6 colonnes, au lieu de 8).
 
 - **Réglages : Message SMS encore moins haut (Danny, 30/11/2026)** : la zone de texte du message SMS (et celle de la bibliothèque, qui partage la même rangée) est limitée à 110 px ; au-delà, une barre de défilement apparaît dans la zone. La rangée du haut passe d’environ 346 px à 278 px sur un écran de 780 px de haut.
