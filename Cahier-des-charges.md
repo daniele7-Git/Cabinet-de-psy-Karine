@@ -282,6 +282,8 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 ### Texte du SMS
 **Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Il n'y a **pas** de bouton « Rétablir le message d'origine » (supprimé à la demande de Danny, le 29/11/2026) : pour retrouver le texte d'origine, il suffit de le retaper dans la fenêtre « Changer le message ». Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
 
+- **Verrouillage de compte : texte (Danny, 30/11/2026)** : « Le compte se verrouille après 30 minutes sans activité (par défaut). Vous pouvez choisir une autre durée ci-dessous. » (la durée et la mention « (par défaut) » suivent le choix enregistré).
+
 - **Réglages sur écran peu haut (Danny, 30/11/2026)** : grille à 12 colonnes. En haut : Message SMS (4 colonnes, donc plus large et moins haut) et Bibliothèque de messages (8 colonnes). En bas : Mot de passe, Verrouillage de compte, Transfert, Sauvegardes (3 colonnes chacun). Vérifié sans défilement ni texte coupé pour des écrans de 780 px et 900 px de haut, la rangée du bas descendant jusqu’au trait doré du bas.
 
 - **Réglages : Message SMS moins haut (Danny, 30/11/2026)** : la rangée du haut prend la hauteur de son contenu (le message SMS s’affiche en entier, sans barre de défilement) et la rangée du bas prend tout le reste, jusqu’au trait doré du bas (842 px).
