@@ -31,7 +31,7 @@ export async function rendre(ctx) {
       h('td', { class: 'c' }, bouton));
   });
   const tableau = h('table', { class: 'tab tab-patients' },
-    h('thead', {}, h('tr', {}, h('th', { texte: 'Nom' }), h('th', { texte: 'Prénom' }), h('th', { texte: 'Téléphone' }), h('th', { texte: 'E-mail' }), h('th', { class: 'c', texte: 'Dossier patient' }), h('th', { class: 'c', texte: 'Action' }))),
+    h('thead', {}, h('tr', {}, h('th', { texte: 'Nom' }), h('th', { texte: 'Prénom' }), h('th', { texte: 'Téléphone' }), h('th', { texte: 'E-mail' }), h('th', { class: 'c', texte: 'Dossier patient' }), h('th', { class: 'c', texte: 'Archiver' }))),
     h('tbody', {}, lignes.length ? lignes : h('tr', {}, h('td', { colspan: 6, class: 'vide-message', texte: archives ? 'Aucun patient archivé.' : 'Aucun patient trouvé.' }))));
 
   return page({
