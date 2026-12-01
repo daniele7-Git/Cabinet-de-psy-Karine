@@ -1,7 +1,6 @@
-import { h } from '../dom.js';
+import { h, s } from '../dom.js';
 import { get, post } from '../api.js';
 import { page, toast } from '../ui.js';
-import { ouvrirModification } from '../rdv.js';
 
 // Décalage par rapport à la semaine en cours, de -4 (4 semaines avant) à +4 (4 semaines après) ; chaque clic sur « Semaine précédente / suivante » avance d'une semaine.
 const LIMITE = 4;
@@ -26,7 +25,7 @@ export async function rendre(ctx) {
       for (const e of (j.etiquettes[heure] || [])) {
         const classe = e.indisponible ? 'indispo' : e.lieu;
         const texte = `${e.nom} ${e.prenom}` + (e.lieu === 'distanciel' ? ' (d)' : '') + (e.indisponible ? ' (Indisponible → SMS)' : '');
-        const b = h('button', { class: 'etiquette-rdv ' + classe, type: 'button', title: texte, on: { click: () => ouvrirModification({ rdvId: e.rdvId, nom: e.nom, prenom: e.prenom, date: j.date, heure, serie: e.serieId || null, statut: e.statut, surChange: ctx.rafraichir }) } }, texte);
+        const b = h('button', { class: 'etiquette-rdv ' + classe, type: 'button', title: texte, 'aria-label': texte + ' : glisser pour déplacer ou jeter à la corbeille' }, texte);
         b.draggable = true; // glisser-déposer : tenir le clic, puis déposer sur un autre créneau
         b.addEventListener('dragstart', (ev) => { ev.dataTransfer.setData('text/plain', String(e.rdvId)); ev.dataTransfer.effectAllowed = 'move'; b.classList.add('glisse'); });
         b.addEventListener('dragend', () => b.classList.remove('glisse'));
@@ -61,9 +60,23 @@ export async function rendre(ctx) {
     h('span', {}, h('i', { class: 'pastille-couleur', style: { background: 'repeating-linear-gradient(135deg,#e6e6e2 0 3px,#fff 3px 6px)' } }), 'Vacances (zone C)'),
     h('span', {}, h('i', { class: 'pastille-couleur', style: { background: 'var(--ferie)' } }), 'Jour férié'));
 
+  // Corbeille (en bas à droite) : on y glisse un rendez-vous pour le supprimer ; la séance annulée est gardée en mémoire.
+  const corbeille = h('div', { class: 'corbeille', role: 'button', 'aria-label': 'Corbeille : déposer un rendez-vous pour le supprimer', title: 'Glissez un rendez-vous ici pour le supprimer' },
+    s('svg', { viewBox: '0 0 24 24', width: 30, height: 30, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' },
+      s('path', { d: 'M4 7h16' }), s('path', { d: 'M9 7V4h6v3' }), s('path', { d: 'M6 7l1 13h10l1-13' }), s('path', { d: 'M10 11v6M14 11v6' })));
+  corbeille.addEventListener('dragover', (ev) => { ev.preventDefault(); ev.dataTransfer.dropEffect = 'move'; corbeille.classList.add('depot'); });
+  corbeille.addEventListener('dragleave', () => corbeille.classList.remove('depot'));
+  corbeille.addEventListener('drop', async (ev) => {
+    ev.preventDefault(); corbeille.classList.remove('depot');
+    const rdvId = Number(ev.dataTransfer.getData('text/plain'));
+    if (!rdvId) return;
+    try { await post('/api/rdv/' + rdvId + '/annuler'); toast('Rendez-vous supprimé (séance annulée gardée en mémoire)'); } catch (err) { toast(err.message, true); }
+    ctx.rafraichir();
+  });
+
   return page({
     titre: A.titre, icone: 'agenda', sousTitre: A.sousTitre,
     contenu: [nav, h('div', { class: 'cadre-tableau' }, grille)],
-    bas: legende
+    bas: h('div', { class: 'bas-agenda' }, legende, corbeille)
   });
 }
