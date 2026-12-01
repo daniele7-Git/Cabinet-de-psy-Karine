@@ -20,7 +20,7 @@ export async function carteNotifications() {
 
   function dessiner() {
     menuMsg.replaceChildren(...N.categories.map(c => h('optgroup', { label: c.titre },
-      c.messages.map(m => h('option', { value: m.id, texte: m.titre + (m.modifie ? ' (modifié)' : '') })))));
+      c.messages.map(m => h('option', { value: m.id, texte: m.titre })))));
     menuMsg.value = msgId;
     apercuMsg.textContent = courant().texte;
   }
