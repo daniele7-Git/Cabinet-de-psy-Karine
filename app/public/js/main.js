@@ -11,7 +11,8 @@ const PAGES = {
   patients: () => import('./pages/patients.js'),
   comptabilite: () => import('./pages/comptabilite.js'),
   retrospective: () => import('./pages/retrospective.js'),
-  reglages: () => import('./pages/reglages.js')
+  reglages: () => import('./pages/reglages.js'),
+  messages: () => import('./pages/messages.js')
 };
 const racine = document.getElementById('app');
 let etat = null;
@@ -35,7 +36,7 @@ export async function afficher(conserverDefilement = true) {
     const contexte = { etat, rafraichir: () => afficher(true), aller: (hash) => { location.hash = hash; } };
     const noeud = await module.rendre(contexte);
     if (moi !== jeton) return;
-    const m = menu(id === 'reglages' ? '' : id, etat);
+    const m = menu(id === 'reglages' || id === 'messages' ? '' : id, etat);
     monter(racine, h('div', { class: 'coque' }, m, noeud));
     m.querySelector('#bouton-verrouiller').addEventListener('click', verrouiller);
     [...racine.querySelectorAll('.cadre-tableau, .graphiques, .reglages-grille')].forEach((e, i) => { if (defil[i]) e.scrollTop = defil[i]; });

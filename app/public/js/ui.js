@@ -39,7 +39,7 @@ export function menu(actif, { demo }) {
     h('div', { class: 'trait-dore trait-haut' }),
     h('nav', { 'aria-label': 'Menu principal' }, PAGES.map(([id, libelle, ico]) => h('a', { href: '#/' + id, class: id === actif ? 'actif' : '', 'aria-current': id === actif ? 'page' : null }, icone(ico), libelle))),
     h('div', { class: 'trait-dore trait-bas' }),
-    h('div', { class: 'menu-messages', texte: 'Messages' }),
+    h('a', { class: 'menu-messages', href: '#/messages', texte: '« Messages »' }),
     h('div', { class: 'menu-bas' },
       demo ? h('div', { class: 'proto', texte: 'Mode démonstration · données fictives' }) : null,
       h('div', { class: 'menu-liens' },

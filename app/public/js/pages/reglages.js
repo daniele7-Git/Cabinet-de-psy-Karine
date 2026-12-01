@@ -1,7 +1,6 @@
 import { h } from '../dom.js';
 import { get, post } from '../api.js';
 import { page, toast, fenetre, confirmer } from '../ui.js';
-import { carteNotifications } from '../notifications.js';
 
 function telecharger(nom, contenu) {
   const url = URL.createObjectURL(new Blob([contenu], { type: 'application/octet-stream' }));
@@ -21,7 +20,7 @@ function libelleDuree(m) { return m === 60 ? '1 heure' : m + ' minutes'; }
 function texteVerrouillage(ms) { const m = Math.round(ms / 60000); return 'Le compte se verrouille après ' + libelleDuree(m) + ' sans activité. Vous pouvez sélectionner une autre durée ci-dessous.'; }
 
 export async function rendre(ctx) {
-  const [B, SMS] = await Promise.all([get('/api/sauvegardes'), get('/api/reglages/sms')]);
+  const B = await get('/api/sauvegardes');
 
   // ----- Sauvegardes -----
   const blocSauv = h('section', { class: 'carte bloc-reglage' },
@@ -38,32 +37,6 @@ export async function rendre(ctx) {
       const msg = h('div', { class: 'msg-erreur', role: 'alert' });
       fenetre({ titre: 'Exporter les données', corps: [h('p', { texte: 'Choisissez un mot de passe d\'export (8 caractères minimum). Notez-le : il sera demandé pour restaurer.' }), h('div', { class: 'champ' }, h('label', { for: 'mdp-export', texte: 'Mot de passe d\'export' }), mdp), msg],
         boutons: (fermer) => [h('button', { class: 'btn annuler', type: 'button', texte: 'Annuler', on: { click: fermer } }), h('button', { class: 'btn vert', type: 'button', texte: 'Exporter', on: { click: async () => { try { const r = await post('/api/export', { motDePasseExport: mdp.value }); telecharger(r.nom, r.contenu); fermer(); toast('Fichier d\'export téléchargé'); } catch (e) { msg.textContent = e.message; } } } })] });
-    } } })));
-
-  // ----- Message SMS (envoyé quand un patient est « Indisponible → SMS ») -----
-  const texteSms = h('div', { class: 'sms-bloc', id: 'texte-sms', texte: SMS.message });
-  const blocSms = h('section', { class: 'carte bloc-reglage' },
-    h('h2', { texte: 'Message SMS' }),
-    h('p', { texte: 'Contenu du message d\'une consultation cochée « Indisponible → SMS ».' }),
-    texteSms,
-    h('div', { class: 'rang' }, h('button', { class: 'btn vert petit', type: 'button', texte: 'Modifier', on: { click: () => {
-      const zone = h('textarea', { class: 'entree', id: 'sms-message', rows: 9, maxlength: 600, style: { height: '220px', resize: 'vertical', lineHeight: '1.45' } });
-      zone.value = texteSms.textContent;
-      const compteur = h('div', { class: 'info-semaine', role: 'status' });
-      const maj = () => { compteur.textContent = `${zone.value.length} / 600 caractères`; };
-      zone.addEventListener('input', maj); maj();
-      const msg = h('div', { class: 'msg-erreur', role: 'alert' });
-      fenetre({
-        titre: 'Changer le message', classe: 'modif-rdv',
-        corps: [h('div', { class: 'champ' }, h('label', { for: 'sms-message', texte: 'Texte du SMS' }), zone), compteur, msg],
-        boutons: (fermer) => [
-          h('button', { class: 'btn annuler', type: 'button', texte: 'Annuler', on: { click: fermer } }),
-          h('button', { class: 'btn vert', type: 'button', texte: 'Valider', on: { click: async () => {
-            msg.textContent = '';
-            try { const r = await post('/api/reglages/sms', { message: zone.value }); texteSms.textContent = r.message; fermer(); toast('Message enregistré'); } catch (e) { msg.textContent = e.message; }
-          } } })
-        ]
-      });
     } } })));
 
   // ----- Mot de passe -----
@@ -110,10 +83,8 @@ export async function rendre(ctx) {
       h('label', { for: 'duree-verrouillage', texte: 'Verrouillage automatique après' }), choixDuree),
     h('div', { class: 'rang' }, validerDuree));
 
-  const blocNotif = await carteNotifications();
-
   return page({
-    titre: 'Réglages', sousTitre: 'Message SMS, notifications, sauvegardes, transfert, mot de passe et verrouillage',
-    contenu: h('div', { class: 'reglages-grille' }, blocSms, blocSauv, blocExport, blocMdp, blocVerrouillage, blocNotif), bas: null
+    titre: 'Réglages', sousTitre: 'Mot de passe, verrouillage, transfert et sauvegardes',
+    contenu: h('div', { class: 'reglages-grille' }, blocMdp, blocVerrouillage, blocExport, blocSauv), bas: null
   });
 }

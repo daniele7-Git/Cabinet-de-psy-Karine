@@ -1,0 +1,42 @@
+import { h } from '../dom.js';
+import { get, post } from '../api.js';
+import { page, toast, fenetre } from '../ui.js';
+import { carteNotifications } from '../notifications.js';
+
+// Page « Messages » : message SMS (Indisponible → SMS) et bibliothèque de messages prédéfinis (déplacés des Réglages).
+export async function rendre(ctx) {
+  const SMS = await get('/api/reglages/sms');
+
+  // ----- Message SMS (envoyé quand un patient est « Indisponible → SMS ») -----
+  const texteSms = h('div', { class: 'sms-bloc', id: 'texte-sms', texte: SMS.message });
+  const blocSms = h('section', { class: 'carte bloc-reglage' },
+    h('h2', { texte: 'Message SMS' }),
+    h('p', { texte: 'Contenu du message d\'une consultation cochée « Indisponible → SMS ».' }),
+    texteSms,
+    h('div', { class: 'rang' }, h('button', { class: 'btn vert petit', type: 'button', texte: 'Modifier', on: { click: () => {
+      const zone = h('textarea', { class: 'entree', id: 'sms-message', rows: 9, maxlength: 600, style: { height: '220px', resize: 'vertical', lineHeight: '1.45' } });
+      zone.value = texteSms.textContent;
+      const compteur = h('div', { class: 'info-semaine', role: 'status' });
+      const maj = () => { compteur.textContent = `${zone.value.length} / 600 caractères`; };
+      zone.addEventListener('input', maj); maj();
+      const msg = h('div', { class: 'msg-erreur', role: 'alert' });
+      fenetre({
+        titre: 'Changer le message', classe: 'modif-rdv',
+        corps: [h('div', { class: 'champ' }, h('label', { for: 'sms-message', texte: 'Texte du SMS' }), zone), compteur, msg],
+        boutons: (fermer) => [
+          h('button', { class: 'btn annuler', type: 'button', texte: 'Annuler', on: { click: fermer } }),
+          h('button', { class: 'btn vert', type: 'button', texte: 'Valider', on: { click: async () => {
+            msg.textContent = '';
+            try { const r = await post('/api/reglages/sms', { message: zone.value }); texteSms.textContent = r.message; fermer(); toast('Message enregistré'); } catch (e) { msg.textContent = e.message; }
+          } } })
+        ]
+      });
+    } } })));
+
+  const blocNotif = await carteNotifications();
+
+  return page({
+    titre: 'Messages', sousTitre: 'Message SMS et bibliothèque de messages prédéfinis',
+    contenu: h('div', { class: 'reglages-grille messages-grille' }, blocSms, blocNotif), bas: null
+  });
+}

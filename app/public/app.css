@@ -576,3 +576,10 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 
 /* Menu : mot « Messages » en blanc au-dessus du trait doré du bas, à droite (Danny, 01/12/2026) */
 .menu-messages { position: absolute; right: 24px; bottom: calc(var(--bande-basse) + 10px); color: #fff; font: 14px var(--sans); }
+
+/* Page « Messages » (message SMS + bibliothèque, déplacés des Réglages) et Réglages en 2 × 2 (Danny, 01/12/2026) */
+.reglages-grille { grid-template-areas: none; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr 1fr; }
+.reglages-grille > :nth-child(n) { grid-area: auto; }
+.reglages-grille.messages-grille { grid-template-rows: 1fr; }
+.menu-messages { color: #fff; text-decoration: none; cursor: pointer; }
+.menu-messages:hover { text-decoration: underline; }
