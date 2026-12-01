@@ -282,6 +282,8 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 ### Texte du SMS
 **Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Il n'y a **pas** de bouton « Rétablir le message d'origine » (supprimé à la demande de Danny, le 29/11/2026) : pour retrouver le texte d'origine, il suffit de le retaper dans la fenêtre « Changer le message ». Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
 
+- **Patients : bouton « Patients archivés » plus petit (Danny, 01/12/2026)** : le bouton en haut à droite de la page Patients (« Patients archivés » / « Patients actifs ») passe de 44 px à 32 px de haut (texte 13,5 px).
+
 - **Bouton « Annuler » : rouge moins vif (Danny, 01/12/2026)** : le rouge des boutons « Annuler » passe de #FF4F4F à **#d25a55** (rouge corail adouci, texte blanc), dans toutes les fenêtres, y compris les fenêtres de confirmation. Cette valeur remplace celle de l’image fournie plus tôt (« Annuler rouge #FF4F4F »).
 
 - **Ordonnance : bouton « Fermer » (Danny, 01/12/2026)** : dans la fenêtre de l’ordonnance, le bouton « Fermer » est en rouge orangé **#c0583e** (texte blanc), comme le bouton « Fermer » de la fiche.

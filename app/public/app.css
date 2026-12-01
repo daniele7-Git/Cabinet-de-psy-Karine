@@ -558,3 +558,6 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 /* Ordonnance : bouton « Fermer » en #c0583e, texte blanc (Danny, 01/12/2026) */
 .ordonnance-actions .btn.blanc { background: #c0583e; color: #fff; border: 0; }
 .ordonnance-actions .btn.blanc:hover { filter: brightness(1.08); }
+
+/* Patients : bouton « Patients archivés / Patients actifs » plus petit (Danny, 01/12/2026) */
+.entete .actions .btn.blanc { height: 32px; padding: 0 14px; font-size: 13.5px; border-radius: 8px; }
