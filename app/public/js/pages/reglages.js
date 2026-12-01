@@ -34,8 +34,7 @@ export async function rendre(ctx) {
     h('div', { class: 'rang' },
       h('button', { class: 'btn vert petit', type: 'button', texte: 'Valider', on: { click: async () => {
         try { const r = await post('/api/reglages/dossier-sauvegardes', { dossier: champDossier.value }); champDossier.value = r.dossier; toast('Dossier des sauvegardes enregistré'); } catch (e) { toast(e.message, true); }
-      } } }),
-      h('button', { class: 'btn vert petit', type: 'button', texte: 'Sauvegarder maintenant', on: { click: async () => { try { const r = await post('/api/sauvegarde'); toast('Sauvegarde faite : ' + r.fichier); ctx.rafraichir(); } catch (e) { toast(e.message, true); } } } })));
+      } } })));
 
   // ----- Export -----
   const blocExport = h('section', { class: 'carte bloc-reglage' },
