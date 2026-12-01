@@ -583,3 +583,9 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 .reglages-grille.messages-grille { grid-template-rows: 1fr; }
 .menu-messages { color: #fff; text-decoration: none; cursor: pointer; }
 .menu-messages:hover { text-decoration: underline; }
+
+/* Messages : les deux encarts l'un sous l'autre (Danny, 01/12/2026) */
+.reglages-grille.messages-grille { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+@media (max-height: 760px) {
+  .messages-grille .sms-bloc { max-height: 88px; overflow: auto; }
+}
