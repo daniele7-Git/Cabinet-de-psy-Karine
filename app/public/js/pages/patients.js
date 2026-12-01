@@ -21,7 +21,7 @@ export async function rendre(ctx) {
   const icone = () => s('svg', { viewBox: '0 0 26 24', width: 28, height: 26, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, s('path', { d: 'M2 5h8l2 3h12v12H2z' }), s('path', { d: 'M2 10h22' }));
   const lignes = P.patients.map(p => {
     // Colonne « Action » : bouton « Archiver » (ou « Désarchiver » dans la liste des patients archivés).
-    const bouton = h('button', { class: 'btn vert petit', type: 'button', texte: archives ? 'Désarchiver' : 'Archiver', 'aria-label': `${archives ? 'Désarchiver' : 'Archiver'} ${p.nom} ${p.prenom}`, on: { click: async () => {
+    const bouton = h('button', { class: 'btn vert petit btn-archiver', type: 'button', texte: archives ? 'Désarchiver' : 'Archiver', 'aria-label': `${archives ? 'Désarchiver' : 'Archiver'} ${p.nom} ${p.prenom}`, on: { click: async () => {
       if (!archives && !await confirmer('Archiver ce patient ? Son historique est conservé et il pourra être désarchivé.', { oui: 'Archiver' })) return;
       try { await post(`/api/patients/${p.id}/archiver`, { archive: !archives }); toast(archives ? 'Patient désarchivé' : 'Patient archivé'); ctx.rafraichir(); } catch (e) { toast(e.message, true); }
     } } });

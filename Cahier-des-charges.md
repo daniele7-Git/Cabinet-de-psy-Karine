@@ -282,6 +282,8 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 ### Texte du SMS
 **Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Il n'y a **pas** de bouton « Rétablir le message d'origine » (supprimé à la demande de Danny, le 29/11/2026) : pour retrouver le texte d'origine, il suffit de le retaper dans la fenêtre « Changer le message ». Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
 
+- **Patients : couleur du bouton Archiver (Danny, 01/12/2026)** : les boutons « Archiver » / « Désarchiver » du tableau Patients prennent le vert foncé **#587a45** (couleur de l’échantillon fourni, identique à l’ancien vert des boutons), avec un texte blanc. Les autres boutons verts de l’application restent en #dfe9d3.
+
 - **Fiche : boutons Enregistrer / Fermer plus petits, nouveau bleu (Danny, 01/12/2026)** : les boutons « Enregistrer » et « Fermer » en haut à droite de la fiche passent de 44 px à 32 px de haut (texte 13,5 px). Le bleu d’« Enregistrer » passe de #215e99 à **#4a7bab**, un bleu acier moins prononcé mais pas pastel (texte blanc, contraste conservé).
 
 - **Agenda : couleur des patients « Au cabinet » (Danny, 01/12/2026)** : le fond des étiquettes des rendez-vous au cabinet passe de #dfe9d3 à **#b2e4aa** (vert relevé sur l’échantillon fourni) ; la pastille « Au cabinet » de la légende suit. Les rendez-vous « À distance » (bleu) et « Indisponible » (gris) ne changent pas. Les boutons verts gardent #dfe9d3.
