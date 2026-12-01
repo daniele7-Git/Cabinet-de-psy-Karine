@@ -29,7 +29,7 @@ function remplirDemo(db, aujourdhui) {
   passes.forEach((r, i) => {
     if (i % 17 === 5) { M.appliquerStatut(db, r.id, 'presence', 'indisponible'); return; }
     M.appliquerStatut(db, r.id, 'presence', r.lieuPrevu);
-    M.appliquerStatut(db, r.id, 'paiement', i % 7 === 3 ? 'sus' : 'regle');
+    try { M.appliquerStatut(db, r.id, 'paiement', i % 7 === 3 ? 'sus' : 'regle'); } catch (e) { if (e.code !== 'VERROU') throw e; } // séance déjà « En sus » d'office (dette antérieure)
   });
 }
 

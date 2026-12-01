@@ -63,6 +63,7 @@ function consultationsDuJour(db, date) {
       presence: r.presence, paiement: M.paiementAffiche(db, r),
       lieuPrevu: M.lieuAffiche(db, r, periodes(db)),
       solde: seances > 0 ? seances : null,
+      paiementVerrouille: M.paiementVerrouille(db, r),
       etoiles: M.creancesAnterieures(db, p.id, r.date) + (reporteSemaine(db, D.lundiDe(D.ajouterJours(r.date, -7))).includes(p.id) ? 1 : 0),
       telephone: p.tel
     };

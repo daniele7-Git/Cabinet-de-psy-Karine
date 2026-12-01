@@ -217,6 +217,8 @@ function soldeEnSeances(db, patientId) {
 function creancesAnterieures(db, patientId, date) {
   return db.rdvs.filter(r => r.patientId === patientId && r.date < date && dueDuRdv(db, r) > 0).length;
 }
+// Séance obligatoirement « En sus » (le patient devait déjà des séances) : modifiable seulement une fois le solde soldé.
+function paiementVerrouille(db, r) { return r.verrouSus === true && !r.annule && soldePatientEuros(db, r.patientId) > 0; }
 function honoree(r) { return r.presence === 'cabinet' || r.presence === 'distanciel'; }
 
 function retirerPaiements(db, rdvId) { db.paiements = db.paiements.filter(x => x.rdvId !== rdvId); }
@@ -233,11 +235,21 @@ function appliquerStatut(db, rdvId, champ, valeur) {
       r.paiement = null; retirerPaiements(db, r.id);
     }
     r.presence = valeur;
-    if (valeur === 'cabinet' || valeur === 'distanciel') { if (!r.tarif) r.tarif = p.tarif; }
+    if (!honoree(r)) r.verrouSus = false;
+    if (valeur === 'cabinet' || valeur === 'distanciel') {
+      if (!r.tarif) r.tarif = p.tarif;
+      // Tant que le patient doit des séances, la séance honorée est obligatoirement « En sus » et verrouillée.
+      if (!r.paiement || r.paiement === 'regle' || r.verrouSus) {
+        if (soldePatientEuros(db, p.id) - dueDuRdv(db, r) > 0) {
+          retirerPaiements(db, r.id); r.paiement = 'sus'; r.tarif = p.tarif; r.verrouSus = true;
+        }
+      }
+    }
     return r;
   }
   if (champ === 'paiement') {
     if (![null, 'regle', 'sus'].includes(valeur)) throw ERREUR('VALEUR', 'Statut de paiement inconnu');
+    if (valeur !== 'sus' && paiementVerrouille(db, r)) throw ERREUR('VERROU', "Ce patient a un solde à régler : cette séance reste « En sus » tant que son solde n'est pas soldé (règlement en Comptabilité).");
     if (valeur !== null && !honoree(r)) throw ERREUR('PRESENCE', 'Cochez d\'abord « Au cabinet » ou « En distanciel »');
     if (valeur === paiementAffiche(db, r)) return r;
     const reglements = paiementsDuRdv(db, r.id).filter(x => x.source === 'comptabilite');
@@ -279,7 +291,7 @@ function supprimerReglement(db, reglementId) {
 }
 
 module.exports = {
-  CODES_JOURS, FREQUENCES, DUREE_SEANCE, nouvelleBase, arrondi2, codeJour, comparerPatients,
+  CODES_JOURS, FREQUENCES, DUREE_SEANCE, nouvelleBase, arrondi2, paiementVerrouille, codeJour, comparerPatients,
   cleSecuValide, telephoneNormalise, validerPatient, trouverPatient, creerPatient, modifierPatient, archiverPatient,
   trouverRdv, ajouterRdv, prolongerSeries, annulerRdv, annulerSerie, deplacerRdv, visibleAgenda, lieuAffiche,
   paiementsDuRdv, payeDuRdv, dueDuRdv, paiementAffiche, soldePatientEuros, soldeEnSeances, creancesAnterieures, honoree,

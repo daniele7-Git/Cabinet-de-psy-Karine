@@ -76,8 +76,8 @@ export async function rendre(ctx) {
       h('td', { class: 'c' }, rond(l, 'presence', 'cabinet', 'Au cabinet', indispo)),
       h('td', { class: 'c' }, rond(l, 'presence', 'distanciel', 'En distanciel', indispo)),
       h('td', { class: 'c' }, rond(l, 'presence', 'indisponible', 'Indisponible → SMS', false)),
-      h('td', { class: 'c' }, rond(l, 'paiement', 'regle', 'Réglé', !honore)),
-      h('td', { class: 'c' }, rond(l, 'paiement', 'sus', 'En sus', !honore)),
+      h('td', { class: 'c' }, rond(l, 'paiement', 'regle', 'Réglé', !honore || l.paiementVerrouille)),
+      h('td', { class: 'c' }, rond(l, 'paiement', 'sus', 'En sus', !honore || l.paiementVerrouille)),
       h('td', { class: 'c', texte: l.solde ? decimal2(l.solde) : '' }),
       h('td', { class: 'c' }, h('button', { class: 'btn lien', type: 'button', title: 'Ouvrir la fiche médicale', 'aria-label': `Dossier de ${l.nom} ${l.prenom}`, on: { click: () => ouvrirFiche({ id: l.patientId, surEnregistre: ctx.rafraichir }) } }, iconeDossier())),
       h('td', { class: 'c' }, h('button', { class: 'btn lien', type: 'button', title: 'Ordonnance', 'aria-label': `Ordonnance de ${l.nom} ${l.prenom}`, on: { click: () => ouvrirOrdonnance(l.patientId) } }, iconeCaducee())));

@@ -383,3 +383,19 @@ test('notifications : liste, modification, retour au texte d\'origine, refus', a
     assert.strictEqual((await client.appel('POST', '/api/notifications/inconnu', { texte: 'a' })).statut, 404);
   } finally { await app.arreter(); }
 });
+
+test('séance verrouillée « En sus » : refus clair (400) tant que le solde n\'est pas soldé', async () => {
+  const { app, client } = await demarrer();
+  try {
+    await creerCompte(client);
+    const p = await client.appel('POST', '/api/patients', { nom: 'Martin', prenom: 'Luc', tel: '06 12 34 56 78', nss: NSS, mutuelle: 'non', email: '', jours: ['L'], zoneC: false, tarif: 60, frequence: '1 semaine' });
+    const id = p.json.patient.id;
+    const rdv = async (date) => (await client.appel('POST', '/api/rdv', { patientId: id, date, heure: '10:00', lieu: 'cabinet' })).json.rdvId;
+    const a = await rdv('2026-11-23'), b = await rdv('2026-11-30');
+    await client.appel('POST', '/api/statut', { rdvId: a, champ: 'presence', valeur: 'cabinet' });
+    await client.appel('POST', '/api/statut', { rdvId: a, champ: 'paiement', valeur: 'sus' });
+    await client.appel('POST', '/api/statut', { rdvId: b, champ: 'presence', valeur: 'cabinet' });
+    const r = await client.appel('POST', '/api/statut', { rdvId: b, champ: 'paiement', valeur: 'regle' });
+    assert.strictEqual(r.statut, 400); assert.match(r.json.erreur, /reste « En sus »/);
+  } finally { await app.arreter(); }
+});

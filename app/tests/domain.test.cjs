@@ -157,7 +157,7 @@ test('cases de statut : présence puis paiement, règles d’exclusion', () => {
 });
 test('changement de tarif : suivi pour les séances non réglées, gardé pour les séances réglées ou partiellement réglées', () => {
   const db = base(); Dm.creerPatient(db, donnees());
-  const faire = (date, pay) => { const r = Dm.ajouterRdv(db, { patientId: 1, date, heure: '10:00', lieu: 'cabinet' }).rdv; Dm.appliquerStatut(db, r.id, 'presence', 'cabinet'); if (pay) Dm.appliquerStatut(db, r.id, 'paiement', pay); return r; };
+  const faire = (date, pay) => { const r = Dm.ajouterRdv(db, { patientId: 1, date, heure: '10:00', lieu: 'cabinet' }).rdv; Dm.appliquerStatut(db, r.id, 'presence', 'cabinet'); r.verrouSus = false; if (pay) Dm.appliquerStatut(db, r.id, 'paiement', pay); return r; };
   const sus = faire('2026-11-23', 'sus'), regle = faire('2026-11-24', 'regle'), partiel = faire('2026-11-25', 'sus'), sansStatut = faire('2026-11-26', null);
   Dm.enregistrerReglement(db, 1, 10, '2026-11-26'); // règlement partiel sur la plus ancienne (sus, 23/11)
   assert.strictEqual(sus.tarif, 60);
@@ -166,7 +166,7 @@ test('changement de tarif : suivi pour les séances non réglées, gardé pour l
   assert.strictEqual(sus.tarif, 60);     // règlement partiel : garde son tarif
   assert.strictEqual(partiel.tarif, 70); // en sus sans règlement : suit le tarif de la fiche
   assert.strictEqual(sansStatut.tarif, 70);
-  assert.strictEqual(Dm.soldeEnSeances(db, 1), Dm.arrondi2((50 + 70) / 70));
+  assert.strictEqual(Dm.soldeEnSeances(db, 1), Dm.arrondi2((50 + 70 + 70) / 70)); // la 4e séance, honorée avec une dette, est « En sus » d'office
 });
 test('règlement : plus ancienne séance d’abord, paiement partiel, solde en séances', () => {
   const db = base(); Dm.creerPatient(db, donnees());
@@ -229,4 +229,24 @@ test('un patient archivé ne reçoit plus de nouvelles séances de série', () =
   Dm.archiverPatient(db, 1, false);
   Dm.prolongerSeries(db, '2027-06-01');
   assert.ok(db.rdvs.length > n);
+});
+
+test('dette : la séance honorée est obligatoirement « En sus » et verrouillée tant que le solde n\'est pas soldé', () => {
+  const db = base(); Dm.creerPatient(db, donnees());
+  const faire = (date) => { const r = Dm.ajouterRdv(db, { patientId: 1, date, heure: '10:00', lieu: 'cabinet' }).rdv; return r; };
+  // Sans dette : le choix reste libre.
+  const a = faire('2026-11-23'); Dm.appliquerStatut(db, a.id, 'presence', 'cabinet'); Dm.appliquerStatut(db, a.id, 'paiement', 'sus');
+  assert.strictEqual(Dm.paiementVerrouille(db, a), false);
+  // Avec une dette : cocher la présence met « En sus » automatiquement, et la case est verrouillée.
+  const b = faire('2026-11-24'); Dm.appliquerStatut(db, b.id, 'presence', 'cabinet');
+  assert.strictEqual(b.paiement, 'sus'); assert.strictEqual(Dm.paiementVerrouille(db, b), true);
+  assert.throws(() => Dm.appliquerStatut(db, b.id, 'paiement', 'regle'), (e) => e.code === 'VERROU');
+  assert.throws(() => Dm.appliquerStatut(db, b.id, 'paiement', null), (e) => e.code === 'VERROU');
+  // En distanciel aussi.
+  const c = faire('2026-11-25'); Dm.appliquerStatut(db, c.id, 'presence', 'distanciel');
+  assert.strictEqual(c.paiement, 'sus'); assert.strictEqual(Dm.paiementVerrouille(db, c), true);
+  // Dette soldée en Comptabilité : plus de verrou.
+  Dm.enregistrerReglement(db, 1, 180, '2026-11-26');
+  assert.strictEqual(Dm.soldePatientEuros(db, 1), 0);
+  assert.strictEqual(Dm.paiementVerrouille(db, b), false);
 });
