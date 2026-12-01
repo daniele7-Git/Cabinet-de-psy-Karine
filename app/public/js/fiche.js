@@ -199,13 +199,7 @@ export async function ouvrirFiche({ id, surEnregistre }) {
   const dern = h('div', {},
     h('div', { class: 'bloc-titre', texte: 'Dernières consultations' }),
     h('div', { class: 'bloc-corps' }, h('div', { class: 'dernieres' }, [0, 1, 2].map(blocDernieres))));
-  const pied = h('div', { class: 'pied-fiche' },
-    idCourant ? h('button', { class: 'btn blanc petit', type: 'button', texte: patient.archive ? 'Désarchiver ce patient' : 'Archiver ce patient', on: { click: async () => {
-      if (!patient.archive && !await confirmer('Archiver ce patient ? Son historique est conservé et il pourra être désarchivé.', { oui: 'Archiver' })) return;
-      try { const r = await post(`/api/patients/${idCourant}/archiver`, { archive: !patient.archive }); patient = r.patient; toast(patient.archive ? 'Patient archivé' : 'Patient désarchivé'); if (surEnregistre) await surEnregistre(patient); modifie = false; f.fermer(); } catch (e) { toast(e.message, true); }
-    } } }) : h('span'),
-    h('span'));
-  const boite = h('div', {}, entete, h('div', { class: 'rangee-haut' }, identite, consultation), h('div', { class: 'rangee-haut rangee-suivi' }, suivi, arrets), dern, pied);
+  const boite = h('div', {}, entete, h('div', { class: 'rangee-haut' }, identite, consultation), h('div', { class: 'rangee-haut rangee-suivi' }, suivi, arrets), dern);
   const f = fenetre({ titre: null, classe: 'fiche', corps: boite, fermable: false });
   f.voile.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); fermerAvecControle(); } });
   return f;

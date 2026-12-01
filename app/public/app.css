@@ -510,3 +510,10 @@ table.tab-patients td:is(:nth-child(1), :nth-child(2), :nth-child(3), :nth-child
 
 /* Ordonnance : traitements encore plus à droite (Danny, 01/12/2026) */
 .ordonnance .o-traitements { left: 52mm; right: 20mm; }
+
+/* Patients : colonnes « Archiver » (case à cocher) et « Enregistrer » (Danny, 01/12/2026) */
+.tab-patients th:nth-child(5) { width: 130px; }
+.tab-patients th:nth-child(6) { width: 90px; }
+.tab-patients th:nth-child(7) { width: 130px; }
+table.tab-patients th:is(:nth-child(5), :nth-child(6)), table.tab-patients td:is(:nth-child(5), :nth-child(6)) { border-right: 1px solid var(--bord); }
+.tab-patients td .btn.petit { height: 28px; font-size: 12.5px; padding: 0 12px; }

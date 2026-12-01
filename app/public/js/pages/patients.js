@@ -1,5 +1,5 @@
 import { h, s } from '../dom.js';
-import { get } from '../api.js';
+import { get, post } from '../api.js';
 import { page, toast } from '../ui.js';
 import { ouvrirFiche } from '../fiche.js';
 
@@ -19,12 +19,22 @@ export async function rendre(ctx) {
     LETTRES.map(l => h('button', { class: 'pastille ronde' + (lettre === l ? ' actif' : ''), type: 'button', texte: l, 'aria-pressed': String(lettre === l), on: { click: () => { lettre = l; ctx.rafraichir(); } } })));
 
   const icone = () => s('svg', { viewBox: '0 0 26 24', width: 28, height: 26, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, s('path', { d: 'M2 5h8l2 3h12v12H2z' }), s('path', { d: 'M2 10h22' }));
-  const lignes = P.patients.map(p => h('tr', {},
+  const lignes = P.patients.map(p => {
+    // Colonne « Archiver » : case à cocher ; le bouton « Enregistrer » de la ligne applique le choix.
+    const caseArchive = h('input', { type: 'checkbox', class: 'rond', checked: archives, 'aria-label': `Archiver ${p.nom} ${p.prenom}` });
+    const enregistrer = h('button', { class: 'btn vert petit', type: 'button', texte: 'Enregistrer', 'aria-label': `Enregistrer le choix d'archivage de ${p.nom} ${p.prenom}`, on: { click: async () => {
+      if (caseArchive.checked === archives) { toast('Aucun changement pour ' + p.nom + ' ' + p.prenom); return; }
+      try { await post(`/api/patients/${p.id}/archiver`, { archive: caseArchive.checked }); toast(caseArchive.checked ? 'Patient archivé' : 'Patient désarchivé'); ctx.rafraichir(); } catch (e) { toast(e.message, true); }
+    } } });
+    return h('tr', {},
     h('td', { class: 'nom-gras', texte: p.nom }), h('td', { texte: p.prenom }), h('td', { texte: p.tel }), h('td', { texte: p.email }),
-    h('td', { class: 'c' }, h('button', { class: 'btn lien', type: 'button', title: 'Ouvrir la fiche médicale', 'aria-label': `Dossier de ${p.nom} ${p.prenom}`, on: { click: () => ouvrirFiche({ id: p.id, surEnregistre: ctx.rafraichir }) } }, icone()))));
+    h('td', { class: 'c' }, h('button', { class: 'btn lien', type: 'button', title: 'Ouvrir la fiche médicale', 'aria-label': `Dossier de ${p.nom} ${p.prenom}`, on: { click: () => ouvrirFiche({ id: p.id, surEnregistre: ctx.rafraichir }) } }, icone())),
+      h('td', { class: 'c' }, caseArchive),
+      h('td', { class: 'c' }, enregistrer));
+  });
   const tableau = h('table', { class: 'tab tab-patients' },
-    h('thead', {}, h('tr', {}, h('th', { texte: 'Nom' }), h('th', { texte: 'Prénom' }), h('th', { texte: 'Téléphone' }), h('th', { texte: 'E-mail' }), h('th', { class: 'c', texte: 'Dossier patient' }))),
-    h('tbody', {}, lignes.length ? lignes : h('tr', {}, h('td', { colspan: 5, class: 'vide-message', texte: archives ? 'Aucun patient archivé.' : 'Aucun patient trouvé.' }))));
+    h('thead', {}, h('tr', {}, h('th', { texte: 'Nom' }), h('th', { texte: 'Prénom' }), h('th', { texte: 'Téléphone' }), h('th', { texte: 'E-mail' }), h('th', { class: 'c', texte: 'Dossier patient' }), h('th', { class: 'c', texte: 'Archiver' }), h('th', { class: 'c', texte: 'Enregistrer' }))),
+    h('tbody', {}, lignes.length ? lignes : h('tr', {}, h('td', { colspan: 7, class: 'vide-message', texte: archives ? 'Aucun patient archivé.' : 'Aucun patient trouvé.' }))));
 
   return page({
     titre: archives ? 'Patients archivés' : 'Patients', icone: 'personne',
