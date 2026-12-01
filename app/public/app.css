@@ -2,7 +2,7 @@
 :root {
   --nuit: #0f3556;
   --nuit-2: #143a5c;
-  --bleu-enregistrer: #215e99; /* bouton « Enregistrer » */
+  --bleu-enregistrer: #4a7bab; /* bouton « Enregistrer » */
   --rouge-annuler: #ff4f4f; /* boutons « Annuler » */
   --sauge: #587a45;
   --sauge-fonce: #4d6b3c;
@@ -539,3 +539,7 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 .btn.vert, .carte-connexion .btn-connexion { background: var(--vert-cta); color: var(--nuit); box-shadow: inset 0 0 0 1px #c6d6b6; }
 .btn.vert:hover, .carte-connexion .btn-connexion:hover { filter: brightness(.97); }
 .btn.vert:disabled { opacity: .6; }
+
+/* Fiche : boutons Enregistrer / Fermer plus petits ; bleu #4a7bab, moins prononcé mais pas pastel (Danny, 01/12/2026) */
+.fiche .boutons-fiche { gap: 8px; top: 24px; }
+.fiche .boutons-fiche .btn { height: 32px; padding: 0 14px; font-size: 13.5px; border-radius: 8px; }
