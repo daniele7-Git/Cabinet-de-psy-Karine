@@ -573,3 +573,6 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 
 /* Connexion : encart blanc avec contour, comme la maquette (Danny, 01/12/2026) */
 .connexion .scene .carte-connexion { background: #fff; border: 1px solid #d9d6cb; border-radius: 18px; box-shadow: 0 2px 10px rgba(15, 53, 86, .08); }
+
+/* Menu : mot « Messages » en blanc au-dessus du trait doré du bas, à droite (Danny, 01/12/2026) */
+.menu-messages { position: absolute; right: 24px; bottom: calc(var(--bande-basse) + 10px); color: #fff; font: 14px var(--sans); }

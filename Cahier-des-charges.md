@@ -282,6 +282,8 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 ### Texte du SMS
 **Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Il n'y a **pas** de bouton « Rétablir le message d'origine » (supprimé à la demande de Danny, le 29/11/2026) : pour retrouver le texte d'origine, il suffit de le retaper dans la fenêtre « Changer le message ». Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
 
+- **Menu : mot « Messages » (Danny, 01/12/2026)** : le mot « Messages » est écrit en blanc dans la colonne de gauche, juste au-dessus du trait doré du bas, aligné à droite (à la verticale de « Se déconnecter »). Pour l’instant c’est un simple texte, sans action. Point 13.34 : doit-il devenir un lien (par exemple vers la bibliothèque de messages des Réglages, ou une future page Messages) ?
+
 - **Menu : « Se déconnecter » (Danny, 01/12/2026)** : en bas à droite du menu de gauche, le lien « Verrouiller » s’appelle maintenant « Se déconnecter ». Son fonctionnement ne change pas : il verrouille la session et ramène à la page de connexion.
 
 - **Connexion : encart blanc avec contour (Danny, 01/12/2026)** : sur la page de connexion, l’encart « Connexion » a un fond blanc, un contour fin gris-beige (#d9d6cb), des angles arrondis (18 px) et une légère ombre, comme sur la maquette fournie.
