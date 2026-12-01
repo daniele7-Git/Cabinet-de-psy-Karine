@@ -188,7 +188,7 @@ export async function ouvrirFiche({ id, surEnregistre }) {
       pathos.map((p, i) => champ('patho' + i, 'Pathologie ' + (i + 1), p)),
       traitements.slice(0, 3).map((t, i) => champ('trait' + i, 'Traitement ' + (i + 1), t)),
       champ('trait3', 'Traitement 4', traitements[3]),
-      h('div', { class: 'champ' }, h('label', { for: 'f-notes', texte: 'Notes' }), notes),
+      h('div', { class: 'champ' }, h('label', { for: 'f-notes', texte: 'Autres' }), notes),
       BTN_ORDO)));
   const arrets = h('div', {},
     h('div', { class: 'bloc-titre', texte: 'Arrêts' }),

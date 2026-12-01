@@ -502,3 +502,8 @@ table.tab-patients td:is(:nth-child(1), :nth-child(2), :nth-child(3), :nth-child
 
 /* Fenêtre d'un rendez-vous : question + deux choix (Danny, 01/12/2026) */
 .modif-rdv .question-rdv { margin: 16px 0 8px; font: bold 16px var(--sans); color: var(--nuit); text-align: center; }
+
+/* Ordonnance : traitements et « Autres » en 14 (aperçu à 14 px), décalés vers la droite, précédés d'un grand rond noir (Danny, 01/12/2026) */
+.ordonnance .o-traitements { left: 40mm; right: 25mm; font-size: 14pt; top: calc(108mm - 3 * 1.6 * 14pt); }
+.ordonnance .o-traitements li { position: relative; padding-left: 9mm; }
+.ordonnance .o-traitements li::before { content: "●"; position: absolute; left: 0; top: -0.05em; color: #000; font-size: 1.6em; line-height: 1; }

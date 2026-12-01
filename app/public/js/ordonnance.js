@@ -23,12 +23,26 @@ export async function ouvrirOrdonnance(patientId, { selection } = {}) {
   const textes = p.traitements || [];
   const coches = new Set(selection || textes.map((t, i) => (t.trim() ? i : -1)).filter(i => i >= 0));
   const apercu = h('div', { class: 'ordonnance-apercu' });
+  // « Autres » : texte de la fiche (Suivi thérapeutique) ; s'il est vide, une case permet de l'écrire ici (non enregistré dans la fiche).
+  const autresFiche = (p.notes || '').trim();
+  const saisieAutres = autresFiche ? null : h('textarea', { class: 'entree', rows: 2, placeholder: 'Écrire ici…', 'aria-label': 'Autres : texte libre pour cette ordonnance', style: { height: '56px', resize: 'vertical' } });
+  const caseAutres = h('input', { type: 'checkbox', checked: Boolean(autresFiche), disabled: !autresFiche, on: { change: maj } });
+  if (saisieAutres) saisieAutres.addEventListener('input', () => { const plein = saisieAutres.value.trim() !== ''; caseAutres.disabled = !plein; caseAutres.checked = plein; maj(); });
+  const textAutres = () => autresFiche || (saisieAutres ? saisieAutres.value.trim() : '');
   const cases = [0, 1, 2, 3].map(i => h('label', { class: 'cb' },
     h('input', { type: 'checkbox', checked: coches.has(i), disabled: !textes[i] || !textes[i].trim(), on: { change: maj } }),
     h('span', { class: 'cb-texte' },
       h('span', { class: 'cb-titre', texte: `Traitement n°${i + 1}` }),
       h('span', { class: 'cb-nom', texte: textes[i] && textes[i].trim() ? textes[i].trim() : '(vide)' }))));
-  function lignes() { return textes.map((t, i) => (cases[i].querySelector('input').checked && t.trim() ? t.trim() : null)).filter(Boolean); }
+  const blocAutres = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
+    h('label', { class: 'cb' }, caseAutres,
+      h('span', { class: 'cb-texte' }, h('span', { class: 'cb-titre', texte: 'Autres' }), autresFiche ? h('span', { class: 'cb-nom', texte: autresFiche }) : null)),
+    saisieAutres);
+  function lignes() {
+    const l = textes.map((t, i) => (cases[i].querySelector('input').checked && t.trim() ? t.trim() : null)).filter(Boolean);
+    if (caseAutres.checked && textAutres()) l.push(textAutres());
+    return l;
+  }
   function page() { return construireOrdonnance({ date: etat.reference, nom: p.nom, prenom: p.prenom, lignes: lignes() }); }
   function maj() { apercu.replaceChildren(page()); }
   maj();
@@ -41,8 +55,8 @@ export async function ouvrirOrdonnance(patientId, { selection } = {}) {
     titre: `Ordonnance — ${p.nom} ${p.prenom}`, classe: 'ordonnance-fenetre',
     corps: h('div', { class: 'ordonnance-zone' }, apercu,
       h('div', { class: 'ordonnance-cote' },
-        h('p', { class: 'info-semaine', texte: 'Cochez les traitements à imprimer. Ils sont écrits dans l\'ordre de leur numéro, sans chiffre devant. La signature se fait à la main.' }),
-        h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } }, cases),
+        h('p', { class: 'info-semaine', texte: 'Cochez les traitements et « Autres » à imprimer. Ils sont écrits dans l\'ordre, précédés d\'un rond noir. La signature se fait à la main.' }),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } }, cases, blocAutres),
         actions))
   });
 }
