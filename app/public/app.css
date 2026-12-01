@@ -488,3 +488,6 @@ table.tab-patients td:is(:nth-child(1), :nth-child(2), :nth-child(3), :nth-child
 
 /* Agenda : boutons de navigation désactivés aux limites (±4 semaines) */
 .pastille:disabled { opacity: .45; cursor: default; }
+
+/* Fiche santé : titres des encarts plus petits (Danny, 01/12/2026) */
+.fiche .bloc-titre { font-size: 19px; padding: 5px 20px; letter-spacing: -0.5px; }
