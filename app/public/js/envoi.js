@@ -17,6 +17,7 @@ export function creerEnvoi() {
   const choisis = new Set();
   let tousPatients = null;
   let demande = 0;
+  const ouverts = new Set(); // patients dont le message a déjà été ouvert dans Messages
 
   const aujour = iso(new Date());
   const dateJour = h('input', { class: 'entree', type: 'date', value: aujour, 'aria-label': 'Jour des rendez-vous' });
@@ -39,8 +40,25 @@ export function creerEnvoi() {
   const apercu = h('div', { class: 'sms-bloc', id: 'envoi-apercu' });
   const zoneListe = h('div', { class: 'notif-destinataires' });
   const infoListe = h('p', { class: 'info-semaine' });
-  const copier = h('button', { class: 'btn vert petit', type: 'button', texte: 'Copier le message', on: { click: async () => { try { await navigator.clipboard.writeText(texteFinal()); toast('Message copié'); } catch { toast('Copie impossible : sélectionnez le texte à la main.', true); } } } });
+  const envoyer = h('button', { class: 'btn vert petit', type: 'button', texte: 'Envoyer', on: { click: () => envoyerSuivant() } });
 
+  // Patients à qui envoyer : tous les patients concernés, ou seulement les patients cochés (mode « spécifiques »).
+  const aEnvoyer = () => (mode === 'specifiques' ? destinataires.filter(d => choisis.has(d.id)) : destinataires).filter(d => numeroInternational(d.tel));
+  function ouvrirMessage(d) {
+    const a = h('a', { href: lien(d.tel) }); document.body.append(a); a.click(); a.remove();
+    ouverts.add(d.id); dessinerListe();
+  }
+  // « Envoyer » ouvre, un patient à la fois, son message dans l'application Messages (un message par patient, jamais un message de groupe).
+  function envoyerSuivant() {
+    if (!message) return;
+    const liste = aEnvoyer();
+    if (!liste.length) { toast(mode === 'specifiques' ? 'Cochez au moins un patient.' : 'Aucun patient à qui envoyer.', true); return; }
+    const suivant = liste.find(d => !ouverts.has(d.id));
+    if (!suivant) { toast('Tous les messages ont été ouverts.'); return; }
+    ouvrirMessage(suivant);
+    const restants = liste.filter(d => !ouverts.has(d.id)).length;
+    toast(restants ? `Message ouvert pour ${suivant.nom} ${suivant.prenom} : ${restants} restant${restants > 1 ? 's' : ''}. Cliquez de nouveau sur « Envoyer ».` : `Message ouvert pour ${suivant.nom} ${suivant.prenom} : c'était le dernier.`);
+  }
   const texteFinal = () => message ? remplir(message.texte, champsJetons.map(c => c.entree.value)) : '';
   const lien = (tel) => `sms:${numeroInternational(tel)}&body=${encodeURIComponent(texteFinal())}`;
 
@@ -61,8 +79,8 @@ export function creerEnvoi() {
       const actif = !specifique || choisis.has(d.id);
       const caseP = specifique ? h('input', { type: 'checkbox', checked: choisis.has(d.id), 'aria-label': `Sélectionner ${d.nom} ${d.prenom}`, on: { change: (e) => { if (e.target.checked) choisis.add(d.id); else choisis.delete(d.id); dessinerListe(); } } }) : null;
       return h('div', { class: 'notif-destinataire' },
-        h('label', { class: 'envoi-patient' }, caseP, h('span', { texte: `${d.nom} ${d.prenom}` + (d.detail ? ` (${d.detail})` : '') + (ok ? '' : ' : numéro manquant ou invalide') })),
-        (ok && actif && message) ? h('a', { class: 'btn vert petit', href: lien(d.tel), role: 'button', style: { textDecoration: 'none' }, texte: 'Ouvrir Messages' }) : null);
+        h('label', { class: 'envoi-patient' }, caseP, h('span', { texte: `${d.nom} ${d.prenom}` + (d.detail ? ` (${d.detail})` : '') + (ok ? '' : ' : numéro manquant ou invalide') + (ouverts.has(d.id) ? ' ✓' : '') })),
+        (ok && actif && message) ? h('a', { class: 'btn vert petit', href: lien(d.tel), role: 'button', style: { textDecoration: 'none' }, texte: 'Ouvrir Messages', on: { click: () => { ouverts.add(d.id); setTimeout(dessinerListe, 0); } } }) : null);
     }) : [h('p', { class: 'info-semaine', texte: specifique ? 'Aucun patient.' : 'Aucun patient concerné pour ces dates.' })]));
   }
 
@@ -103,7 +121,7 @@ export function creerEnvoi() {
     options, recherche, zoneJetons,
     h('p', { class: 'info-semaine', texte: 'Message qui sera envoyé :' }), apercu,
     infoListe, zoneListe,
-    h('div', { class: 'rang' }, copier));
+    h('div', { class: 'rang', style: { justifyContent: 'flex-end' } }, envoyer));
 
   function afficher(m) {
     message = m;
@@ -111,7 +129,8 @@ export function creerEnvoi() {
     champsJetons = m ? jetons(m.texte).map((j, i, tous) => ({ jeton: j, entree: h('input', { class: 'entree', type: j.toLowerCase() === 'xx' ? 'number' : 'text', placeholder: libelleJeton(j, i + 1, tous.length), 'aria-label': libelleJeton(j, i + 1, tous.length) }) })) : [];
     champsJetons.forEach(c => c.entree.addEventListener('input', dessinerListe));
     zoneJetons.replaceChildren(...champsJetons.map((c, i) => h('div', { class: 'champ' }, h('label', { texte: libelleJeton(c.jeton, i + 1, champsJetons.length) }), c.entree)));
-    copier.disabled = !m;
+    ouverts.clear();
+    envoyer.disabled = !m;
     charger();
   }
   afficher(null);
