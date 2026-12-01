@@ -657,3 +657,5 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 .bloc-envoi .envoi-entete { display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; margin-bottom: 6px; }
 .bloc-envoi .envoi-entete h2 { margin: 0; white-space: nowrap; }
 .bloc-envoi .envoi-entete select { flex: 1; min-width: 0; max-width: 340px; }
+.bloc-envoi .envoi-tout { margin: 4px 0 2px; font-weight: bold; }
+.bloc-envoi .notif-destinataire { padding: 3px 0; }
