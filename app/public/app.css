@@ -517,3 +517,9 @@ table.tab-patients td:is(:nth-child(1), :nth-child(2), :nth-child(3), :nth-child
 .tab-patients th:nth-child(7) { width: 130px; }
 table.tab-patients th:is(:nth-child(5), :nth-child(6)), table.tab-patients td:is(:nth-child(5), :nth-child(6)) { border-right: 1px solid var(--bord); }
 .tab-patients td .btn.petit { height: 28px; font-size: 12.5px; padding: 0 12px; }
+
+/* Patients : une seule colonne « Action » (bouton Archiver) – la colonne Archiver (case) est supprimée (Danny, 01/12/2026) */
+.tab-patients th:nth-child(6) { width: 130px; }
+.tab-patients th:nth-child(7) { width: auto; }
+table.tab-patients th:nth-child(6), table.tab-patients td:nth-child(6) { border-right: 0; }
+table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-right: 1px solid var(--bord); }
