@@ -2,6 +2,7 @@ import { h } from '../dom.js';
 import { get, post } from '../api.js';
 import { page, toast, fenetre } from '../ui.js';
 import { carteNotifications } from '../notifications.js';
+import { creerEnvoi } from '../envoi.js';
 
 // Page « Messages » : message SMS (Indisponible → SMS) et bibliothèque de messages prédéfinis (déplacés des Réglages).
 export async function rendre(ctx) {
@@ -33,10 +34,11 @@ export async function rendre(ctx) {
       });
     } } })));
 
-  const blocNotif = await carteNotifications();
+  const envoi = creerEnvoi();
+  const blocNotif = await carteNotifications({ surEnvoyer: (message) => envoi.afficher(message) });
 
   return page({
     titre: 'Messages', sousTitre: 'Message SMS et bibliothèque de messages prédéfinis',
-    contenu: h('div', { class: 'reglages-grille messages-grille' }, blocSms, blocNotif), bas: null
+    contenu: h('div', { class: 'reglages-grille messages-grille' }, blocSms, blocNotif, envoi.panneau), bas: null
   });
 }

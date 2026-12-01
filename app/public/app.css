@@ -620,3 +620,31 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 .messages-grille > .bloc-notifications { min-height: 0; }
 .messages-grille .notif-liste { min-height: 0; }
 @media (max-height: 760px) { .messages-grille .sms-bloc { font-size: 13.5px; line-height: 1.2; } .messages-grille .bloc-reglage p { margin: 0 0 2px; } }
+
+/* Messages : encart « Envoyer » à droite de la bibliothèque (Danny, 01/12/2026) */
+.reglages-grille.messages-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.messages-grille > :nth-child(1) { grid-column: 1 / -1; }
+.messages-grille > .bloc-envoi { min-height: 0; overflow: auto; }
+.bloc-envoi .envoi-message { font-weight: bold; color: var(--nuit); margin: 2px 0 6px; }
+.bloc-envoi .envoi-titre-choix { font-weight: bold; margin: 4px 0 4px; color: var(--nuit); }
+.bloc-envoi .envoi-options { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.bloc-envoi .envoi-option { align-items: center; font-weight: normal; font-size: 15px; }
+.bloc-envoi .envoi-texte { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bloc-envoi .envoi-texte .entree { width: 150px; height: 32px; font-size: 14px; }
+.bloc-envoi input[type="search"] { margin-bottom: 8px; height: 34px; }
+.bloc-envoi .envoi-jetons { display: flex; gap: 10px; flex-wrap: wrap; }
+.bloc-envoi .envoi-jetons .champ { flex: 1 1 140px; }
+.bloc-envoi .notif-destinataires { max-height: none; overflow: visible; }
+.bloc-envoi .envoi-patient { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; }
+/* Messages : Message SMS et bibliothèque l'un sous l'autre à gauche, « Envoyer » sur toute la hauteur à droite */
+.messages-grille > :nth-child(1) { grid-column: 1; grid-row: 1; }
+.messages-grille > :nth-child(2) { grid-column: 1; grid-row: 2; }
+.messages-grille > .bloc-envoi { grid-column: 2; grid-row: 1 / span 2; }
+.messages-grille .sms-bloc { font-size: 14px; line-height: 1.25; margin: 4px 0; padding: 6px 10px; }
+.messages-grille .bloc-reglage h2 { font-size: 20px; }
+@media (max-height: 790px) {
+  .messages-grille .bloc-reglage h2 { font-size: 16.5px; }
+  .messages-grille #texte-sms { max-height: 104px; overflow: auto; }
+  .messages-grille .bloc-notifications .champ { margin-bottom: 0; }
+  .messages-grille .sms-bloc { font-size: 13.5px; }
+}
