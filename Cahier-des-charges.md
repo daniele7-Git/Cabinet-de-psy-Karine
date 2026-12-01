@@ -282,6 +282,8 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 ### Texte du SMS
 **Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Il n'y a **pas** de bouton « Rétablir le message d'origine » (supprimé à la demande de Danny, le 29/11/2026) : pour retrouver le texte d'origine, il suffit de le retaper dans la fenêtre « Changer le message ». Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
 
+- **Fiche santé : titre pour les nouveaux patients (Danny, 01/12/2026)** : le titre est « Fiche santé de … » pour tous les patients, y compris un nouveau patient : il affiche « Fiche santé de nouveau patient » puis se complète au fil de la saisie (« Fiche santé de DUPONT Claire »). Remplace la mention « Fiche santé — nouveau patient ».
+
 - **Fiche : couleurs des statuts ; Accueil : heures sans « h » (Danny, 01/12/2026)** : dans « Dernières consultations » de la fiche, le mot « Réglé » est en vert et « En sus » en rouge. Sur l’Accueil, la tuile « Heures de consultation » affiche le nombre seul (par exemple « 1 », plus « 1 h »).
 
 - **Fiche santé : « Antécédent(s) » supprimé, Suivi plus large, Arrêts sur une colonne (Danny, 01/12/2026)** : le champ « Antécédent(s) » n’est plus dans la fiche (la valeur déjà enregistrée pour un patient est conservée en arrière-plan). L’encart « Suivi thérapeutique » est élargi ; l’encart « Arrêts » est réduit à une seule colonne de 215 px (Date du 1er arrêt, Fréquence en jours, Fin des droits en mois, l’un sous l’autre).

@@ -152,8 +152,12 @@ export async function ouvrirFiche({ id, surEnregistre }) {
     modifie = false; f.fermer();
   }
 
+  // Titre « Fiche santé de NOM Prénom », y compris pour un nouveau patient (le nom s'écrit au fil de la saisie).
+  const titreFiche = h('h2', { class: 'titre-fiche' });
+  const majTitre = () => { const n = (nom.value.toUpperCase() + ' ' + prenom.value).trim(); titreFiche.textContent = 'Fiche santé de ' + (n || 'nouveau patient'); };
+  nom.addEventListener('input', majTitre); prenom.addEventListener('input', majTitre); majTitre();
   const entete = h('div', {},
-    h('h2', { class: 'titre-fiche', texte: idCourant ? `Fiche santé de ${patient.nom} ${patient.prenom}` : 'Fiche santé — nouveau patient' }),
+    titreFiche,
     h('p', { class: 'proto', texte: idCourant ? '' : 'Les champs marqués d\'une étoile sont obligatoires.' }),
     h('div', { class: 'boutons-fiche' },
       h('button', { class: 'btn enregistrer', type: 'button', texte: 'Enregistrer', on: { click: enregistrer } }),
