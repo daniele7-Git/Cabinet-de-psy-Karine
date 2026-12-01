@@ -121,7 +121,8 @@ export function creerEnvoi({ surChoix } = {}) {
     h('p', { class: 'envoi-titre-choix', texte: 'À envoyer à :' }),
     options, zoneJetons,
     h('p', { class: 'info-semaine', texte: 'Message qui sera envoyé :' }), apercu,
-    infoListe, barreCoches, zoneListe,
+    infoListe,
+    h('div', { class: 'envoi-encart-patients', role: 'group', 'aria-label': 'Patients' }, barreCoches, zoneListe),
     h('div', { class: 'rang', style: { justifyContent: 'flex-end' } }, envoyer));
 
   function afficher(m, categories) {
