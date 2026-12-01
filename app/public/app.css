@@ -494,3 +494,8 @@ table.tab-patients td:is(:nth-child(1), :nth-child(2), :nth-child(3), :nth-child
 
 /* Accueil : espace entre le chiffre et « RDV » (Danny, 01/12/2026) */
 .contenu-accueil .tuile .rdv { margin-left: 8px; }
+
+/* Agenda : glisser-déposer des rendez-vous (Danny, 01/12/2026) */
+.etiquette-rdv[draggable="true"] { cursor: grab; }
+.etiquette-rdv.glisse { opacity: .45; cursor: grabbing; }
+.grille-agenda .cel.depot { outline: 2px dashed var(--sauge); outline-offset: -2px; background: #eef4ea; }

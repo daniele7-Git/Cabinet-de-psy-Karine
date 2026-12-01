@@ -1,7 +1,7 @@
 import { h } from '../dom.js';
-import { get } from '../api.js';
+import { get, post } from '../api.js';
 import { page, toast } from '../ui.js';
-import { ouvrirRendezVous, ouvrirModification } from '../rdv.js';
+import { ouvrirModification } from '../rdv.js';
 
 // Décalage par rapport à la semaine en cours, de -4 (4 semaines avant) à +4 (4 semaines après) ; chaque clic sur « Semaine précédente / suivante » avance d'une semaine.
 const LIMITE = 4;
@@ -27,8 +27,22 @@ export async function rendre(ctx) {
         const classe = e.indisponible ? 'indispo' : e.lieu;
         const texte = `${e.nom} ${e.prenom}` + (e.lieu === 'distanciel' ? ' (d)' : '') + (e.indisponible ? ' (Indisponible → SMS)' : '');
         const b = h('button', { class: 'etiquette-rdv ' + classe, type: 'button', title: texte, on: { click: () => ouvrirModification({ rdvId: e.rdvId, nom: e.nom, prenom: e.prenom, date: j.date, heure, serie: e.serieId || null, statut: e.statut, surChange: ctx.rafraichir }) } }, texte);
+        b.draggable = true; // glisser-déposer : tenir le clic, puis déposer sur un autre créneau
+        b.addEventListener('dragstart', (ev) => { ev.dataTransfer.setData('text/plain', String(e.rdvId)); ev.dataTransfer.effectAllowed = 'move'; b.classList.add('glisse'); });
+        b.addEventListener('dragend', () => b.classList.remove('glisse'));
         if (e.etoiles > 0) b.append(h('span', { class: 'etoiles', 'aria-label': `${e.etoiles} consultation(s) due(s)`, texte: '✱'.repeat(Math.min(e.etoiles, 5)) }));
         cellule.append(b);
+      }
+      if (existe) {
+        cellule.addEventListener('dragover', (ev) => { ev.preventDefault(); ev.dataTransfer.dropEffect = 'move'; cellule.classList.add('depot'); });
+        cellule.addEventListener('dragleave', () => cellule.classList.remove('depot'));
+        cellule.addEventListener('drop', async (ev) => {
+          ev.preventDefault(); cellule.classList.remove('depot');
+          const rdvId = Number(ev.dataTransfer.getData('text/plain'));
+          if (!rdvId) return;
+          try { await post('/api/rdv/' + rdvId + '/deplacer', { date: j.date, heure }); toast('Rendez-vous déplacé'); } catch (err) { toast(err.message, true); }
+          ctx.rafraichir();
+        });
       }
       grille.append(cellule);
     }
@@ -38,8 +52,7 @@ export async function rendre(ctx) {
     h('div', { style: { display: 'flex', gap: '10px' } },
       h('button', { class: 'pastille' + (decalage < 0 ? ' actif' : ''), type: 'button', 'aria-pressed': String(decalage < 0), disabled: decalage <= -LIMITE, title: decalage <= -LIMITE ? 'Limite : 4 semaines avant la semaine en cours' : null, texte: '‹ Semaine précédente', on: { click: () => { decalage = Math.max(-LIMITE, decalage - 1); ctx.rafraichir(); } } }),
       h('button', { class: 'pastille' + (decalage === 0 ? ' actif' : ''), type: 'button', 'aria-pressed': String(decalage === 0), texte: 'Cette semaine', on: { click: () => { decalage = 0; ctx.rafraichir(); } } }),
-      h('button', { class: 'pastille' + (decalage > 0 ? ' actif' : ''), type: 'button', 'aria-pressed': String(decalage > 0), disabled: decalage >= LIMITE, title: decalage >= LIMITE ? 'Limite : 4 semaines après la semaine en cours' : null, texte: 'Semaine suivante ›', on: { click: () => { decalage = Math.min(LIMITE, decalage + 1); ctx.rafraichir(); } } })),
-    h('button', { class: 'btn vert nette', type: 'button', texte: '+ Rendez-vous', on: { click: () => ouvrirRendezVous({ date: ref, surCree: ctx.rafraichir }) } }));
+      h('button', { class: 'pastille' + (decalage > 0 ? ' actif' : ''), type: 'button', 'aria-pressed': String(decalage > 0), disabled: decalage >= LIMITE, title: decalage >= LIMITE ? 'Limite : 4 semaines après la semaine en cours' : null, texte: 'Semaine suivante ›', on: { click: () => { decalage = Math.min(LIMITE, decalage + 1); ctx.rafraichir(); } } })));
 
   const legende = h('div', { class: 'legende' },
     h('span', {}, h('i', { class: 'pastille-couleur', style: { background: 'var(--cabinet)' } }), 'Au cabinet'),
