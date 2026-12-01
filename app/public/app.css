@@ -561,3 +561,6 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 
 /* Patients : bouton « Patients archivés / Patients actifs » plus petit (Danny, 01/12/2026) */
 .entete .actions .btn.blanc { height: 32px; padding: 0 14px; font-size: 13.5px; border-radius: 8px; }
+
+/* Patients : colonne Prénom assez large pour 15 lettres / caractères (Danny, 01/12/2026) */
+.tab-patients th:nth-child(2) { width: 236px; }
