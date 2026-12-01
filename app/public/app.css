@@ -659,7 +659,7 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 .bloc-envoi .envoi-entete select { flex: 1; min-width: 0; max-width: 340px; }
 .bloc-envoi .envoi-tout { margin: 4px 0 2px; font-weight: bold; }
 .bloc-envoi .notif-destinataire { padding: 3px 0; }
-.bloc-envoi .envoi-texte .entree.envoi-heure { width: 62px; text-align: center; padding-left: 4px; padding-right: 4px; }
+.bloc-envoi .envoi-texte .entree.envoi-heure { width: 74px; padding-left: 8px; padding-right: 4px; }
 
 /* Messages : encart réservé aux noms des patients, avec défilement vertical propre (Danny, 01/12/2026) */
 .bloc-envoi .envoi-encart-patients { flex: 1 1 120px; min-height: 90px; overflow-y: auto; overflow-x: hidden; background: #fff; border: 1px solid var(--bord); border-radius: 10px; padding: 6px 10px; margin: 4px 0 8px; }

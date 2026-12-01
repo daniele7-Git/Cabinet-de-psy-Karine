@@ -24,8 +24,22 @@ export function creerEnvoi({ surChoix } = {}) {
   const dateFin = h('input', { class: 'entree', type: 'date', value: ajouterJours(aujour, 6), 'aria-label': 'Fin de la période' });
 
   // Créneau horaire facultatif (journée) : « de [h]h à [h]h » ; vide = toute la journée.
-  const heureDe = h('input', { class: 'entree envoi-heure', type: 'number', min: 0, max: 23, step: 1, inputmode: 'numeric', placeholder: 'hh', 'aria-label': 'Heure de début (h)' });
-  const heureA = h('input', { class: 'entree envoi-heure', type: 'number', min: 1, max: 24, step: 1, inputmode: 'numeric', placeholder: 'hh', 'aria-label': 'Heure de fin (h)' });
+  // Les heures proposées suivent le planning des consultations : lundi-vendredi de 7h à 22h, samedi de 7h à 12h.
+  const heureDe = h('select', { class: 'entree envoi-heure', 'aria-label': 'Heure de début (h)' });
+  const heureA = h('select', { class: 'entree envoi-heure', 'aria-label': 'Heure de fin (h)' });
+  function majHeures() {
+    const [y, m, j] = (dateJour.value || aujour).split('-').map(Number);
+    const samedi = new Date(Date.UTC(y, m - 1, j)).getUTCDay() === 6;
+    const fin = samedi ? 12 : 22;
+    const garde = (s, ok) => (ok(Number(s.value)) ? s.value : '');
+    const de0 = heureDe.value, a0 = heureA.value;
+    const opt = (v, t) => h('option', { value: String(v), texte: t });
+    const liste = (debut, dernier) => { const l = []; for (let x = debut; x <= dernier; x++) l.push(opt(x, String(x))); return l; };
+    heureDe.replaceChildren(opt('', 'hh'), ...liste(7, fin - 1));
+    heureA.replaceChildren(opt('', 'hh'), ...liste(8, fin));
+    heureDe.value = de0 !== '' && Number(de0) <= fin - 1 ? de0 : '';
+    heureA.value = a0 !== '' && Number(a0) <= fin ? a0 : '';
+  }
   const dansCreneau = (hhmm) => {
     const hh = Number(hhmm.slice(0, 2)); const de = heureDe.value === '' ? 0 : Number(heureDe.value); const a = heureA.value === '' ? 24 : Number(heureA.value);
     return hh >= de && hh < a; // « de 9h à 12h » : rendez-vous commençant de 9h00 à 11h59
@@ -114,7 +128,9 @@ export function creerEnvoi({ surChoix } = {}) {
     if (moi === demande) dessinerListe();
   }
   [dateJour, dateDebut, dateFin].forEach(c => c.addEventListener('change', charger));
-  [heureDe, heureA].forEach(c => c.addEventListener('input', charger));
+  [heureDe, heureA].forEach(c => c.addEventListener('change', charger));
+  dateJour.addEventListener('change', majHeures);
+  majHeures();
 
   const panneau = h('section', { class: 'carte bloc-reglage bloc-envoi', 'aria-label': 'Envoyer le message' },
     enteteEnvoi,
