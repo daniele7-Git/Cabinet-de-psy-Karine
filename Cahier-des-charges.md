@@ -282,6 +282,8 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 ### Texte du SMS
 **Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Il n'y a **pas** de bouton « Rétablir le message d'origine » (supprimé à la demande de Danny, le 29/11/2026) : pour retrouver le texte d'origine, il suffit de le retaper dans la fenêtre « Changer le message ». Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
 
+- **Consultations : taille des boutons de la barre (Danny, 01/12/2026)** : les boutons des jours (Lun 30, Mar 1…) et le bouton « + Consultation » prennent la taille du bouton « + Nouveau patient » : 36 px de haut, texte 14 px, marges de 14 px (avant : 38 px, texte 14,5 à 15 px). La barre d’outils de l’Agenda n’est pas modifiée.
+
 - **Patients : colonne « Dossier » (Danny, 01/12/2026)** : le titre « Dossier patient » devient « Dossier » et la colonne est limitée à la largeur de ce titre (86 px, contre 130 px). La colonne « E-mail » récupère la place (environ 329 px sur un écran de 1600 px).
 
 - **Patients : colonne « Prénom » (Danny, 01/12/2026)** : la colonne « Prénom » est élargie à 236 px, assez pour afficher 15 lettres ou caractères sans coupure, même avec des lettres larges (vérifié avec 15 « M »). Conséquence : la colonne « E-mail » passe à environ 285 px sur un écran de 1600 px.

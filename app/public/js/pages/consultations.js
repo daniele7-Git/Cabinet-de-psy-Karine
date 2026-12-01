@@ -86,7 +86,7 @@ export async function rendre(ctx) {
     h('thead', {}, h('tr', {}, ['HEURE', 'NOM', 'PRÉNOM'].map(t => h('th', { texte: t })), ['Au cabinet', 'En distanciel', 'Indisponible → SMS', 'Réglé', 'En sus', 'Solde', 'Dossier', 'Prescription'].map(t => h('th', { class: 'c', texte: t })))),
     h('tbody', {}, corps.length ? corps : h('tr', {}, h('td', { colspan: 11, class: 'vide-message', texte: 'Aucune consultation ce jour.' }))));
 
-  const boutons = h('div', { class: 'ligne-outils' },
+  const boutons = h('div', { class: 'ligne-outils compact' },
     h('div', { style: { display: 'flex', gap: '10px' }, role: 'group', 'aria-label': 'Jour de la semaine' }, C.boutonsJours.map(b => h('button', { class: 'pastille' + (b.actif ? ' actif' : ''), type: 'button', 'aria-pressed': b.actif ? 'true' : 'false', texte: b.libelle, on: { click: () => { jourAffiche = b.date; ctx.rafraichir(); } } }))),
     h('button', { class: 'btn vert nette', type: 'button', texte: '+ Consultation', on: { click: () => ouvrirRendezVous({ date: C.date, surCree: ctx.rafraichir }) } }));
 

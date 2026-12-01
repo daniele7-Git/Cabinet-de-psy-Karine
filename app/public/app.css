@@ -567,3 +567,6 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 
 /* Patients : colonne « Dossier » limitée à la largeur de son titre (Danny, 01/12/2026) */
 .tab-patients th:nth-child(5) { width: 86px; }
+
+/* Consultations : jours et « + Consultation » à la taille du bouton « + Nouveau patient » (36 px, texte 14 px) (Danny, 01/12/2026) */
+.ligne-outils.compact .pastille, .ligne-outils.compact .btn { height: 36px; padding: 0 14px; font-size: 14px; }
