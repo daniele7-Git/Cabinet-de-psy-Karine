@@ -91,7 +91,12 @@ function modifierPatient(db, id, donnees) {
   const ancien = trouverPatient(db, id);
   const { erreurs, patient } = validerPatient(donnees);
   if (erreurs.length) throw Object.assign(ERREUR('VALIDATION', 'Fiche incomplète ou invalide'), { erreurs });
-  Object.assign(ancien, patient); // l'ancien tarif reste sur les séances déjà tarifées
+  Object.assign(ancien, patient);
+  // Le tarif de la fiche s'applique aussi aux séances déjà faites mais pas encore réglées (aucun règlement, même partiel) ;
+  // les séances réglées gardent le tarif auquel elles ont été payées.
+  for (const r of db.rdvs) {
+    if (r.patientId === ancien.id && r.tarif && r.paiement !== 'regle' && payeDuRdv(db, r) === 0) r.tarif = ancien.tarif;
+  }
   return ancien;
 }
 function archiverPatient(db, id, archive) { const p = trouverPatient(db, id); p.archive = archive === true; return p; }

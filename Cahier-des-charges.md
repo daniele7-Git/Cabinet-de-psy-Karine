@@ -492,7 +492,7 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - Le titre, le sous-titre et les boutons d'en-tête sont au-dessus du trait du haut.
 
 **Règles.**
-- **Tarif :** le tarif du patient s'applique sans exception. Si le tarif change, les séances passées gardent l'ancien tarif.
+- **Tarif :** le tarif du patient s'applique sans exception. Si le tarif change, les séances passées déjà réglées (ou partiellement réglées) gardent l'ancien tarif ; les séances sans aucun règlement prennent le nouveau tarif (Danny, 01/12/2026).
 - **PDF des sommes perçues :** il s'imprime **sans les noms des patients**. Les autres impressions gardent les noms.
 - **Net perçu :** il n'apparaît pas en Comptabilité (absent de la maquette) ; il est affiché dans la Rétrospective.
 - **Méthode d'impression :** fonction « Imprimer » du navigateur, puis « Enregistrer au format PDF », avec une mise en page prévue pour l'impression.
@@ -640,7 +640,7 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **13.23 :** chaque utilisateur a **son propre agenda** (Danny, 27/11/2026). Le lien « Mot de passe oublié ? » de la page de connexion est validé.
 - **13.25 :** la tuile « date du jour » de l'Accueil affiche le **prénom du saint du jour** (par exemple « Saint Albert »), à la place de la mention « Saint du jour » de la maquette (Danny, 28/11/2026).
 - **13.10 (remplacé) :** deux installations séparées, une pour le docteur et une pour Mme Karine LAMBOULEY, avec des données entièrement séparées et des couleurs différentes pour Mme LAMBOULEY (Danny, 27/11/2026). Cela remplace l'idée d'un 2ᵉ compte dans la même installation et la décision 13.23.
-- **13.11 :** les séances passées gardent l'ancien tarif.
+- **13.11 :** les séances passées réglées ou partiellement réglées gardent l'ancien tarif ; celles sans aucun règlement suivent le nouveau tarif de la fiche (Danny, 01/12/2026 : aucun règlement partiel n'ayant été fait, le tarif de la fiche s'applique à toutes ses séances non réglées).
 - **13.12 :** dossier « Cabinet-Sauvegardes » dans Documents ; tout gardé 7 jours, puis 1 sauvegarde par jour pendant 2 ans.
 - **13.14 :** « Indisponible → SMS » n'est pas facturé et compte dans « Consultations annulées ».
 - **13.15 :** la Comptabilité calcule le solde restant. La date d'une séance n'est retirée que lorsque cette séance est **entièrement payée**. Un paiement partiel garde la date de la séance la plus ancienne, avec le solde restant.

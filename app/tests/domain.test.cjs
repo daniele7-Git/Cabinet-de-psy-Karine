@@ -155,15 +155,18 @@ test('cases de statut : présence puis paiement, règles d’exclusion', () => {
   assert.strictEqual(Dm.dueDuRdv(db, db.rdvs[0]), 0);
   assert.throws(() => Dm.appliquerStatut(db, 1, 'paiement', 'sus'), (e) => e.code === 'PRESENCE');
 });
-test('le tarif gardé sur la séance ne change pas quand le tarif du patient change', () => {
+test('changement de tarif : suivi pour les séances non réglées, gardé pour les séances réglées ou partiellement réglées', () => {
   const db = base(); Dm.creerPatient(db, donnees());
-  Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-23', heure: '10:00', lieu: 'cabinet' });
-  Dm.appliquerStatut(db, 1, 'presence', 'cabinet');
+  const faire = (date, pay) => { const r = Dm.ajouterRdv(db, { patientId: 1, date, heure: '10:00', lieu: 'cabinet' }).rdv; Dm.appliquerStatut(db, r.id, 'presence', 'cabinet'); if (pay) Dm.appliquerStatut(db, r.id, 'paiement', pay); return r; };
+  const sus = faire('2026-11-23', 'sus'), regle = faire('2026-11-24', 'regle'), partiel = faire('2026-11-25', 'sus'), sansStatut = faire('2026-11-26', null);
+  Dm.enregistrerReglement(db, 1, 10, '2026-11-26'); // règlement partiel sur la plus ancienne (sus, 23/11)
+  assert.strictEqual(sus.tarif, 60);
   Dm.modifierPatient(db, 1, donnees({ tarif: 70 }));
-  Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-24', heure: '10:00', lieu: 'cabinet' });
-  Dm.appliquerStatut(db, 2, 'presence', 'cabinet');
-  assert.strictEqual(db.rdvs[0].tarif, 60);
-  assert.strictEqual(db.rdvs[1].tarif, 70);
+  assert.strictEqual(regle.tarif, 60);   // réglée : garde son tarif
+  assert.strictEqual(sus.tarif, 60);     // règlement partiel : garde son tarif
+  assert.strictEqual(partiel.tarif, 70); // en sus sans règlement : suit le tarif de la fiche
+  assert.strictEqual(sansStatut.tarif, 70);
+  assert.strictEqual(Dm.soldeEnSeances(db, 1), Dm.arrondi2((50 + 70) / 70));
 });
 test('règlement : plus ancienne séance d’abord, paiement partiel, solde en séances', () => {
   const db = base(); Dm.creerPatient(db, donnees());
