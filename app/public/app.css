@@ -589,3 +589,9 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 @media (max-height: 760px) {
   .messages-grille .sms-bloc { max-height: 88px; overflow: auto; }
 }
+
+/* Messages : les messages s'affichent en entier tant qu'il y a de la place (Danny, 01/12/2026) */
+@media (max-height: 760px) { .messages-grille .sms-bloc { max-height: none; overflow: visible; } }
+.messages-grille #texte-sms { max-height: none; overflow: visible; }
+.messages-grille #notif-apercu { flex: 1; max-height: none; min-height: 70px; overflow: auto; }
+@media (max-height: 760px) { .messages-grille .sms-bloc { margin: 3px 0; padding: 5px 9px; } .messages-grille { gap: 6px; } .messages-grille .rang { padding-top: 2px; } }
