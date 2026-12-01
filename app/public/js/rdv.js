@@ -86,8 +86,8 @@ export async function ouvrirRendezVous({ date, heure, patientId, surCree }) {
   return f;
 }
 
-// Clic sur un rendez-vous : déplacer ou annuler.
-export function ouvrirModification({ rdvId, nom, prenom, date, heure, statut, surChange }) {
+// Étape 2 : « Décaler le RDV » = nouvelle date, puis nouveau créneau libre.
+function ouvrirDecalage({ rdvId, nom, prenom, date, heure, surChange }) {
   const champDate = h('input', { class: 'entree', id: 'dep-date', type: 'date', value: '' });
   const selectHeure = h('select', { class: 'entree', id: 'dep-heure', disabled: true, 'aria-label': 'Nouveau créneau' }, h('option', { value: '', texte: 'Choisissez d\'abord une date' }));
   const info = h('div', { class: 'info-semaine', role: 'status' });
@@ -109,24 +109,18 @@ export function ouvrirModification({ rdvId, nom, prenom, date, heure, statut, su
     } catch (e) { if (moi === demande) msg.textContent = e.message; }
   }
   champDate.addEventListener('change', chargerCreneaux);
-  const bloque = statut !== null && statut !== undefined;
   const f = fenetre({
     titre: `${nom} ${prenom}`, classe: 'modif-rdv',
     corps: [
       h('div', { class: 'modif-resume' }, 'Rendez-vous du ', h('b', { texte: `${date.slice(8)}/${date.slice(5, 7)}/${date.slice(0, 4)}` }), ' à ', h('b', { texte: heure })),
-      bloque
-        ? h('p', { class: 'msg-ok', texte: 'Cette consultation a déjà un statut dans « Consultations du jour » : elle ne peut plus être déplacée ni annulée.' })
-        : h('div', {},
+      h('div', {},
           h('div', { class: 'champ' }, h('label', { for: 'dep-date', texte: 'Nouvelle date' }), champDate),
           h('div', { class: 'champ' }, h('label', { for: 'dep-heure', texte: 'Nouveau créneau' }), selectHeure),
-          info),
+        info),
       msg
     ],
-    boutons: (fermer) => bloque ? [h('button', { class: 'btn', type: 'button', texte: 'Fermer', on: { click: fermer } })] : [
-      h('button', { class: 'btn annuler', type: 'button', texte: 'Annuler', on: { click: async () => {
-        if (!await confirmer('Annuler ce rendez-vous ? Il reste dans l\'historique.', { oui: 'Confirmer' })) return;
-        try { await post(`/api/rdv/${rdvId}/annuler`); fermer(); toast('Rendez-vous annulé'); surChange(); } catch (e) { msg.textContent = e.message; }
-      } } }),
+    boutons: (fermer) => [
+      h('button', { class: 'btn annuler', type: 'button', texte: 'Annuler', on: { click: fermer } }),
       h('button', { class: 'btn vert', type: 'button', texte: 'Valider', on: { click: async () => {
         msg.textContent = '';
         if (!champDate.value) { msg.textContent = 'Choisissez la nouvelle date.'; champDate.focus(); return; }
@@ -136,4 +130,27 @@ export function ouvrirModification({ rdvId, nom, prenom, date, heure, statut, su
     ]
   });
   return f;
+}
+
+// Clic sur un rendez-vous : « Que souhaitez-vous effectuer ? » → supprimer (la séance annulée est gardée en mémoire) ou décaler.
+export function ouvrirModification({ rdvId, nom, prenom, date, heure, statut, surChange }) {
+  const bloque = statut !== null && statut !== undefined;
+  const msg = h('div', { class: 'msg-erreur', role: 'alert' });
+  fenetre({
+    titre: `${nom} ${prenom}`, classe: 'modif-rdv',
+    corps: [
+      h('div', { class: 'modif-resume' }, 'Rendez-vous du ', h('b', { texte: `${date.slice(8)}/${date.slice(5, 7)}/${date.slice(0, 4)}` }), ' à ', h('b', { texte: heure })),
+      bloque
+        ? h('p', { class: 'msg-ok', texte: 'Cette consultation a déjà un statut dans « Consultations du jour » : elle ne peut plus être déplacée ni supprimée.' })
+        : h('p', { class: 'question-rdv', texte: 'Que souhaitez-vous effectuer ?' }),
+      msg
+    ],
+    boutons: (fermer) => bloque ? [h('button', { class: 'btn', type: 'button', texte: 'Fermer', on: { click: fermer } })] : [
+      h('button', { class: 'btn annuler', type: 'button', texte: 'Supprimer le RDV', on: { click: async () => {
+        if (!await confirmer("Supprimer ce rendez-vous ? La séance annulée est gardée en mémoire dans l'historique.", { oui: 'Supprimer' })) return;
+        try { await post(`/api/rdv/${rdvId}/annuler`); fermer(); toast('Rendez-vous supprimé (séance annulée gardée en mémoire)'); surChange(); } catch (e) { msg.textContent = e.message; }
+      } } }),
+      h('button', { class: 'btn vert', type: 'button', texte: 'Décaler le RDV', on: { click: () => { fermer(); ouvrirDecalage({ rdvId, nom, prenom, date, heure, surChange }); } } })
+    ]
+  });
 }

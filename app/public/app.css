@@ -499,3 +499,6 @@ table.tab-patients td:is(:nth-child(1), :nth-child(2), :nth-child(3), :nth-child
 .etiquette-rdv[draggable="true"] { cursor: grab; }
 .etiquette-rdv.glisse { opacity: .45; cursor: grabbing; }
 .grille-agenda .cel.depot { outline: 2px dashed var(--sauge); outline-offset: -2px; background: #eef4ea; }
+
+/* Fenêtre d'un rendez-vous : question + deux choix (Danny, 01/12/2026) */
+.modif-rdv .question-rdv { margin: 16px 0 8px; font: bold 16px var(--sans); color: var(--nuit); text-align: center; }
