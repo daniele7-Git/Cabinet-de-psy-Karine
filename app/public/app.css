@@ -3,7 +3,7 @@
   --nuit: #0f3556;
   --nuit-2: #143a5c;
   --bleu-enregistrer: #4a7bab; /* bouton « Enregistrer » */
-  --rouge-annuler: #ff4f4f; /* boutons « Annuler » */
+  --rouge-annuler: #d25a55; /* boutons « Annuler » */
   --sauge: #587a45;
   --sauge-fonce: #4d6b3c;
   --dore: #b99a4e;
@@ -319,7 +319,7 @@ table.tab-patients td:is(:nth-child(1), :nth-child(2), :nth-child(3), :nth-child
 .confirmation p { margin: 0; font-size: 15px; line-height: 1.5; }
 .confirmation .pied { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
 .confirmation .pied .btn { width: 100%; height: 46px; padding: 0 10px; font: bold 15px var(--sans); letter-spacing: .01em; white-space: normal; line-height: 1.15; }
-.confirmation .pied .btn.annuler { background: #ff4f4f; }
+.confirmation .pied .btn.annuler { background: var(--rouge-annuler); }
 .confirmation .pied .btn:focus-visible { outline: 2px solid #215e99; outline-offset: 2px; }
 .modif-rdv .cb { margin: 4px 0 2px; font-size: 14px; line-height: 1.3; align-items: flex-start; }
 .modif-rdv .cb input { margin-top: 1px; }
