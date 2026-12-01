@@ -43,7 +43,7 @@ export function menu(actif, { demo }) {
       demo ? h('div', { class: 'proto', texte: 'Mode démonstration · données fictives' }) : null,
       h('div', { class: 'menu-liens' },
         h('a', { href: '#/reglages', texte: 'Réglages' }),
-        h('button', { type: 'button', id: 'bouton-verrouiller', texte: 'Verrouiller' }))));
+        h('button', { type: 'button', id: 'bouton-verrouiller', texte: 'Se déconnecter' }))));
 }
 
 // Page standard : en-tête (titre + sous-titre au-dessus du trait doré), contenu, zone basse.

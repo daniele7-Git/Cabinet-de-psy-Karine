@@ -44,7 +44,7 @@ Version 2 — 26 novembre 2026. Réécrite à partir des 8 maquettes (Connexion,
 - **Menu latéral**, sur toutes les pages après connexion :
   - en haut : petit logo (arbre et profils) et la citation *« Aux maux, les mots de la guérison. »*, sous un filet doré ;
   - au milieu, dans l'ordre : Accueil, Agenda, Consultations, Patients, Comptabilité, Rétrospective hebdo. L'élément actif est sur fond vert ;
-  - en bas, sous le trait doré du bas, **sur une seule ligne** : « Réglages » à gauche et « Verrouiller » (qui verrouille immédiatement) à droite de la colonne. Le trait doré du bas est ainsi plus bas (décision de Danny du 29/11/2026) ; La mention « Prototype local · données fictives » n'apparaît que dans le mode DÉMO.
+  - en bas, sous le trait doré du bas, **sur une seule ligne** : « Réglages » à gauche et « Se déconnecter » (ancien libellé : « Verrouiller ») (qui verrouille immédiatement) à droite de la colonne. Le trait doré du bas est ainsi plus bas (décision de Danny du 29/11/2026) ; La mention « Prototype local · données fictives » n'apparaît que dans le mode DÉMO.
 - **En-tête de page :** icône dorée, grand titre, sous-titre gris, boutons d'action à droite.
 - **Règle d'or de l'en-tête (Danny, 28/11/2026) :** dans la partie beige, le titre et le sous-titre de chaque page doivent tenir **au-dessus du trait doré** du haut du menu bleu nuit, c'est-à-dire que leur bas ne descend jamais plus bas que ce trait. Le contenu de la page (cartes, tableaux, graphiques) commence au niveau de ce trait ou en dessous. Cette hauteur est la même sur toutes les pages. Si un titre ou un sous-titre est trop long, il est raccourci ou réduit, jamais passé à la ligne au-delà du trait.
 - **Règle d'or de l'icône de titre (Danny, 28/11/2026) :** l'icône dorée qui précède le titre de la page (dans la partie crème) est placée **sur la même ligne que le titre**, alignée avec lui, et sa **hauteur est égale à celle de la première lettre du titre** (la hauteur de la majuscule). Elle ne dépasse donc ni au-dessus ni au-dessous de cette lettre. La largeur suit la forme de l'icône. Cette règle vaut pour Agenda, Consultations du jour, Patients, Comptabilité et Rétrospective ; l'Accueil et la fiche médicale n'ont pas d'icône de titre.
@@ -281,6 +281,8 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 
 ### Texte du SMS
 **Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Il n'y a **pas** de bouton « Rétablir le message d'origine » (supprimé à la demande de Danny, le 29/11/2026) : pour retrouver le texte d'origine, il suffit de le retaper dans la fenêtre « Changer le message ». Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
+
+- **Menu : « Se déconnecter » (Danny, 01/12/2026)** : en bas à droite du menu de gauche, le lien « Verrouiller » s’appelle maintenant « Se déconnecter ». Son fonctionnement ne change pas : il verrouille la session et ramène à la page de connexion.
 
 - **Connexion : encart blanc avec contour (Danny, 01/12/2026)** : sur la page de connexion, l’encart « Connexion » a un fond blanc, un contour fin gris-beige (#d9d6cb), des angles arrondis (18 px) et une légère ombre, comme sur la maquette fournie.
 
