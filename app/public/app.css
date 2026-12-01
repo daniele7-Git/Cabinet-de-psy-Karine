@@ -601,3 +601,22 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 .reglages-grille:not(.messages-grille) .bloc-reglage p { font-size: 17px; line-height: 1.4; margin: 4px 0 12px; }
 .reglages-grille:not(.messages-grille) .bloc-reglage label { font-size: 16px; }
 .reglages-grille:not(.messages-grille) .bloc-reglage .entree { font-size: 16px; height: 38px; }
+
+/* Messages : même police agrandie que les Réglages (Danny, 01/12/2026) */
+.messages-grille .bloc-reglage h2 { font-size: 22px; margin-bottom: 6px; }
+.messages-grille .bloc-reglage p { font-size: 16px; line-height: 1.35; margin: 2px 0 6px; }
+.messages-grille .bloc-reglage label { font-size: 16px; }
+.messages-grille .bloc-reglage .entree { font-size: 16px; height: 38px; }
+.messages-grille .sms-bloc { font-size: 15px; line-height: 1.3; margin: 6px 0; }
+@media (max-height: 790px) {
+  .messages-grille .bloc-reglage h2 { font-size: 19px; margin-bottom: 3px; }
+  .messages-grille .bloc-reglage p { font-size: 14.5px; margin: 2px 0 4px; }
+  .messages-grille .bloc-reglage label { font-size: 14px; }
+  .messages-grille .bloc-reglage .entree { font-size: 14.5px; height: 32px; }
+  .messages-grille .sms-bloc { font-size: 14px; line-height: 1.3; margin: 3px 0; padding: 5px 9px; }
+  .messages-grille .bloc-reglage { padding: 8px 14px; }
+}
+.reglages-grille.messages-grille { grid-template-rows: auto minmax(0, 1fr); }
+.messages-grille > .bloc-notifications { min-height: 0; }
+.messages-grille .notif-liste { min-height: 0; }
+@media (max-height: 760px) { .messages-grille .sms-bloc { font-size: 13.5px; line-height: 1.2; } .messages-grille .bloc-reglage p { margin: 0 0 2px; } }
