@@ -399,3 +399,19 @@ test('séance verrouillée « En sus » : refus clair (400) tant que le solde n\
     assert.strictEqual(r.statut, 400); assert.match(r.json.erreur, /reste « En sus »/);
   } finally { await app.arreter(); }
 });
+
+test('dossier des sauvegardes : changement, refus, mémorisation', async () => {
+  const { app, client } = await demarrer();
+  try {
+    await creerCompte(client);
+    const nouveau = path.join(os.tmpdir(), 'cabinet-test-sauv-' + Date.now());
+    let r = await client.appel('POST', '/api/reglages/dossier-sauvegardes', { dossier: nouveau });
+    assert.strictEqual(r.statut, 200); assert.strictEqual(r.json.dossier, nouveau);
+    assert.strictEqual((await client.appel('GET', '/api/sauvegardes')).json.dossier, nouveau);
+    r = await client.appel('POST', '/api/sauvegarde', {});
+    assert.ok(fs.existsSync(nouveau) && fs.readdirSync(nouveau).some(n => n.endsWith('.enc')));
+    assert.strictEqual((await client.appel('POST', '/api/reglages/dossier-sauvegardes', { dossier: '' })).statut, 400);
+    assert.strictEqual((await client.appel('POST', '/api/reglages/dossier-sauvegardes', { dossier: 'dossier-relatif' })).statut, 400);
+    fs.rmSync(nouveau, { recursive: true, force: true });
+  } finally { await app.arreter(); }
+});

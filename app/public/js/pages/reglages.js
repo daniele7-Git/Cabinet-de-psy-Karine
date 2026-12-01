@@ -23,10 +23,19 @@ export async function rendre(ctx) {
   const B = await get('/api/sauvegardes');
 
   // ----- Sauvegardes -----
+  // Le dossier est dans une case à remplir : on peut le déplacer ailleurs (chemin complet), puis « Valider ».
+  const champDossier = h('input', { class: 'entree', id: 'dossier-sauvegardes', type: 'text', value: B.dossier, spellcheck: false, autocomplete: 'off', 'aria-label': 'Dossier des sauvegardes' });
   const blocSauv = h('section', { class: 'carte bloc-reglage' },
     h('h2', { texte: 'Sauvegardes' }),
-    h('p', { texte: `Sauvegarde chiffrée automatique toutes les 30 minutes dans « ${B.dossier} ». Gardées : 7 jours complets, puis 1 par jour pendant 2 ans.` }),
-    h('div', { class: 'rang' }, h('button', { class: 'btn vert petit', type: 'button', texte: 'Sauvegarder maintenant', on: { click: async () => { try { const r = await post('/api/sauvegarde'); toast('Sauvegarde faite : ' + r.fichier); ctx.rafraichir(); } catch (e) { toast(e.message, true); } } } })));
+    h('p', { texte: 'Sauvegarde chiffrée automatique toutes les 30 minutes. Gardées : 7 jours complets, puis 1 par jour pendant 2 ans.' }),
+    h('div', { class: 'champ' },
+      h('label', { for: 'dossier-sauvegardes', texte: 'Dossier des sauvegardes' }),
+      champDossier),
+    h('div', { class: 'rang' },
+      h('button', { class: 'btn vert petit', type: 'button', texte: 'Valider', on: { click: async () => {
+        try { const r = await post('/api/reglages/dossier-sauvegardes', { dossier: champDossier.value }); champDossier.value = r.dossier; toast('Dossier des sauvegardes enregistré'); } catch (e) { toast(e.message, true); }
+      } } }),
+      h('button', { class: 'btn vert petit', type: 'button', texte: 'Sauvegarder maintenant', on: { click: async () => { try { const r = await post('/api/sauvegarde'); toast('Sauvegarde faite : ' + r.fichier); ctx.rafraichir(); } catch (e) { toast(e.message, true); } } } })));
 
   // ----- Export -----
   const blocExport = h('section', { class: 'carte bloc-reglage' },

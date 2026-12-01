@@ -81,6 +81,10 @@ class ErreurHttp extends Error {
 
 function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () => new Date(), delaiVerrouillage = DELAI_VERROUILLAGE_MS } = {}) {
   dossier = dossier || dossierDonnees(demo);
+  const fichierConfig = path.join(dossier, 'config.json'); // dossier des sauvegardes choisi (hors données chiffrées : utile même session verrouillée)
+  if (!sauvegardes && !process.env.CABINET_BACKUP_DIR) {
+    try { const c = JSON.parse(fs.readFileSync(fichierConfig, 'utf8')); if (c && typeof c.dossierSauvegardes === 'string' && path.isAbsolute(c.dossierSauvegardes)) sauvegardes = c.dossierSauvegardes; } catch { /* pas de configuration : dossier par défaut */ }
+  }
   sauvegardes = sauvegardes || dossierSauvegardes(demo);
   const fichier = path.join(dossier, 'cabinet.enc');
   const publicDir = path.join(__dirname, '..', 'public');
@@ -301,6 +305,20 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
   }));
 
   route('POST', '/api/sauvegarde', false, (req) => { const st = exigerSession(req); st.sauver(); const f = Backup.sauvegarder(fichier, sauvegardes, horloge()); return { fichier: f ? path.basename(f) : null, dossier: sauvegardes }; });
+  // Changer le dossier des sauvegardes : chemin absolu, créé au besoin et vérifié en écriture.
+  route('POST', '/api/reglages/dossier-sauvegardes', false, (req, c) => {
+    exigerSession(req);
+    const d = String(c.dossier == null ? '' : c.dossier).trim().replace(/^"|"$/g, '');
+    if (!d) throw new ErreurHttp(400, 'Indiquez le dossier des sauvegardes.');
+    if (d.length > 260 || !path.isAbsolute(d)) throw new ErreurHttp(400, 'Indiquez un chemin complet, par exemple C:\\Users\\Nom\\Documents\\Cabinet-Sauvegardes');
+    try {
+      fs.mkdirSync(d, { recursive: true });
+      const essai = path.join(d, '.essai-ecriture'); fs.writeFileSync(essai, 'ok'); fs.unlinkSync(essai);
+    } catch { throw new ErreurHttp(400, 'Ce dossier est introuvable ou inaccessible en écriture. Choisissez un autre dossier.'); }
+    try { fs.mkdirSync(dossier, { recursive: true }); fs.writeFileSync(fichierConfig, JSON.stringify({ dossierSauvegardes: d })); } catch { throw new ErreurHttp(500, "Le choix du dossier n'a pas pu être enregistré."); }
+    sauvegardes = d;
+    return { dossier: d };
+  });
   route('GET', '/api/sauvegardes', false, (req) => { exigerSession(req); return { dossier: sauvegardes, liste: Backup.liste(sauvegardes).slice(0, 50).map(x => x.nom) }; });
   route('POST', '/api/export', false, (req, c) => { const st = exigerSession(req); try { return { contenu: exporter(st.db, c.motDePasseExport), nom: `cabinet-export-${aujourdhui()}.cabinet` }; } catch (e) { if (e instanceof ErreurStore) throw new ErreurHttp(400, e.message); throw e; } });
   route('POST', '/api/import', true, (req, c, res) => {
