@@ -272,3 +272,12 @@ test('fiche sans champ Antécédents : la valeur déjà enregistrée est conserv
   assert.strictEqual(db.patients[0].antecedents, 'Asthme');
   assert.strictEqual(db.patients[0].nom, 'DURAND');
 });
+
+test('supprimer ou déplacer un rendez-vous ne change pas les jours de consultation de la fiche', () => {
+  const db = base(); Dm.creerPatient(db, donnees({ jours: ['L', 'J'] }));
+  const a = Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-23', heure: '10:00', lieu: 'cabinet' }).rdv;
+  const b = Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-26', heure: '10:00', lieu: 'cabinet' }).rdv;
+  Dm.deplacerRdv(db, a.id, '2026-11-24', '11:00'); // lundi -> mardi
+  Dm.annulerRdv(db, b.id);
+  assert.deepStrictEqual(db.patients[0].jours, ['L', 'J']);
+});

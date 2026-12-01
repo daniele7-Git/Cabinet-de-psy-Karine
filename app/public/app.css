@@ -529,3 +529,7 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 .corbeille { width: 46px; height: 46px; flex: none; display: flex; align-items: center; justify-content: center; border: 2px dashed #b9b2a2; border-radius: 12px; color: #6b6558; background: #fff; transition: background .12s, color .12s, border-color .12s; }
 .corbeille.depot { background: #ffe7e7; border-color: #d32f2f; color: #d32f2f; }
 .etiquette-rdv[draggable="true"] { cursor: grab; }
+
+/* Agenda : corbeille sans contour (Danny, 01/12/2026) */
+.corbeille { border: 0; background: transparent; }
+.corbeille.depot { background: #ffe7e7; color: #d32f2f; border: 0; }
