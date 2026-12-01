@@ -422,7 +422,7 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Antécédent(s)** : texte libre.
 - **Traitement 1 à 4** : quatre champs texte.
 - **Notes** : texte libre, facultatif.
-- **Traitements :** le bouton vert « Imprimer Ordonnance » ouvre l'ordonnance ; les cases Tr.n°1 à Tr.n°4 ne sont plus dans la fiche (Danny, 01/12/2026) : le choix des traitements à imprimer se fait dans la fenêtre de l'ordonnance, où chaque case s'appelle « Traitement n°X — nom du traitement actuel » (nom écrit à droite de la case ; « (vide) » et case grisée si le traitement n'est pas renseigné). Tous les traitements renseignés sont cochés par défaut.
+- **Traitements :** le bouton vert « Imprimer Ordonnance » ouvre l'ordonnance ; les cases Tr.n°1 à Tr.n°4 ne sont plus dans la fiche (Danny, 01/12/2026) : le choix des traitements à imprimer se fait dans la fenêtre de l'ordonnance, où chaque case s'appelle « Traitement n°X », avec le nom du traitement actuel écrit juste en dessous, à droite de la case ( « (vide) » et case grisée si le traitement n'est pas renseigné). Tous les traitements renseignés sont cochés par défaut.
 
 ### 8.4 Bloc « Dernières consultations »
 - **Trois blocs côte à côte** de 3 lignes, soit les **9 dernières consultations** (maquette), de la plus récente à la plus ancienne. Un tiret signale une case vide.

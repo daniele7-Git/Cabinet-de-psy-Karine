@@ -25,7 +25,9 @@ export async function ouvrirOrdonnance(patientId, { selection } = {}) {
   const apercu = h('div', { class: 'ordonnance-apercu' });
   const cases = [0, 1, 2, 3].map(i => h('label', { class: 'cb' },
     h('input', { type: 'checkbox', checked: coches.has(i), disabled: !textes[i] || !textes[i].trim(), on: { change: maj } }),
-    h('span', { texte: `Traitement n°${i + 1}` + (textes[i] && textes[i].trim() ? ' — ' + textes[i].trim() : ' (vide)') })));
+    h('span', { class: 'cb-texte' },
+      h('span', { class: 'cb-titre', texte: `Traitement n°${i + 1}` }),
+      h('span', { class: 'cb-nom', texte: textes[i] && textes[i].trim() ? textes[i].trim() : '(vide)' }))));
   function lignes() { return textes.map((t, i) => (cases[i].querySelector('input').checked && t.trim() ? t.trim() : null)).filter(Boolean); }
   function page() { return construireOrdonnance({ date: etat.reference, nom: p.nom, prenom: p.prenom, lignes: lignes() }); }
   function maj() { apercu.replaceChildren(page()); }

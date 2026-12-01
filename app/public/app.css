@@ -467,3 +467,7 @@ table.tab-patients td:is(:nth-child(1), :nth-child(2), :nth-child(3), :nth-child
 .contenu-accueil .tuile .gras, .contenu-accueil .tuile .petit, .contenu-accueil .info-semaine { font-style: italic; }
 /* Accueil : l'encart de la date n'est pas en italique (Danny, 01/12/2026) */
 .contenu-accueil .tuile.nuit, .contenu-accueil .tuile.nuit * { font-style: normal; }
+
+/* Ordonnance : nom du traitement sous « Traitement n°X » (Danny, 01/12/2026) */
+.cb-texte { display: flex; flex-direction: column; gap: 2px; }
+.cb-texte .cb-nom { font-weight: normal; font-size: 13.5px; color: var(--nuit); }
