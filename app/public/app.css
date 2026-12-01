@@ -564,3 +564,6 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 
 /* Patients : colonne Prénom assez large pour 15 lettres / caractères (Danny, 01/12/2026) */
 .tab-patients th:nth-child(2) { width: 236px; }
+
+/* Patients : colonne « Dossier » limitée à la largeur de son titre (Danny, 01/12/2026) */
+.tab-patients th:nth-child(5) { width: 86px; }
