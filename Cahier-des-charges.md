@@ -282,6 +282,8 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 ### Texte du SMS
 **Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Il n'y a **pas** de bouton « Rétablir le message d'origine » (supprimé à la demande de Danny, le 29/11/2026) : pour retrouver le texte d'origine, il suffit de le retaper dans la fenêtre « Changer le message ». Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
 
+- **Ordonnance : bouton « Fermer » (Danny, 01/12/2026)** : dans la fenêtre de l’ordonnance, le bouton « Fermer » est en rouge orangé **#c0583e** (texte blanc), comme le bouton « Fermer » de la fiche.
+
 - **Patients : largeur des colonnes (Danny, 01/12/2026)** : la colonne « Prénom » est réduite à 12 % de la largeur du tableau (24 % avant), ce qui agrandit la colonne « E-mail » (environ 374 px sur un écran de 1600 px, contre 337 px avant).
 
 - **Fiche : bouton « Fermer » en rouge orangé (Danny, 01/12/2026)** : le bouton « Fermer » de la fiche passe du blanc à un rouge orangé doux, **#c0583e** (terre cuite, proche de l’orange #b4501e déjà utilisé pour les montants dus, mais moins soutenu), avec un texte blanc ; il se marie avec le bleu acier #4a7bab d’« Enregistrer » et avec les verts. Les autres boutons « Fermer » de l’application ne changent pas.

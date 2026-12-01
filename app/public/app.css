@@ -554,3 +554,7 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 
 /* Patients : colonne E-mail plus large, colonne Prénom plus étroite (Danny, 01/12/2026) */
 .tab-patients th:nth-child(2) { width: 12%; }
+
+/* Ordonnance : bouton « Fermer » en #c0583e, texte blanc (Danny, 01/12/2026) */
+.ordonnance-actions .btn.blanc { background: #c0583e; color: #fff; border: 0; }
+.ordonnance-actions .btn.blanc:hover { filter: brightness(1.08); }
