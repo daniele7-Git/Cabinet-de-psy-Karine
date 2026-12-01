@@ -208,7 +208,7 @@ table.consult th, table.consult td { padding-left: 12px; padding-right: 12px; }
 .bloc-corps { background: #fff; border: 1px solid var(--bord); border-radius: 0 14px 14px 14px; padding: 8px 12px 8px; }
 .rangee-haut { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 0 20px; align-items: start; }
 .grille-ident { display: grid; grid-template-columns: 1.7fr 1.3fr 1fr; gap: 8px 14px; }
-.grille-conso { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+.grille-conso { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px 14px; }
 .jours-conso { grid-column: 1 / -1; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 2px; }
 .grille-suivi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 14px; }
 .groupe-cases { display: flex; align-items: center; gap: 1px; flex-wrap: nowrap; }

@@ -39,6 +39,7 @@ test('fiche patient : champs obligatoires', () => {
   assert.strictEqual(ok.patient.nom, 'DUPONT');
   assert.ok(Dm.validerPatient(donnees({ email: 'nimporte' })).erreurs.some(e => e.champ === 'email'));
   assert.ok(Dm.validerPatient(donnees({ tarif: 0 })).erreurs.some(e => e.champ === 'tarif'));
+assert.strictEqual(Dm.validerPatient(donnees({ distanciel: '15 jours' })).erreurs.length, 0);  assert.strictEqual(Dm.validerPatient(donnees({ distanciel: '' })).erreurs.length, 0);  assert.ok(Dm.validerPatient(donnees({ distanciel: '2 ans' })).erreurs.some(e => e.champ === 'distanciel'));
 });
 test('créer, modifier, archiver un patient', () => {
   const db = base();

@@ -54,6 +54,7 @@ function validerPatient(d) {
     zoneC: d.zoneC === true,
     tarif: Number(String(d.tarif).replace(',', '.')),
     frequence: texte(d.frequence, 20),
+    distanciel: texte(d.distanciel, 20),
     pathologies: [0, 1, 2].map(i => texte((d.pathologies || [])[i], 120)),
     antecedents: texte(d.antecedents, 2000),
     traitements: [0, 1, 2, 3].map(i => texte((d.traitements || [])[i], 300)),
@@ -70,6 +71,7 @@ function validerPatient(d) {
   if (!Number.isFinite(p.tarif) || p.tarif <= 0 || p.tarif > 1000) err('tarif', 'Tarif invalide');
   else p.tarif = arrondi2(p.tarif);
   if (!FREQUENCES[p.frequence]) err('frequence', 'Choisissez une fréquence');
+  if (p.distanciel && !FREQUENCES[p.distanciel]) err('distanciel', 'Choisissez une durée pour « En distanciel »');
   return { erreurs, patient: p };
 }
 function trouverPatient(db, id) {
