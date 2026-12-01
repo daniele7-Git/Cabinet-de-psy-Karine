@@ -422,7 +422,7 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Antécédent(s)** : texte libre.
 - **Traitement 1 à 4** : quatre champs texte.
 - **Notes** : texte libre, facultatif.
-- **Traitements :** cases Tr.n°1 à Tr.n°4 pour choisir les traitements à imprimer, et bouton vert « Imprimer Ordonnance ».
+- **Traitements :** le bouton vert « Imprimer Ordonnance » ouvre l'ordonnance ; les cases Tr.n°1 à Tr.n°4 ne sont plus dans la fiche (Danny, 01/12/2026) : le choix des traitements à imprimer se fait dans la fenêtre de l'ordonnance, où chaque case s'appelle « Traitement n°X — nom du traitement actuel » (nom écrit à droite de la case ; « (vide) » et case grisée si le traitement n'est pas renseigné). Tous les traitements renseignés sont cochés par défaut.
 
 ### 8.4 Bloc « Dernières consultations »
 - **Trois blocs côte à côte** de 3 lignes, soit les **9 dernières consultations** (maquette), de la plus récente à la plus ancienne. Un tiret signale une case vide.
@@ -444,7 +444,7 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
   - **la date du jour**, au format **JJ / MM / AAAA**, en haut **à droite**, en face de l'en-tête ;
   - **3 lignes sous la date : le NOM et le Prénom du patient** ;
   - **le mot « Ordonnance »**, centré et **souligné**, juste sous l'en-tête ;
-  - sous le mot « Ordonnance », **le texte** des traitements cochés (Tr.n°1 à 4), un par ligne, dans l'ordre de leur numéro (n°1, puis n°2, etc.). **Sans chiffre devant, et sans les mots « Traitement n°… »**. Ces libellés restent seulement dans la fiche médicale.
+  - sous le mot « Ordonnance », **le texte** des traitements cochés (Traitement n°1 à n°4), un par ligne, dans l'ordre de leur numéro (n°1, puis n°2, etc.). **Sans chiffre devant, et sans les mots « Traitement n°… »**. Ces libellés restent seulement dans la fiche médicale.
 - La signature se fait à la main, sur la feuille imprimée.
 - **Boutons de l'aperçu (Danny, 29/11/2026) :** « Imprimer / PDF » et « Fermer » sont placés à droite de l'ordonnance, **à mi-hauteur de la page**, pour ne pas avoir à faire défiler l'écran.
 - Les codes-barres sont repris comme **images** du document d'origine, pour qu'ils restent lisibles. Ils ne sont pas redessinés.

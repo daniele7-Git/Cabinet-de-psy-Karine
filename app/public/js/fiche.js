@@ -100,7 +100,6 @@ export async function ouvrirFiche({ id, surEnregistre }) {
   const antecedents = entree('antecedents', patient.antecedents);
   const traitements = [0, 1, 2, 3].map(i => entree('trait' + i, patient.traitements[i]));
   const notes = entree('notes', patient.notes);
-  const casesTr = [0, 1, 2, 3].map(i => h('label', { class: 'cb' }, h('input', { type: 'checkbox', name: 'tr', value: String(i), checked: false }), `Tr.n°${i + 1}`));
 
   // --- Dernières consultations ---
   const blocDernieres = (n) => {
@@ -173,16 +172,14 @@ export async function ouvrirFiche({ id, surEnregistre }) {
   const BTN_ORDO = h('div', { class: 'champ', style: { justifyContent: 'flex-end' } }, h('button', { class: 'btn vert petit', type: 'button', texte: 'Imprimer Ordonnance', on: { click: async () => {
     if (modifie && !await enregistrer()) return;
     if (!idCourant) { toast('Enregistrez d\'abord la fiche.', true); return; }
-    const choix = casesTr.map(l => l.querySelector('input')).filter(i => i.checked).map(i => Number(i.value));
-    ouvrirOrdonnance(idCourant, { selection: choix.length ? choix : undefined });
+    ouvrirOrdonnance(idCourant); // le choix des traitements se fait dans la fenêtre de l'ordonnance
   } } }));
   const suivi = h('div', {},
     h('div', { class: 'bloc-titre', texte: 'Suivi thérapeutique' }),
     h('div', { class: 'bloc-corps' }, h('div', { class: 'grille-suivi' },
       pathos.map((p, i) => champ('patho' + i, 'Pathologie ' + (i + 1), p)), BTN_ORDO,
       traitements.map((t, i) => champ('trait' + i, 'Traitement ' + (i + 1), t)),
-      h('div', { class: 'champ', style: { gridColumn: 'span 2' } }, h('label', { for: 'f-notes', texte: 'Notes' }), notes),
-      h('div', { class: 'champ' }, h('span', { class: 'etiquette', texte: 'Traitements' }), h('div', { style: { display: 'flex', gap: '10px', height: '34px', alignItems: 'center' } }, casesTr)),
+      h('div', { class: 'champ', style: { gridColumn: 'span 3' } }, h('label', { for: 'f-notes', texte: 'Notes' }), notes),
       champ('antecedents', 'Antécédent(s)', antecedents))));
   const dern = h('div', {},
     h('div', { class: 'bloc-titre', texte: 'Dernières consultations' }),
