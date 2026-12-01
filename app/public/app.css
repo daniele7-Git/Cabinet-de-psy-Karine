@@ -461,3 +461,7 @@ table.tab-patients td:is(:nth-child(1), :nth-child(2), :nth-child(3), :nth-child
 
 /* Fenêtres (Agenda, Consultations, Patients…) : boutons Annuler / Valider / Confirmer plus petits (Danny, 01/12/2026) */
 .fenetre .pied .btn, .modif-rdv .pied .btn { height: 34px; padding: 0 16px; font: bold 14px var(--sans); border-radius: 8px; }
+
+/* Accueil : tous les chiffres en italique (Danny, 01/12/2026) */
+.contenu-accueil .grand, .contenu-accueil .mini b, .contenu-accueil .carte-semaine .t span, .contenu-accueil .aujourdhui .jour,
+.contenu-accueil .tuile .gras, .contenu-accueil .tuile .petit, .contenu-accueil .info-semaine { font-style: italic; }
