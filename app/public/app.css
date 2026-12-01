@@ -477,3 +477,7 @@ table.tab-patients td:is(:nth-child(1), :nth-child(2), :nth-child(3), :nth-child
 .grille-suivi .pleine-largeur, .grille-arrets .pleine-largeur { grid-column: 1 / -1; }
 .grille-arrets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; align-content: start; }
 .rangee-suivi { margin-top: 0; }
+
+/* Fiche : Suivi thérapeutique plus large, Arrêts limité à une colonne (Danny, 01/12/2026) */
+.rangee-suivi { grid-template-columns: minmax(0, 1fr) 215px; }
+.grille-arrets { grid-template-columns: 1fr; }

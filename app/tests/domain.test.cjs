@@ -264,3 +264,11 @@ test('fiche : encart Arrêts (date du 1er arrêt, fréquence en jours, fin des d
   assert.ok(champs({ arretFinDroits: '-3' }).includes('arret-fin'));
   assert.ok(champs({ arretFinDroits: '200' }).includes('arret-fin'));
 });
+
+test('fiche sans champ Antécédents : la valeur déjà enregistrée est conservée', () => {
+  const db = base(); Dm.creerPatient(db, donnees({ antecedents: 'Asthme' }));
+  const sans = donnees(); delete sans.antecedents;
+  Dm.modifierPatient(db, 1, { ...sans, nom: 'Durand' });
+  assert.strictEqual(db.patients[0].antecedents, 'Asthme');
+  assert.strictEqual(db.patients[0].nom, 'DURAND');
+});

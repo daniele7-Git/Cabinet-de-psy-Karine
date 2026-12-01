@@ -97,7 +97,6 @@ export async function ouvrirFiche({ id, surEnregistre }) {
       h('option', { value: '', texte: 'Sélectionner' }), PATHOLOGIES.map(p => h('option', { value: p, texte: p, selected: p === valeur })),
       connue ? null : h('option', { value: valeur, texte: valeur, selected: true }));
   });
-  const antecedents = entree('antecedents', patient.antecedents);
   const traitements = [0, 1, 2, 3].map(i => entree('trait' + i, patient.traitements[i]));
   const notes = entree('notes', patient.notes);
   // --- Arrêts ---
@@ -120,7 +119,7 @@ export async function ouvrirFiche({ id, surEnregistre }) {
       mutuelle: (radiosMutuelle.map(l => l.querySelector('input')).find(i => i.checked) || {}).value || '',
       email: email.value, jours: jours.map(l => l.querySelector('input')).filter(i => i.checked).map(i => i.value),
       zoneC: zoneC.querySelector('input').checked, tarif, frequence: selFreq.value, distanciel: selDist.value,
-      pathologies: pathos.map(p => p.value), antecedents: antecedents.value, traitements: traitements.map(t => t.value), notes: notes.value,
+      pathologies: pathos.map(p => p.value), traitements: traitements.map(t => t.value), notes: notes.value,
       arretDate: arretDate.value, arretFrequence: arretFrequence.value, arretFinDroits: arretFinDroits.value
     };
   };
@@ -186,8 +185,7 @@ export async function ouvrirFiche({ id, surEnregistre }) {
       traitements.slice(0, 3).map((t, i) => champ('trait' + i, 'Traitement ' + (i + 1), t)),
       champ('trait3', 'Traitement 4', traitements[3]),
       h('div', { class: 'champ' }, h('label', { for: 'f-notes', texte: 'Notes' }), notes),
-      BTN_ORDO,
-      champ('antecedents', 'Antécédent(s)', antecedents, 'pleine-largeur'))));
+      BTN_ORDO)));
   const arrets = h('div', {},
     h('div', { class: 'bloc-titre', texte: 'Arrêts' }),
     h('div', { class: 'bloc-corps' }, h('div', { class: 'grille-arrets' },
