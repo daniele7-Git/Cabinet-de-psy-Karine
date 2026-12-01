@@ -9,7 +9,7 @@ function ajouterJours(date, n) { const [y, m, j] = date.split('-').map(Number); 
 function listeJours(debut, fin) { const l = []; for (let d = debut, i = 0; d <= fin && i < 62; d = ajouterJours(d, 1), i++) l.push(d); return l; }
 const jjmm = (d) => `${d.slice(8)}/${d.slice(5, 7)}`;
 
-export function creerEnvoi() {
+export function creerEnvoi({ surChoix } = {}) {
   let message = null;
   let mode = 'jour';
   let champsJetons = [];
@@ -35,7 +35,11 @@ export function creerEnvoi() {
     radio('jour', 'Patients de la journée du ', dateJour),
     radio('periode', 'Patients du ', dateDebut, ' au ', dateFin));
 
-  const titreMessage = h('p', { class: 'envoi-message' });
+  // « Envoyer message : [menu déroulant] » sur une même ligne ; le menu suit (et commande) le message choisi dans la bibliothèque.
+  const menuMessage = h('select', { class: 'entree', id: 'envoi-message', 'aria-label': 'Message à envoyer' });
+  menuMessage.addEventListener('change', () => { if (surChoix) surChoix(menuMessage.value); });
+  const enteteEnvoi = h('div', { class: 'envoi-entete' }, h('h2', { texte: 'Envoyer message :' }), menuMessage);
+  let categoriesMenu = null;
   const zoneJetons = h('div', { class: 'envoi-jetons' });
   const apercu = h('div', { class: 'sms-bloc', id: 'envoi-apercu' });
   const zoneListe = h('div', { class: 'notif-destinataires' });
@@ -115,17 +119,20 @@ export function creerEnvoi() {
   recherche.addEventListener('input', dessinerListe);
 
   const panneau = h('section', { class: 'carte bloc-reglage bloc-envoi', 'aria-label': 'Envoyer le message' },
-    h('h2', { texte: 'Envoyer' }),
-    titreMessage,
+    enteteEnvoi,
     h('p', { class: 'envoi-titre-choix', texte: 'À envoyer à :' }),
     options, recherche, zoneJetons,
     h('p', { class: 'info-semaine', texte: 'Message qui sera envoyé :' }), apercu,
     infoListe, zoneListe,
     h('div', { class: 'rang', style: { justifyContent: 'flex-end' } }, envoyer));
 
-  function afficher(m) {
+  function afficher(m, categories) {
     message = m;
-    titreMessage.textContent = m ? `Message : ${m.titre}` : 'Cliquez sur « Envoyer » à côté du message choisi.';
+    if (categories && categories !== categoriesMenu) {
+      categoriesMenu = categories;
+      menuMessage.replaceChildren(...categories.map(c => h('optgroup', { label: c.titre }, c.messages.map(x => h('option', { value: x.id, texte: x.titre })))));
+    }
+    if (m) menuMessage.value = m.id;
     champsJetons = m ? jetons(m.texte).map((j, i, tous) => ({ jeton: j, entree: h('input', { class: 'entree', type: j.toLowerCase() === 'xx' ? 'number' : 'text', placeholder: libelleJeton(j, i + 1, tous.length), 'aria-label': libelleJeton(j, i + 1, tous.length) }) })) : [];
     champsJetons.forEach(c => c.entree.addEventListener('input', dessinerListe));
     zoneJetons.replaceChildren(...champsJetons.map((c, i) => h('div', { class: 'champ' }, h('label', { texte: libelleJeton(c.jeton, i + 1, champsJetons.length) }), c.entree)));

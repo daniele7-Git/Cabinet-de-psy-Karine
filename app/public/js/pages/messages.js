@@ -34,8 +34,9 @@ export async function rendre(ctx) {
       });
     } } })));
 
-  const envoi = creerEnvoi();
-  const blocNotif = await carteNotifications({ surEnvoyer: (message) => envoi.afficher(message) });
+  let blocNotif = null;
+  const envoi = creerEnvoi({ surChoix: (id) => blocNotif && blocNotif.choisir(id) });
+  blocNotif = await carteNotifications({ surEnvoyer: (message, categories) => envoi.afficher(message, categories) });
 
   return page({
     titre: 'Messages', sousTitre: 'Message SMS et bibliothèque de messages prédéfinis',

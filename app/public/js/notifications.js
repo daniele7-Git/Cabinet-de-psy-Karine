@@ -22,7 +22,7 @@ export async function carteNotifications({ surEnvoyer } = {}) {
       c.messages.map(m => h('option', { value: m.id, texte: m.titre })))));
     menuMsg.value = msgId;
     apercuMsg.textContent = courant().texte;
-    if (surEnvoyer) surEnvoyer(courant()); // l'encart « Envoyer » suit le message choisi
+    if (surEnvoyer) surEnvoyer(courant(), N.categories); // l'encart « Envoyer » suit le message choisi
   }
   menuMsg.addEventListener('change', () => { msgId = menuMsg.value; dessiner(); });
   corps.append(
@@ -51,6 +51,7 @@ export async function carteNotifications({ surEnvoyer } = {}) {
     });
   }
 
+  carte.choisir = (id) => { msgId = id; dessiner(); };
   dessiner();
   return carte;
 }
