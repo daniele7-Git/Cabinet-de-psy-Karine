@@ -27,7 +27,7 @@ export async function rendre(ctx) {
   const tuiles = h('div', { class: 'tuiles' },
     tuile('', h('div', { class: 'grand', texte: String(A.semaine.consultations) }), h('div', { texte: 'Consultations' })),
     tuile('', h('div', { class: 'grand', texte: String(A.semaine.distanciel) }), h('div', { texte: 'Séances à distance' })),
-    tuile('', h('div', { class: 'grand', texte: A.semaine.heures + ' h' }), h('div', { texte: 'Heures de consultation' })),
+    tuile('', h('div', { class: 'grand', texte: String(A.semaine.heures) }), h('div', { texte: 'Heures de consultation' })),
     tuile('nuit', h('div', { texte: A.dateDuJour.jourSemaine }), h('div', { class: 'grand', texte: String(A.dateDuJour.numero) }), h('div', { class: 'gras', texte: A.dateDuJour.moisAnnee }), h('div', { class: 'petit', style: { color: '#fff' }, texte: A.dateDuJour.saint })),
     tuile('peche',
       h('div', {}, h('span', { class: 'grand', texte: v ? String(v.nombre) : '0' }), ' ', h('span', { class: 'rdv', texte: 'RDV' })),

@@ -108,7 +108,7 @@ export async function ouvrirFiche({ id, surEnregistre }) {
   const blocDernieres = (n) => {
     const lignes = [0, 1, 2].map(k => dernieres[n * 3 + k]);
     return h('table', {}, h('thead', {}, h('tr', {}, ['DATE', 'LIEU', 'STATUT'].map(t => h('th', { texte: t })))),
-      h('tbody', {}, lignes.map(l => l ? h('tr', {}, h('td', { class: 'nom-gras', texte: `${l.date.slice(8)}/${l.date.slice(5, 7)}/${l.date.slice(0, 4)}` }), h('td', { texte: LIBELLE_STATUT[l.lieu] || l.lieu }), h('td', { texte: l.statut || '–' }))
+      h('tbody', {}, lignes.map(l => l ? h('tr', {}, h('td', { class: 'nom-gras', texte: `${l.date.slice(8)}/${l.date.slice(5, 7)}/${l.date.slice(0, 4)}` }), h('td', { texte: LIBELLE_STATUT[l.lieu] || l.lieu }), h('td', { class: l.statut === 'Réglé' ? 'statut-regle' : (l.statut === 'En sus' ? 'statut-sus' : ''), texte: l.statut || '–' }))
         : h('tr', {}, h('td', { class: 'nom-gras', texte: '[JJ/MM/AAAA]' }), h('td', { class: 'tiret', texte: '–' }), h('td', { class: 'tiret', texte: '–' })))));
   };
 
