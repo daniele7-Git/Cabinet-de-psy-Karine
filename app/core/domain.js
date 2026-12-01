@@ -40,6 +40,12 @@ function telephoneNormalise(t) {
 function texte(v, max = 500) { return String(v == null ? '' : v).trim().slice(0, max); }
 
 // Valide et nettoie les champs d'une fiche. Retourne { erreurs: [{champ, message}], patient }.
+// Nombre entier (ex. « 15 » ou 15) ou chaîne vide ; toute autre saisie reste telle quelle pour être refusée à la validation.
+function entierOuVide(v) {
+  const t = String(v === undefined || v === null ? '' : v).trim();
+  if (t === '') return '';
+  return /^[0-9]+$/.test(t) ? Number(t) : t;
+}
 function validerPatient(d) {
   const erreurs = [];
   const err = (champ, message) => erreurs.push({ champ, message });
@@ -58,7 +64,10 @@ function validerPatient(d) {
     pathologies: [0, 1, 2].map(i => texte((d.pathologies || [])[i], 120)),
     antecedents: texte(d.antecedents, 2000),
     traitements: [0, 1, 2, 3].map(i => texte((d.traitements || [])[i], 300)),
-    notes: texte(d.notes, 4000)
+    notes: texte(d.notes, 4000),
+    arretDate: texte(d.arretDate, 10),
+    arretFrequence: entierOuVide(d.arretFrequence),
+    arretFinDroits: entierOuVide(d.arretFinDroits)
   };
   if (!p.nom) err('nom', 'Le nom est obligatoire');
   if (!p.prenom) err('prenom', 'Le prénom est obligatoire');
@@ -72,6 +81,9 @@ function validerPatient(d) {
   else p.tarif = arrondi2(p.tarif);
   if (!FREQUENCES[p.frequence]) err('frequence', 'Choisissez une fréquence');
   if (p.distanciel && !FREQUENCES[p.distanciel]) err('distanciel', 'Choisissez une durée pour « En distanciel »');
+  if (p.arretDate !== '' && !D.estDate(p.arretDate)) err('arret-date', 'Date du 1er arrêt invalide');
+  if (p.arretFrequence !== '' && !(Number.isInteger(p.arretFrequence) && p.arretFrequence >= 1 && p.arretFrequence <= 365)) err('arret-frequence', 'Fréquence : un nombre de jours entre 1 et 365');
+  if (p.arretFinDroits !== '' && !(Number.isInteger(p.arretFinDroits) && p.arretFinDroits >= 0 && p.arretFinDroits <= 120)) err('arret-fin', 'Fin des droits : un nombre de mois entre 0 et 120');
   return { erreurs, patient: p };
 }
 function trouverPatient(db, id) {

@@ -471,3 +471,9 @@ table.tab-patients td:is(:nth-child(1), :nth-child(2), :nth-child(3), :nth-child
 /* Ordonnance : nom du traitement sous « Traitement n°X » (Danny, 01/12/2026) */
 .cb-texte { display: flex; flex-direction: column; gap: 2px; }
 .cb-texte .cb-nom { font-weight: normal; font-size: 13.5px; color: var(--nuit); }
+
+/* Fiche : suivi thérapeutique sur 3 colonnes + encart « Arrêts » à sa droite (Danny, 01/12/2026) */
+.grille-suivi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grille-suivi .pleine-largeur, .grille-arrets .pleine-largeur { grid-column: 1 / -1; }
+.grille-arrets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; align-content: start; }
+.rangee-suivi { margin-top: 0; }

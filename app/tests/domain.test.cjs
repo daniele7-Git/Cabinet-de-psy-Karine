@@ -250,3 +250,17 @@ test('dette : la séance honorée est obligatoirement « En sus » et verrouill�
   assert.strictEqual(Dm.soldePatientEuros(db, 1), 0);
   assert.strictEqual(Dm.paiementVerrouille(db, b), false);
 });
+
+test('fiche : encart Arrêts (date du 1er arrêt, fréquence en jours, fin des droits en mois)', () => {
+  const ok = Dm.validerPatient(donnees({ arretDate: '2026-10-05', arretFrequence: '15', arretFinDroits: '6' }));
+  assert.strictEqual(ok.erreurs.length, 0);
+  assert.deepStrictEqual([ok.patient.arretDate, ok.patient.arretFrequence, ok.patient.arretFinDroits], ['2026-10-05', 15, 6]);
+  const vide = Dm.validerPatient(donnees());
+  assert.deepStrictEqual([vide.patient.arretDate, vide.patient.arretFrequence, vide.patient.arretFinDroits], ['', '', '']);
+  const champs = (extra) => Dm.validerPatient(donnees(extra)).erreurs.map(e => e.champ);
+  assert.ok(champs({ arretDate: '2026-13-45' }).includes('arret-date'));
+  assert.ok(champs({ arretFrequence: '0' }).includes('arret-frequence'));
+  assert.ok(champs({ arretFrequence: 'abc' }).includes('arret-frequence'));
+  assert.ok(champs({ arretFinDroits: '-3' }).includes('arret-fin'));
+  assert.ok(champs({ arretFinDroits: '200' }).includes('arret-fin'));
+});

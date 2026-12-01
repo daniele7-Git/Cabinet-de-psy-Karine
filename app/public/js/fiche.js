@@ -100,6 +100,10 @@ export async function ouvrirFiche({ id, surEnregistre }) {
   const antecedents = entree('antecedents', patient.antecedents);
   const traitements = [0, 1, 2, 3].map(i => entree('trait' + i, patient.traitements[i]));
   const notes = entree('notes', patient.notes);
+  // --- Arrêts ---
+  const arretDate = entree('arret-date', patient.arretDate, { type: 'date' });
+  const arretFrequence = entree('arret-frequence', patient.arretFrequence, { type: 'number', min: 1, max: 365, step: 1, inputmode: 'numeric', placeholder: 'Jours' });
+  const arretFinDroits = entree('arret-fin', patient.arretFinDroits, { type: 'number', min: 0, max: 120, step: 1, inputmode: 'numeric', placeholder: 'Mois' });
 
   // --- Dernières consultations ---
   const blocDernieres = (n) => {
@@ -116,7 +120,8 @@ export async function ouvrirFiche({ id, surEnregistre }) {
       mutuelle: (radiosMutuelle.map(l => l.querySelector('input')).find(i => i.checked) || {}).value || '',
       email: email.value, jours: jours.map(l => l.querySelector('input')).filter(i => i.checked).map(i => i.value),
       zoneC: zoneC.querySelector('input').checked, tarif, frequence: selFreq.value, distanciel: selDist.value,
-      pathologies: pathos.map(p => p.value), antecedents: antecedents.value, traitements: traitements.map(t => t.value), notes: notes.value
+      pathologies: pathos.map(p => p.value), antecedents: antecedents.value, traitements: traitements.map(t => t.value), notes: notes.value,
+      arretDate: arretDate.value, arretFrequence: arretFrequence.value, arretFinDroits: arretFinDroits.value
     };
   };
   const effacerErreurs = () => { for (const e of boite.querySelectorAll('.erreur')) e.classList.remove('erreur'); for (const m of boite.querySelectorAll('[data-msg]')) m.textContent = ''; };
@@ -177,10 +182,18 @@ export async function ouvrirFiche({ id, surEnregistre }) {
   const suivi = h('div', {},
     h('div', { class: 'bloc-titre', texte: 'Suivi thérapeutique' }),
     h('div', { class: 'bloc-corps' }, h('div', { class: 'grille-suivi' },
-      pathos.map((p, i) => champ('patho' + i, 'Pathologie ' + (i + 1), p)), BTN_ORDO,
-      traitements.map((t, i) => champ('trait' + i, 'Traitement ' + (i + 1), t)),
-      h('div', { class: 'champ', style: { gridColumn: 'span 3' } }, h('label', { for: 'f-notes', texte: 'Notes' }), notes),
-      champ('antecedents', 'Antécédent(s)', antecedents))));
+      pathos.map((p, i) => champ('patho' + i, 'Pathologie ' + (i + 1), p)),
+      traitements.slice(0, 3).map((t, i) => champ('trait' + i, 'Traitement ' + (i + 1), t)),
+      champ('trait3', 'Traitement 4', traitements[3]),
+      h('div', { class: 'champ' }, h('label', { for: 'f-notes', texte: 'Notes' }), notes),
+      BTN_ORDO,
+      champ('antecedents', 'Antécédent(s)', antecedents, 'pleine-largeur'))));
+  const arrets = h('div', {},
+    h('div', { class: 'bloc-titre', texte: 'Arrêts' }),
+    h('div', { class: 'bloc-corps' }, h('div', { class: 'grille-arrets' },
+      champ('arret-date', 'Date du 1er arrêt', arretDate, 'pleine-largeur'),
+      champ('arret-frequence', 'Fréquence (en jours)', arretFrequence),
+      champ('arret-fin', 'Fin des droits (en mois)', arretFinDroits))));
   const dern = h('div', {},
     h('div', { class: 'bloc-titre', texte: 'Dernières consultations' }),
     h('div', { class: 'bloc-corps' }, h('div', { class: 'dernieres' }, [0, 1, 2].map(blocDernieres))));
@@ -190,7 +203,7 @@ export async function ouvrirFiche({ id, surEnregistre }) {
       try { const r = await post(`/api/patients/${idCourant}/archiver`, { archive: !patient.archive }); patient = r.patient; toast(patient.archive ? 'Patient archivé' : 'Patient désarchivé'); if (surEnregistre) await surEnregistre(patient); modifie = false; f.fermer(); } catch (e) { toast(e.message, true); }
     } } }) : h('span'),
     h('span'));
-  const boite = h('div', {}, entete, h('div', { class: 'rangee-haut' }, identite, consultation), suivi, dern, pied);
+  const boite = h('div', {}, entete, h('div', { class: 'rangee-haut' }, identite, consultation), h('div', { class: 'rangee-haut rangee-suivi' }, suivi, arrets), dern, pied);
   const f = fenetre({ titre: null, classe: 'fiche', corps: boite, fermable: false });
   f.voile.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); fermerAvecControle(); } });
   return f;
