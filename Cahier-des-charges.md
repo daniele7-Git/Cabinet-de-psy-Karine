@@ -282,6 +282,8 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 ### Texte du SMS
 **Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Il n'y a **pas** de bouton « Rétablir le message d'origine » (supprimé à la demande de Danny, le 29/11/2026) : pour retrouver le texte d'origine, il suffit de le retaper dans la fenêtre « Changer le message ». Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
 
+- **Patients : trait vertical après « Nom » (Danny, 01/12/2026)** : un trait vertical sépare maintenant les colonnes Nom et Prénom, comme les autres colonnes du tableau.
+
 - **Bouton « Enregistrer » supprimé des pages (Danny, 01/12/2026)** : le bouton bleu « Enregistrer » en haut à droite des pages Agenda, Consultations, Patients et Comptabilité est supprimé (il ne faisait qu’afficher « Tout est enregistré » : les données sont enregistrées automatiquement à chaque modification). Le bouton « Enregistrer » de la fiche médicale reste, car il enregistre réellement la fiche.
 
 - **Fenêtres : boutons plus petits (Danny, 01/12/2026)** : dans toutes les fenêtres (Agenda, Consultations, Patients, Réglages), les boutons du pied de fenêtre « Annuler », « Valider », « Ajouter » et « Confirmer » passent de 44 px à 34 px de haut (texte 14 px). « Annuler » reste rouge, « Valider » / « Confirmer » restent verts.
