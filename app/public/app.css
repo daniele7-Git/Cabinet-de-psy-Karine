@@ -551,3 +551,6 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 /* Fiche : bouton « Fermer » en rouge orangé terre cuite #c0583e (doux, texte blanc) (Danny, 01/12/2026) */
 .fiche .boutons-fiche .btn.blanc { background: #c0583e; color: #fff; border: 0; }
 .fiche .boutons-fiche .btn.blanc:hover { filter: brightness(1.08); }
+
+/* Patients : colonne E-mail plus large, colonne Prénom plus étroite (Danny, 01/12/2026) */
+.tab-patients th:nth-child(2) { width: 12%; }
