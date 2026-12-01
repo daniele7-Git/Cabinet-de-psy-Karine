@@ -17,7 +17,7 @@ function dateSauvegarde(nom) {
 // Durées proposées : de 5 minutes à 1 heure, de 5 en 5 (30 minutes par défaut).
 const DUREES = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60];
 function libelleDuree(m) { return m === 60 ? '1 heure' : m + ' minutes'; }
-function texteVerrouillage(ms) { const m = Math.round(ms / 60000); return 'Le compte se verrouille après ' + libelleDuree(m) + ' sans activité. Vous pouvez sélectionner une autre durée ci-dessous.'; }
+function texteVerrouillage(ms) { const m = Math.round(ms / 60000); return 'Le compte se verrouille après ' + libelleDuree(m) + ' sans activité' + (m === 30 ? ' (par défaut)' : '') + '. Vous pouvez sélectionner une autre durée ci-dessous.'; }
 
 export async function rendre(ctx) {
   const B = await get('/api/sauvegardes');
