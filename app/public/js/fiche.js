@@ -170,19 +170,20 @@ export async function ouvrirFiche({ id, surEnregistre }) {
       champ('tarif', 'Tarif de la consultation *', h('div', { style: { display: 'flex', gap: '6px' } }, selTarif, autreTarif)),
       champ('frequence', 'Fréquence *', selFreq),
       champ('distanciel', 'En distanciel', selDist))));
+  const BTN_ORDO = h('div', { class: 'champ', style: { justifyContent: 'flex-end' } }, h('button', { class: 'btn vert petit', type: 'button', texte: 'Imprimer Ordonnance', on: { click: async () => {
+    if (modifie && !await enregistrer()) return;
+    if (!idCourant) { toast('Enregistrez d\'abord la fiche.', true); return; }
+    const choix = casesTr.map(l => l.querySelector('input')).filter(i => i.checked).map(i => Number(i.value));
+    ouvrirOrdonnance(idCourant, { selection: choix.length ? choix : undefined });
+  } } }));
   const suivi = h('div', {},
     h('div', { class: 'bloc-titre', texte: 'Suivi thérapeutique' }),
     h('div', { class: 'bloc-corps' }, h('div', { class: 'grille-suivi' },
-      pathos.map((p, i) => champ('patho' + i, 'Pathologie ' + (i + 1), p)), champ('antecedents', 'Antécédent(s)', antecedents),
+      pathos.map((p, i) => champ('patho' + i, 'Pathologie ' + (i + 1), p)), BTN_ORDO,
       traitements.map((t, i) => champ('trait' + i, 'Traitement ' + (i + 1), t)),
       h('div', { class: 'champ', style: { gridColumn: 'span 2' } }, h('label', { for: 'f-notes', texte: 'Notes' }), notes),
       h('div', { class: 'champ' }, h('span', { class: 'etiquette', texte: 'Traitements' }), h('div', { style: { display: 'flex', gap: '10px', height: '34px', alignItems: 'center' } }, casesTr)),
-      h('div', { class: 'champ', style: { justifyContent: 'flex-end' } }, h('button', { class: 'btn vert petit', type: 'button', texte: 'Imprimer Ordonnance', on: { click: async () => {
-        if (modifie && !await enregistrer()) return;
-        if (!idCourant) { toast('Enregistrez d\'abord la fiche.', true); return; }
-        const choix = casesTr.map(l => l.querySelector('input')).filter(i => i.checked).map(i => Number(i.value));
-        ouvrirOrdonnance(idCourant, { selection: choix.length ? choix : undefined });
-      } } })))));
+      champ('antecedents', 'Antécédent(s)', antecedents))));
   const dern = h('div', {},
     h('div', { class: 'bloc-titre', texte: 'Dernières consultations' }),
     h('div', { class: 'bloc-corps' }, h('div', { class: 'dernieres' }, [0, 1, 2].map(blocDernieres))));
