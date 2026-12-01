@@ -23,13 +23,21 @@ export function creerEnvoi({ surChoix } = {}) {
   const dateDebut = h('input', { class: 'entree', type: 'date', value: aujour, 'aria-label': 'Début de la période' });
   const dateFin = h('input', { class: 'entree', type: 'date', value: ajouterJours(aujour, 6), 'aria-label': 'Fin de la période' });
 
+  // Créneau horaire facultatif (journée) : « de [h]h à [h]h » ; vide = toute la journée.
+  const heureDe = h('input', { class: 'entree envoi-heure', type: 'number', min: 0, max: 23, step: 1, inputmode: 'numeric', placeholder: 'hh', 'aria-label': 'Heure de début (h)' });
+  const heureA = h('input', { class: 'entree envoi-heure', type: 'number', min: 1, max: 24, step: 1, inputmode: 'numeric', placeholder: 'hh', 'aria-label': 'Heure de fin (h)' });
+  const dansCreneau = (hhmm) => {
+    const hh = Number(hhmm.slice(0, 2)); const de = heureDe.value === '' ? 0 : Number(heureDe.value); const a = heureA.value === '' ? 24 : Number(heureA.value);
+    return hh >= de && hh < a; // « de 9h à 12h » : rendez-vous commençant de 9h00 à 11h59
+  };
+
   const radio = (valeur, ...contenu) => {
     const r = h('input', { type: 'radio', name: 'envoi-mode', value: valeur, checked: valeur === mode });
     r.addEventListener('change', () => { mode = valeur; charger(); });
     return h('label', { class: 'cb envoi-option' }, r, h('span', { class: 'envoi-texte' }, ...contenu));
   };
   const options = h('div', { class: 'envoi-options' },
-    radio('jour', 'Patients de la journée du ', dateJour),
+    radio('jour', 'Patients de la journée du ', dateJour, ' de ', heureDe, 'h à ', heureA, 'h'),
     radio('periode', 'Patients du ', dateDebut, ' au ', dateFin));
 
   // « Envoyer message : » + menu déroulant sur une même ligne ; le menu suit (et commande) le message choisi dans la bibliothèque.
@@ -67,7 +75,7 @@ export function creerEnvoi({ surChoix } = {}) {
 
   function dessinerListe() {
     apercu.textContent = message ? texteFinal() : '';
-    dateJour.disabled = mode !== 'jour'; dateDebut.disabled = mode !== 'periode'; dateFin.disabled = mode !== 'periode';
+    dateJour.disabled = mode !== 'jour'; heureDe.disabled = mode !== 'jour'; heureA.disabled = mode !== 'jour'; dateDebut.disabled = mode !== 'periode'; dateFin.disabled = mode !== 'periode';
     const nb = destinataires.filter(d => coches.has(d.id)).length;
     toutCocher.checked = destinataires.length > 0 && nb === destinataires.length;
     barreCoches.style.display = destinataires.length ? '' : 'none';
@@ -93,6 +101,7 @@ export function creerEnvoi({ surChoix } = {}) {
         const reponses = await Promise.all(listeJours(debut, fin).map(d => get('/api/consultations?date=' + encodeURIComponent(d)).then(r => ({ d, r }))));
         const parPatient = new Map();
         for (const { d, r } of reponses) for (const l of r.lignes) {
+          if (mode === 'jour' && !dansCreneau(l.heure)) continue;
           const e = parPatient.get(l.patientId) || { id: l.patientId, nom: l.nom, prenom: l.prenom, tel: l.telephone, rdv: [] };
           e.rdv.push(mode === 'jour' ? l.heure : `${jjmm(d)} ${l.heure}`); parPatient.set(l.patientId, e);
         }
@@ -105,6 +114,7 @@ export function creerEnvoi({ surChoix } = {}) {
     if (moi === demande) dessinerListe();
   }
   [dateJour, dateDebut, dateFin].forEach(c => c.addEventListener('change', charger));
+  [heureDe, heureA].forEach(c => c.addEventListener('input', charger));
 
   const panneau = h('section', { class: 'carte bloc-reglage bloc-envoi', 'aria-label': 'Envoyer le message' },
     enteteEnvoi,
