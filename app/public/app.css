@@ -491,3 +491,6 @@ table.tab-patients td:is(:nth-child(1), :nth-child(2), :nth-child(3), :nth-child
 
 /* Fiche santé : titres des encarts plus petits (Danny, 01/12/2026) */
 .fiche .bloc-titre { font-size: 19px; padding: 5px 20px; letter-spacing: -0.5px; }
+
+/* Accueil : espace entre le chiffre et « RDV » (Danny, 01/12/2026) */
+.contenu-accueil .tuile .rdv { margin-left: 8px; }

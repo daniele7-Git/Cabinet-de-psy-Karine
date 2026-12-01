@@ -282,6 +282,8 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 ### Texte du SMS
 **Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Il n'y a **pas** de bouton « Rétablir le message d'origine » (supprimé à la demande de Danny, le 29/11/2026) : pour retrouver le texte d'origine, il suffit de le retaper dans la fenêtre « Changer le message ». Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
 
+- **Accueil : espace avant « RDV » (Danny, 01/12/2026)** : dans la tuile des vacances, un espace est ajouté entre le chiffre et le mot « RDV » (environ 12 px).
+
 - **Fiche santé : titres des encarts plus petits (Danny, 01/12/2026)** : les titres « Identité », « Consultation », « Suivi thérapeutique », « Arrêts » et « Dernières consultations » passent de 24 px à 19 px.
 
 - **Agenda : navigation sur 4 semaines avant et après (Danny, 01/12/2026)** : chaque clic sur « Semaine précédente » recule d’une semaine, jusqu’à 4 semaines avant la semaine en cours ; chaque clic sur « Semaine suivante » avance d’une semaine, jusqu’à 4 semaines après. Aux limites le bouton est grisé. « Cette semaine » ramène à la semaine en cours. Les boutons précédente / suivante restent mis en avant tant qu’on est en dehors de la semaine en cours.
