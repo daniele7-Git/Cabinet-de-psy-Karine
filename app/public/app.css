@@ -595,3 +595,9 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 .messages-grille #texte-sms { max-height: none; overflow: visible; }
 .messages-grille #notif-apercu { flex: 1; max-height: none; min-height: 70px; overflow: auto; }
 @media (max-height: 760px) { .messages-grille .sms-bloc { margin: 3px 0; padding: 5px 9px; } .messages-grille { gap: 6px; } .messages-grille .rang { padding-top: 2px; } }
+
+/* Réglages (Mot de passe, Verrouillage, Transfert, Sauvegardes) : police agrandie (Danny, 01/12/2026) */
+.reglages-grille:not(.messages-grille) .bloc-reglage h2 { font-size: 23px; margin-bottom: 8px; }
+.reglages-grille:not(.messages-grille) .bloc-reglage p { font-size: 17px; line-height: 1.4; margin: 4px 0 12px; }
+.reglages-grille:not(.messages-grille) .bloc-reglage label { font-size: 16px; }
+.reglages-grille:not(.messages-grille) .bloc-reglage .entree { font-size: 16px; height: 38px; }
