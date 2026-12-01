@@ -465,3 +465,5 @@ table.tab-patients td:is(:nth-child(1), :nth-child(2), :nth-child(3), :nth-child
 /* Accueil : tous les chiffres en italique (Danny, 01/12/2026) */
 .contenu-accueil .grand, .contenu-accueil .mini b, .contenu-accueil .carte-semaine .t span, .contenu-accueil .aujourdhui .jour,
 .contenu-accueil .tuile .gras, .contenu-accueil .tuile .petit, .contenu-accueil .info-semaine { font-style: italic; }
+/* Accueil : l'encart de la date n'est pas en italique (Danny, 01/12/2026) */
+.contenu-accueil .tuile.nuit, .contenu-accueil .tuile.nuit * { font-style: normal; }

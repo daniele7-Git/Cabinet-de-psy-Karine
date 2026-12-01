@@ -282,7 +282,7 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 ### Texte du SMS
 **Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Il n'y a **pas** de bouton « Rétablir le message d'origine » (supprimé à la demande de Danny, le 29/11/2026) : pour retrouver le texte d'origine, il suffit de le retaper dans la fenêtre « Changer le message ». Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
 
-- **Accueil : chiffres en italique (Danny, 01/12/2026)** : tous les chiffres de la page Accueil sont en italique : les cinq tuiles de « Cette semaine » (consultations, séances à distance, heures, date du jour, RDV de vacances), les dates (titre de la semaine, vacances, « Aujourd’hui ») et les trois compteurs de « Aujourd’hui ».
+- **Accueil : chiffres en italique (Danny, 01/12/2026)** : tous les chiffres de la page Accueil sont en italique, sauf dans l’encart de la date du jour (tuile bleue : jour, numéro, mois, saint), qui reste en police normale : les quatre autres tuiles de « Cette semaine » (consultations, séances à distance, heures, date du jour, RDV de vacances), les dates (titre de la semaine, vacances, « Aujourd’hui ») et les trois compteurs de « Aujourd’hui ».
 
 - **Patients : trait vertical après « Nom » (Danny, 01/12/2026)** : un trait vertical sépare maintenant les colonnes Nom et Prénom, comme les autres colonnes du tableau.
 
