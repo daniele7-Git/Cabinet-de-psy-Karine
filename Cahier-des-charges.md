@@ -282,6 +282,8 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 ### Texte du SMS
 **Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Il n'y a **pas** de bouton « Rétablir le message d'origine » (supprimé à la demande de Danny, le 29/11/2026) : pour retrouver le texte d'origine, il suffit de le retaper dans la fenêtre « Changer le message ». Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
 
+- **Messages : option « Patient(s) spécifique(s) » supprimée (Danny, 01/12/2026)** : l’encart « Envoyer » ne propose plus que deux cases : « Patients de la journée du [date] » (choix par défaut) et « Patients du [date] au [date] ». La liste de tous les patients avec cases à cocher est retirée.
+
 - **Messages : « Envoyer message » avec menu déroulant (Danny, 01/12/2026)** : en haut de l’encart de droite, le titre « Envoyer » et la ligne « Message : Retard léger » sont remplacés par une seule ligne : « **Envoyer message :** » suivi d’un **menu déroulant** (le même que celui de la bibliothèque, par exemple « Retard léger »). Les deux menus sont liés : choisir un message dans l’un change l’autre, ainsi que les champs à compléter, l’aperçu et la liste d’envoi.
 
 - **Messages : largeurs des colonnes (Danny, 01/12/2026)** : les encarts de gauche (Message SMS et bibliothèque) sont plus étroits et l’encart « Envoyer » de droite plus large : répartition 5/12 – 7/12 de la largeur (avant : moitié – moitié). Sur un écran très peu haut, le Message SMS défile en interne pour laisser la bibliothèque presque entière.

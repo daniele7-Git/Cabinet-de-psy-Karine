@@ -31,7 +31,6 @@ export function creerEnvoi({ surChoix } = {}) {
     return h('label', { class: 'cb envoi-option' }, r, h('span', { class: 'envoi-texte' }, ...contenu));
   };
   const options = h('div', { class: 'envoi-options' },
-    radio('specifiques', 'Patient(s) spécifique(s)'),
     radio('jour', 'Patients de la journée du ', dateJour),
     radio('periode', 'Patients du ', dateDebut, ' au ', dateFin));
 
@@ -121,7 +120,7 @@ export function creerEnvoi({ surChoix } = {}) {
   const panneau = h('section', { class: 'carte bloc-reglage bloc-envoi', 'aria-label': 'Envoyer le message' },
     enteteEnvoi,
     h('p', { class: 'envoi-titre-choix', texte: 'À envoyer à :' }),
-    options, recherche, zoneJetons,
+    options, zoneJetons,
     h('p', { class: 'info-semaine', texte: 'Message qui sera envoyé :' }), apercu,
     infoListe, zoneListe,
     h('div', { class: 'rang', style: { justifyContent: 'flex-end' } }, envoyer));
