@@ -648,3 +648,7 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
   .messages-grille .bloc-notifications .champ { margin-bottom: 0; }
   .messages-grille .sms-bloc { font-size: 13.5px; }
 }
+
+/* Messages : encarts de gauche plus étroits, encart « Envoyer » de droite plus large (Danny, 01/12/2026) */
+.reglages-grille.messages-grille { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+@media (max-height: 790px) { .messages-grille .bloc-notifications .sms-bloc { font-size: 13px; line-height: 1.2; padding: 4px 8px; } }
