@@ -533,3 +533,9 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 /* Agenda : corbeille sans contour (Danny, 01/12/2026) */
 .corbeille { border: 0; background: transparent; }
 .corbeille.depot { background: #ffe7e7; color: #d32f2f; border: 0; }
+
+/* Boutons verts : #dfe9d3 (vert des étiquettes « Au cabinet »), texte foncé ; la colonne de gauche (menu bleu nuit) n'est pas concernée (Danny, 01/12/2026) */
+:root { --vert-cta: #dfe9d3; }
+.btn.vert, .carte-connexion .btn-connexion { background: var(--vert-cta); color: var(--nuit); box-shadow: inset 0 0 0 1px #c6d6b6; }
+.btn.vert:hover, .carte-connexion .btn-connexion:hover { filter: brightness(.97); }
+.btn.vert:disabled { opacity: .6; }
