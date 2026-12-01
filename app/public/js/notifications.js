@@ -22,14 +22,14 @@ export async function carteNotifications({ surEnvoyer } = {}) {
       c.messages.map(m => h('option', { value: m.id, texte: m.titre })))));
     menuMsg.value = msgId;
     apercuMsg.textContent = courant().texte;
+    if (surEnvoyer) surEnvoyer(courant()); // l'encart « Envoyer » suit le message choisi
   }
   menuMsg.addEventListener('change', () => { msgId = menuMsg.value; dessiner(); });
   corps.append(
     h('div', { class: 'champ', style: { maxWidth: '460px' } }, h('label', { for: 'notif-message', texte: 'Message' }), menuMsg),
     apercuMsg,
     h('div', { class: 'rang' },
-      h('button', { class: 'btn vert petit', type: 'button', texte: 'Modifier', on: { click: () => modifier(courant()) } }),
-      h('button', { class: 'btn vert petit', type: 'button', texte: 'Envoyer', on: { click: () => surEnvoyer && surEnvoyer(courant()) } })));
+      h('button', { class: 'btn vert petit', type: 'button', texte: 'Modifier', on: { click: () => modifier(courant()) } })));
 
   function modifier(m) {
     const zone = h('textarea', { class: 'entree', id: 'notif-texte', rows: 9, maxlength: N.max, style: { height: '240px', resize: 'vertical', lineHeight: '1.45' } });
