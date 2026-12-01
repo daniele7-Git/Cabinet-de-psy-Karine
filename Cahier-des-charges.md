@@ -282,6 +282,8 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 ### Texte du SMS
 **Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Il n'y a **pas** de bouton « Rétablir le message d'origine » (supprimé à la demande de Danny, le 29/11/2026) : pour retrouver le texte d'origine, il suffit de le retaper dans la fenêtre « Changer le message ». Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
 
+- **Agenda : navigation sur 4 semaines avant et après (Danny, 01/12/2026)** : chaque clic sur « Semaine précédente » recule d’une semaine, jusqu’à 4 semaines avant la semaine en cours ; chaque clic sur « Semaine suivante » avance d’une semaine, jusqu’à 4 semaines après. Aux limites le bouton est grisé. « Cette semaine » ramène à la semaine en cours. Les boutons précédente / suivante restent mis en avant tant qu’on est en dehors de la semaine en cours.
+
 - **Fiche santé : titre pour les nouveaux patients (Danny, 01/12/2026)** : le titre est « Fiche santé de … » pour tous les patients, y compris un nouveau patient : il affiche « Fiche santé de nouveau patient » puis se complète au fil de la saisie (« Fiche santé de DUPONT Claire »). Remplace la mention « Fiche santé — nouveau patient ».
 
 - **Fiche : couleurs des statuts ; Accueil : heures sans « h » (Danny, 01/12/2026)** : dans « Dernières consultations » de la fiche, le mot « Réglé » est en vert et « En sus » en rouge. Sur l’Accueil, la tuile « Heures de consultation » affiche le nombre seul (par exemple « 1 », plus « 1 h »).

@@ -3,7 +3,8 @@ import { get } from '../api.js';
 import { page, toast } from '../ui.js';
 import { ouvrirRendezVous, ouvrirModification } from '../rdv.js';
 
-// Décalage par rapport à la semaine en cours : -1 = semaine précédente, 0 = cette semaine, 1 = semaine suivante.
+// Décalage par rapport à la semaine en cours, de -4 (4 semaines avant) à +4 (4 semaines après) ; chaque clic sur « Semaine précédente / suivante » avance d'une semaine.
+const LIMITE = 4;
 let decalage = 0;
 function decaler(iso, n) { const [y, m, d] = iso.split('-').map(Number); const t = new Date(Date.UTC(y, m - 1, d + n)); return t.toISOString().slice(0, 10); }
 // Le dimanche (jour fermé), la semaine de travail est celle qui commence le lendemain.
@@ -35,9 +36,9 @@ export async function rendre(ctx) {
 
   const nav = h('div', { class: 'ligne-outils' },
     h('div', { style: { display: 'flex', gap: '10px' } },
-      h('button', { class: 'pastille' + (decalage === -1 ? ' actif' : ''), type: 'button', 'aria-pressed': String(decalage === -1), texte: '‹ Semaine précédente', on: { click: () => { decalage = -1; ctx.rafraichir(); } } }),
+      h('button', { class: 'pastille' + (decalage < 0 ? ' actif' : ''), type: 'button', 'aria-pressed': String(decalage < 0), disabled: decalage <= -LIMITE, title: decalage <= -LIMITE ? 'Limite : 4 semaines avant la semaine en cours' : null, texte: '‹ Semaine précédente', on: { click: () => { decalage = Math.max(-LIMITE, decalage - 1); ctx.rafraichir(); } } }),
       h('button', { class: 'pastille' + (decalage === 0 ? ' actif' : ''), type: 'button', 'aria-pressed': String(decalage === 0), texte: 'Cette semaine', on: { click: () => { decalage = 0; ctx.rafraichir(); } } }),
-      h('button', { class: 'pastille' + (decalage === 1 ? ' actif' : ''), type: 'button', 'aria-pressed': String(decalage === 1), texte: 'Semaine suivante ›', on: { click: () => { decalage = 1; ctx.rafraichir(); } } })),
+      h('button', { class: 'pastille' + (decalage > 0 ? ' actif' : ''), type: 'button', 'aria-pressed': String(decalage > 0), disabled: decalage >= LIMITE, title: decalage >= LIMITE ? 'Limite : 4 semaines après la semaine en cours' : null, texte: 'Semaine suivante ›', on: { click: () => { decalage = Math.min(LIMITE, decalage + 1); ctx.rafraichir(); } } })),
     h('button', { class: 'btn vert nette', type: 'button', texte: '+ Rendez-vous', on: { click: () => ouvrirRendezVous({ date: ref, surCree: ctx.rafraichir }) } }));
 
   const legende = h('div', { class: 'legende' },

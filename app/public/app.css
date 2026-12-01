@@ -485,3 +485,6 @@ table.tab-patients td:is(:nth-child(1), :nth-child(2), :nth-child(3), :nth-child
 /* Fiche : « Réglé » en vert, « En sus » en rouge dans les dernières consultations (Danny, 01/12/2026) */
 .fiche .statut-regle { color: #2f7d32; font-weight: bold; }
 .fiche .statut-sus { color: #d32f2f; font-weight: bold; }
+
+/* Agenda : boutons de navigation désactivés aux limites (±4 semaines) */
+.pastille:disabled { opacity: .45; cursor: default; }
