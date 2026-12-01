@@ -30,8 +30,7 @@ export async function rendre(ctx) {
     titre: archives ? 'Patients archivés' : 'Patients', icone: 'personne',
     sousTitre: `${P.total} patient${P.total > 1 ? 's' : ''} · classés par nom puis prénom`,
     actions: [
-      h('button', { class: 'btn blanc', type: 'button', texte: archives ? 'Patients actifs' : 'Patients archivés', on: { click: () => { archives = !archives; lettre = ''; ctx.rafraichir(); } } }),
-      h('button', { class: 'btn enregistrer', type: 'button', texte: 'Enregistrer', on: { click: () => toast('Tout est enregistré') } })
+      h('button', { class: 'btn blanc', type: 'button', texte: archives ? 'Patients actifs' : 'Patients archivés', on: { click: () => { archives = !archives; lettre = ''; ctx.rafraichir(); } } })
     ],
     contenu: [
       h('div', { style: { display: 'flex', justifyContent: 'flex-end' } }, h('button', { class: 'btn vert petit', type: 'button', texte: '+ Nouveau patient', on: { click: () => ouvrirFiche({ id: null, surEnregistre: ctx.rafraichir }) } })),

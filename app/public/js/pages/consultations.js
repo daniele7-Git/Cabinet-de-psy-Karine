@@ -92,7 +92,6 @@ export async function rendre(ctx) {
 
   return page({
     titre: C.titre, icone: 'liste', sousTitre: C.sousTitre,
-    actions: h('button', { class: 'btn enregistrer', type: 'button', texte: 'Enregistrer', on: { click: () => toast('Tout est enregistré') } }),
     contenu: [boutons, h('div', { class: 'cadre-tableau' }, tableau)],
     bas: h('p', { texte: 'Les cases d\'une même colonne de statut sont exclusives. Cocher « Indisponible → SMS » bloque les autres cases de la ligne jusqu\'à ce qu\'elle soit décochée.' })
   });

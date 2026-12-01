@@ -49,7 +49,6 @@ export async function rendre(ctx) {
 
   return page({
     titre: A.titre, icone: 'agenda', sousTitre: A.sousTitre,
-    actions: h('button', { class: 'btn enregistrer', type: 'button', texte: 'Enregistrer', on: { click: () => toast('Tout est enregistré') } }),
     contenu: [nav, h('div', { class: 'cadre-tableau' }, grille)],
     bas: legende
   });
