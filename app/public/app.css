@@ -547,3 +547,7 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 /* Patients : boutons « Archiver » / « Désarchiver » en vert foncé #587a45, texte blanc (Danny, 01/12/2026) */
 .btn.vert.btn-archiver { background: #587a45; color: #fff; box-shadow: none; }
 .btn.vert.btn-archiver:hover { filter: brightness(1.12); }
+
+/* Fiche : bouton « Fermer » en rouge orangé terre cuite #c0583e (doux, texte blanc) (Danny, 01/12/2026) */
+.fiche .boutons-fiche .btn.blanc { background: #c0583e; color: #fff; border: 0; }
+.fiche .boutons-fiche .btn.blanc:hover { filter: brightness(1.08); }
