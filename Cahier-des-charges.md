@@ -852,3 +852,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Messages : texte de l'encart « Message SMS » (Danny, 02/12/2026)** : « Ci-dessous le contenu du message que vous enverrez au patient dès que vous cocherez la case « Indisponible → SMS » de la page « Consultations du jour ». »
 
 - **Messages : « cocherez » → « cochez » (Danny, 02/12/2026)** dans le texte de l'encart « Message SMS ».
+
+- **Centre de message groupé : texte (Danny, 02/12/2026)** : « Ci-dessous le contenu du message que vos patients recevront du [numéro de téléphone] ».
