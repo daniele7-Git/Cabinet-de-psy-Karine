@@ -749,3 +749,6 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 
 /* Agenda : corbeille décalée un peu vers la gauche (Danny, 02/12/2026) */
 .corbeille { margin-right: 28px; }
+
+/* Patients : bouton « Patients archivés » plus petit et taupe plus clair #a69882 (Danny, 02/12/2026) */
+.btn.bascule-archives { background: #a69882; border-color: #a69882; height: 32px; min-height: 0; padding: 0 12px; font-size: 13px; }
