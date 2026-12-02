@@ -284,3 +284,17 @@ test('supprimer ou déplacer un rendez-vous ne change pas les jours de consultat
   Dm.annulerRdv(db, b.id);
   assert.deepStrictEqual(db.patients[0].jours, ['L', 'J']);
 });
+
+test('Réglé / En sus : même règle que Au cabinet / En distanciel (bascule directe, recliquer décoche)', () => {
+  const db = base(); Dm.creerPatient(db, donnees());
+  const a = Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-23', heure: '10:00', lieu: 'cabinet' }).rdv;
+  Dm.appliquerStatut(db, a.id, 'paiement', 'regle');
+  assert.strictEqual(a.paiement, 'regle'); assert.strictEqual(Dm.soldeEnSeances(db, 1), 0);
+  Dm.appliquerStatut(db, a.id, 'paiement', 'sus'); // bascule directe vers En sus
+  assert.strictEqual(a.paiement, 'sus'); assert.strictEqual(Dm.soldeEnSeances(db, 1), 1);
+  assert.strictEqual(db.paiements.filter(x => x.rdvId === a.id).length, 0);
+  Dm.appliquerStatut(db, a.id, 'paiement', 'regle'); // bascule directe vers Réglé
+  assert.strictEqual(a.paiement, 'regle'); assert.strictEqual(Dm.soldeEnSeances(db, 1), 0);
+  Dm.appliquerStatut(db, a.id, 'paiement', null); // recliquer décoche
+  assert.strictEqual(a.paiement, null);
+});

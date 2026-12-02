@@ -51,11 +51,12 @@ export async function rendre(ctx) {
   const C = await get('/api/consultations?date=' + jourAffiche);
 
   async function basculer(ligne, champ, valeur) {
-    // « Réglé » et « En sus » sont deux cases indépendantes (vrai / faux) ; la présence reste un choix exclusif.
-    const independante = champ === 'regle' || champ === 'sus';
-    const nouveau = independante ? !ligne[champ] : (ligne.presence === valeur ? null : valeur);
+    // « Réglé » / « En sus » suivent la même règle que « Au cabinet » / « En distanciel » : une seule case cochée,
+    // cliquer sur l'autre bascule directement, recliquer sur la case cochée la décoche.
+    const paiement = champ === 'regle' || champ === 'sus';
+    const nouveau = paiement ? (ligne.paiement === champ ? null : champ) : (ligne.presence === valeur ? null : valeur);
     try {
-      await post('/api/statut', { rdvId: ligne.rdvId, champ, valeur: nouveau });
+      await post('/api/statut', { rdvId: ligne.rdvId, champ: paiement ? 'paiement' : champ, valeur: nouveau });
       await ctx.rafraichir();
       if (champ === 'presence' && nouveau === 'indisponible') ouvrirSms(ligne);
     } catch (e) { toast(e.message, true); ctx.rafraichir(); }
@@ -76,8 +77,8 @@ export async function rendre(ctx) {
       h('td', { class: 'c' }, rond(l, 'presence', 'cabinet', 'Au cabinet', indispo)),
       h('td', { class: 'c' }, rond(l, 'presence', 'distanciel', 'En distanciel', indispo)),
       h('td', { class: 'c' }, rond(l, 'presence', 'indisponible', 'Indisponible → SMS', false)),
-      h('td', { class: 'c' }, rond(l, 'regle', true, 'Réglé', Boolean(l.sus) && !l.regle)),
-      h('td', { class: 'c' }, rond(l, 'sus', true, 'En sus', Boolean(l.regle) && !l.sus)),
+      h('td', { class: 'c' }, rond(l, 'regle', true, 'Réglé', false)),
+      h('td', { class: 'c' }, rond(l, 'sus', true, 'En sus', false)),
       h('td', { class: 'c', texte: l.solde ? decimal2(l.solde) : '' }),
       h('td', { class: 'c' }, h('button', { class: 'btn lien', type: 'button', title: 'Ouvrir la fiche médicale', 'aria-label': `Dossier de ${l.nom} ${l.prenom}`, on: { click: () => ouvrirFiche({ id: l.patientId, surEnregistre: ctx.rafraichir }) } }, iconeDossier())),
       h('td', { class: 'c' }, h('button', { class: 'btn lien', type: 'button', title: 'Ordonnance', 'aria-label': `Ordonnance de ${l.nom} ${l.prenom}`, on: { click: () => ouvrirOrdonnance(l.patientId) } }, iconeCaducee())));

@@ -820,3 +820,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Patients : bouton « Patients archivés » en ocre doré #b08a3e (Danny, 02/12/2026)** : remplace le taupe #a69882 (taille inchangée).
 
 - **Fenêtres de mise à jour : « Plus tard » remplacé par une croix (Danny, 02/12/2026)** : dans « Pages mises à jour » et « Mise à jour installée », le bouton « Plus tard » est supprimé ; un petit cercle avec une croix × en haut à droite ferme la fenêtre.
+
+- **Consultations du jour : « Réglé » / « En sus » avec la même règle que « Au cabinet » / « En distanciel » (Danny, 02/12/2026)** : une seule des deux cases peut être cochée ; cliquer sur l'autre bascule directement (plus de case grisée), recliquer sur la case cochée la décoche. Passer de « En sus » à « Réglé » retire le +1 du solde ; passer de « Réglé » à « En sus » l'ajoute.
