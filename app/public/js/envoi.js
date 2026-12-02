@@ -91,6 +91,19 @@ export function creerEnvoi({ surChoix } = {}) {
     toast(`Envoi lancé pour ${liste.length} patient${liste.length > 1 ? 's' : ''} : un SMS séparé pour chacun (raccourci « ${NOM_RACCOURCI} »).`);
   }
 
+  // Une colonne si tous les patients tiennent dans l'encart ; sinon 3 colonnes (remplies de haut en bas), avec défilement vertical au-delà.
+  const encartPatients = h('div', { class: 'envoi-encart-patients', role: 'group', 'aria-label': 'Patients' });
+  function disposerColonnes() {
+    const n = destinataires.length;
+    const ligne = (zoneListe.firstElementChild && zoneListe.firstElementChild.offsetHeight) || 30;
+    const dispo = encartPatients.clientHeight - (barreCoches.offsetHeight || 0) - 14;
+    const capacite = Math.max(1, Math.floor(dispo / ligne));
+    const colonnes = n > capacite;
+    zoneListe.classList.toggle('en-colonnes', colonnes);
+    zoneListe.style.gridTemplateRows = colonnes ? 'repeat(' + Math.ceil(n / 3) + ', auto)' : '';
+  }
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => disposerColonnes()).observe(encartPatients);
+
   function dessinerListe() {
     apercu.textContent = message ? texteFinal() : '';
     dateJour.disabled = mode !== 'jour'; heureDe.disabled = mode !== 'jour'; heureA.disabled = mode !== 'jour'; dateDebut.disabled = mode !== 'periode'; dateFin.disabled = mode !== 'periode';
@@ -104,8 +117,9 @@ export function creerEnvoi({ surChoix } = {}) {
       const ok = numeroInternational(d.tel);
       const caseP = h('input', { type: 'checkbox', checked: coches.has(d.id), 'aria-label': `Cocher ${d.prenom} ${d.nom}`, on: { change: (e) => { if (e.target.checked) coches.add(d.id); else coches.delete(d.id); dessinerListe(); } } });
       return h('div', { class: 'notif-destinataire' },
-        h('label', { class: 'envoi-patient' }, caseP, h('span', { texte: `${d.prenom} ${d.nom}` + (d.detail ? ` (${d.detail})` : '') + (ok ? '' : ' : numéro manquant ou invalide') + (ouverts.has(d.id) ? ' ✓' : '') })));
+        h('label', { class: 'envoi-patient' }, caseP, h('span', { title: d.detail || null }, `${d.prenom} ${d.nom}`, d.detail ? h('span', { class: 'envoi-detail', texte: ` (${d.detail})` }) : null, (ok ? '' : ' : numéro manquant ou invalide') + (ouverts.has(d.id) ? ' ✓' : ''))));
     }) : [h('p', { class: 'info-semaine', texte: message ? 'Aucun patient concerné pour ces dates.' : '' })]));
+    disposerColonnes();
   }
 
   async function charger() {
@@ -136,13 +150,14 @@ export function creerEnvoi({ surChoix } = {}) {
   dateJour.addEventListener('change', majHeures);
   majHeures();
 
+  encartPatients.append(barreCoches, zoneListe);
   const panneau = h('section', { class: 'carte bloc-reglage bloc-envoi', 'aria-label': 'Envoyer le message' },
     enteteEnvoi,
     h('p', { class: 'envoi-titre-choix', texte: 'À envoyer à :' }),
     options, zoneJetons,
     h('p', { class: 'info-semaine', texte: 'Message qui sera envoyé :' }), apercu,
     infoListe,
-    h('div', { class: 'envoi-encart-patients', role: 'group', 'aria-label': 'Patients' }, barreCoches, zoneListe),
+    encartPatients,
     h('div', { class: 'rang', style: { justifyContent: 'flex-end' } }, envoyer));
 
   function afficher(m, categories) {
