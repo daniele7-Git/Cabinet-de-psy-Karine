@@ -282,6 +282,8 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 ### Texte du SMS
 **Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Il n'y a **pas** de bouton « Rétablir le message d'origine » (supprimé à la demande de Danny, le 29/11/2026) : pour retrouver le texte d'origine, il suffit de le retaper dans la fenêtre « Changer le message ». Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
 
+- **Messages : date de fin alignée (Danny, 02/12/2026)** : sur la ligne « Patients du [date] au [date] », la case de la date de fin est agrandie (de 110 à 140 px) pour que son bord droit soit exactement au bord droit de la seconde case d’heure de la ligne du dessus (mesuré : 592 à 732 px pour les deux).
+
 - **Messages : case « à » rapprochée (Danny, 02/12/2026)** : sur la ligne « Patients du [date] de [--:--] à [--:--] », la deuxième case d’heure est rapprochée de la première : elles sont séparées seulement par le mot « à » (écart de 2 px entre la première case et le mot « à », puis 2 px entre « à » et la seconde case). La première case d’heure reste alignée avec la date de fin de la ligne du dessous.
 
 - **Messages : cases des heures plus étroites (Danny, 02/12/2026)** : les deux menus d’heures « de [--:--] à [--:--] » passent de 110 à 78 puis **62 px** de large (texte 12,5 px) ; ils restent alignés à gauche sur les mêmes colonnes que les dates de la ligne du dessous (début des colonnes inchangé).

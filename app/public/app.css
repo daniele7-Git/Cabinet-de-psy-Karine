@@ -704,3 +704,7 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 .bloc-envoi .envoi-texte.ligne-jour .envoi-mot:last-of-type, .bloc-envoi .envoi-texte.ligne-jour .envoi-mot + select + .envoi-mot { width: 12px; margin: 0 -3px; }
 .bloc-envoi .envoi-texte.ligne-jour .envoi-mot + select + .envoi-mot { margin: 0 -9px 0 -3px; text-align: right; }
 .bloc-envoi .envoi-texte.ligne-jour select.envoi-heure:last-child { margin-left: -6px; }
+
+/* Messages : la date de fin s'étend jusqu'au bord droit de la seconde case d'heure (Danny, 02/12/2026) */
+.bloc-envoi .envoi-texte.ligne-periode { grid-template-columns: 76px 110px 24px 62px 12px 62px; }
+.bloc-envoi .envoi-texte.ligne-periode .entree:last-child { width: 140px; }
