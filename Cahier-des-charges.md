@@ -802,3 +802,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 | 13.15 | Règlement partiel | Exemple : 2 séances à 60 € dues, le patient paie 90 €. | Tranché par Danny le 27/11/2026 : la Comptabilité calcule le solde restant ; la date de la séance la plus ancienne n’est retirée qu’une fois cette séance entièrement payée. |
 
 - **Boutons des jours (Consultations) et « semaine » : bleu #5b7c99 (Danny, 02/12/2026)** : le bouton actif des jours dans Consultations du jour, ainsi que les boutons « Cette semaine » / semaines précédente et suivante (Agenda, Rétrospective), passent au bleu ardoise **#5b7c99**.
+
+- **Comptabilité : sélecteur de période en bleu #5b7c99 (Danny, 02/12/2026)** : le sélecteur « Période » en haut à droite de la page Comptabilité passe au bleu ardoise **#5b7c99**, texte blanc.
