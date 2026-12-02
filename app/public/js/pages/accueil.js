@@ -44,7 +44,7 @@ export async function rendre(ctx) {
     h('button', { class: 'lien-carte', type: 'button', texte: 'Voir l\'agenda de la semaine →', on: { click: () => ctx.aller('#/agenda') } }));
 
   const colonne = (c) => h('div', { class: 'col' },
-    h('h3', { texte: c.revue }),
+    h('h3', { texte: `« ${c.revue} »`, style: { textDecoration: 'underline', textUnderlineOffset: '3px' } }),
     c.articles.map(a => h('div', { class: 'article' }, h('h4', { texte: a.titre }), h('p', { texte: a.resume }),
       h('a', { class: 'lire', href: c.lien, target: '_blank', rel: 'noopener noreferrer', texte: 'Lire l\'article →' }))));
   const actus = h('section', { class: 'carte actualites', 'aria-label': 'Actualités' }, h('h2', { texte: 'Actualités' }), h('div', { class: 'colonnes' }, ACTUALITES.map(colonne)),
