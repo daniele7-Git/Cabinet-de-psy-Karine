@@ -59,7 +59,7 @@ function verifierVersionPages(e) {
   pagesObsoletesAffichees = true;
   fenetre({
     titre: 'Pages mises à jour', classe: 'confirmation', croix: true, onFermer: () => { pagesObsoletesAffichees = false; },
-    corps: [h('p', { texte: 'Les pages du site ont été mises à jour. Actualisez pour afficher la dernière version.' })],
+    corps: [h('p', { texte: 'Les pages du site ont été mises à jour. « Actualisez maintenant » pour afficher la dernière version.' })],
     boutons: (fermer) => [
       h('button', { class: 'btn vert', type: 'button', texte: 'Actualiser maintenant', on: { click: () => location.reload() } })
     ]
