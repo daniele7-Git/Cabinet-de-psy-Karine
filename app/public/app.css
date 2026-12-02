@@ -727,3 +727,8 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 /* Messages : la bibliothèque est plus haute (3/5 de la hauteur), le Message SMS prend les 2/5 restants (Danny, 02/12/2026) */
 .reglages-grille.messages-grille { grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); }
 .messages-grille .bloc-notifications .sms-bloc { max-height: none; }
+
+/* Messages : le Message SMS prend la hauteur de son texte (sans défilement) ; la bibliothèque prend le reste (Danny, 02/12/2026) */
+.reglages-grille.messages-grille { grid-template-rows: minmax(0, 1fr) auto; }
+.messages-grille #texte-sms { max-height: none; overflow: visible; }
+@media (max-height: 790px) { .messages-grille #texte-sms { max-height: none; overflow: visible; } }
