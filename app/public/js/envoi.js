@@ -57,7 +57,7 @@ export function creerEnvoi({ surChoix } = {}) {
   // « Envoyer message : » + menu déroulant sur une même ligne ; le menu suit (et commande) le message choisi dans la bibliothèque.
   const menuMessage = h('select', { class: 'entree', id: 'envoi-message', 'aria-label': 'Message à envoyer' });
   menuMessage.addEventListener('change', () => { if (surChoix) surChoix(menuMessage.value); });
-  const enteteEnvoi = h('div', { class: 'envoi-entete' }, h('h2', { texte: 'Envoyer message :' }), menuMessage);
+  const enteteEnvoi = h('div', { class: 'envoi-entete' }, h('h2', { texte: 'Objet :' }), menuMessage);
   let categoriesMenu = null;
 
   const zoneJetons = h('div', { class: 'envoi-jetons' });
