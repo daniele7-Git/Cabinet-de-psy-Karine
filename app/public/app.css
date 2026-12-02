@@ -78,8 +78,8 @@ button { cursor: pointer; }
 .btn.lien { background: none; color: var(--sauge-fonce); padding: 0; height: auto; text-decoration: underline; font: bold 14px var(--sans); }
 .btn:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #6aa0d8; outline-offset: 2px; }
 .pastille { height: 38px; padding: 0 16px; border: 1px solid var(--bord); border-radius: 10px; background: #fff; font: bold 14.5px var(--sans); letter-spacing: .01em; color: var(--texte); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-.pastille.actif { background: var(--nuit); border-color: var(--nuit); color: #fff; }
-.pastille.ronde { width: 38px; padding: 0; border-radius: 50%; font-size: 13px; }
+.pastille.actif { background: #5b7c99; border-color: #5b7c99; color: #fff; } /* jours (Consultations) et « semaine » : bleu ardoise #5b7c99 (Danny, 02/12/2026) */
+.pastille.ronde.actif { background: var(--sauge); border-color: var(--sauge); }
 .pastille.ronde.actif { background: var(--sauge); border-color: var(--sauge); }
 
 /* ---------- Cartes et tableaux ---------- */

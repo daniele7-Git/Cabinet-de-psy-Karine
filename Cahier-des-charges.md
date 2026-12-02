@@ -800,3 +800,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 | 13.21 | Colonne Solde en séances | Combien de décimales afficher ? | Validé par Danny le 27/11/2026 : 2 décimales (« 0,50 »), case vide si le solde est 0. |
 | 13.22 | Rendement et revenu par jour | Que veut dire « perçu dans la journée » et comment calculer l'heure de fin de la dernière séance ? | Validé par Danny le 27/11/2026 : perçu = séances du jour cochées « Réglé » + « En sus », sans aucun règlement de la Comptabilité ; heure de fin = heure de début de la dernière séance + 20 minutes. |
 | 13.15 | Règlement partiel | Exemple : 2 séances à 60 € dues, le patient paie 90 €. | Tranché par Danny le 27/11/2026 : la Comptabilité calcule le solde restant ; la date de la séance la plus ancienne n’est retirée qu’une fois cette séance entièrement payée. |
+
+- **Boutons des jours (Consultations) et « semaine » : bleu #5b7c99 (Danny, 02/12/2026)** : le bouton actif des jours dans Consultations du jour, ainsi que les boutons « Cette semaine » / semaines précédente et suivante (Agenda, Rétrospective), passent au bleu ardoise **#5b7c99**.
