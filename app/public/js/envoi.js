@@ -51,7 +51,7 @@ export function creerEnvoi({ surChoix } = {}) {
     return h('label', { class: 'cb envoi-option' }, r, h('span', { class: 'envoi-texte' }, ...contenu));
   };
   const options = h('div', { class: 'envoi-options' },
-    radio('jour', 'Patients de la journée du ', dateJour, ' de ', heureDe, 'h à ', heureA, 'h'),
+    radio('jour', 'Patients du ', dateJour, ' de ', heureDe, 'h à ', heureA, 'h'),
     radio('periode', 'Patients du ', dateDebut, ' au ', dateFin));
 
   // « Envoyer message : » + menu déroulant sur une même ligne ; le menu suit (et commande) le message choisi dans la bibliothèque.
