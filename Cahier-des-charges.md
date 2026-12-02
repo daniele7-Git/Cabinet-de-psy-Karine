@@ -844,3 +844,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Centre de message groupé : texte de la ligne du numéro (Danny, 02/12/2026)** : « Ci-dessous le contenu du message que vous enverrez à vos patients depuis le [numéro de téléphone] : ».
 
 - **Messages : Centre de message groupé plus large (Danny, 02/12/2026)** : l'encart passe de 650 à 760 px (au plus 68 % de la largeur), pour que « Ci-dessous le contenu du message… depuis le [numéro] » tienne sur une seule ligne.
+
+- **Messages : Centre de message groupé ajusté au numéro (Danny, 02/12/2026)** : largeur ramenée à 750 px, l'encart s'arrête juste après la case du numéro de téléphone.
