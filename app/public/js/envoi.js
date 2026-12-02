@@ -51,8 +51,8 @@ export function creerEnvoi({ surChoix } = {}) {
     return h('label', { class: 'cb envoi-option' }, r, h('span', { class: 'envoi-texte' }, ...contenu));
   };
   const options = h('div', { class: 'envoi-options' },
-    radio('jour', 'Patients du ', dateJour, ' de ', heureDe, ' à ', heureA),
-    radio('periode', 'Patients du ', dateDebut, ' au ', dateFin));
+    radio('jour', 'Patients du ', dateJour, h('span', { class: 'envoi-mot', texte: 'de' }), heureDe, h('span', { class: 'envoi-mot', texte: 'à' }), heureA),
+    radio('periode', 'Patients du ', dateDebut, h('span', { class: 'envoi-mot', texte: 'au' }), dateFin));
 
   // « Envoyer message : » + menu déroulant sur une même ligne ; le menu suit (et commande) le message choisi dans la bibliothèque.
   const menuMessage = h('select', { class: 'entree', id: 'envoi-message', 'aria-label': 'Message à envoyer' });

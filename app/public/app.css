@@ -684,3 +684,8 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 .bloc-envoi .envoi-texte .entree.envoi-heure { width: 70px; padding-left: 6px; padding-right: 2px; }
 .bloc-envoi .envoi-option { font-size: 14px; }
 .reglages-grille.messages-grille { grid-template-columns: minmax(0, min(760px, 60%)) minmax(0, 1fr); }
+
+/* Messages : les deux lignes (journée / période) ont les mêmes colonnes : date, mot, case de 128 px (Danny, 02/12/2026) */
+.bloc-envoi .envoi-texte .envoi-mot { display: inline-block; width: 26px; text-align: center; }
+.bloc-envoi .envoi-texte .entree, .bloc-envoi .envoi-texte .entree.envoi-heure { width: 128px; box-sizing: border-box; }
+.bloc-envoi .envoi-texte { display: inline-grid; grid-template-columns: 76px 128px 26px 128px 26px 128px; column-gap: 6px; align-items: center; justify-content: start; }
