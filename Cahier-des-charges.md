@@ -282,6 +282,8 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 ### Texte du SMS
 **Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Il n'y a **pas** de bouton « Rétablir le message d'origine » (supprimé à la demande de Danny, le 29/11/2026) : pour retrouver le texte d'origine, il suffit de le retaper dans la fenêtre « Changer le message ». Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
 
+- **Consultations du jour : cases « Réglé » et « En sus » indépendantes (Danny, 02/12/2026)** : ces deux cases sont disponibles pour toute consultation, quelle que soit la date (champ « Aller au [date] » pour atteindre un autre jour) et même sans présence cochée. Quand « Réglé » est cochée, « En sus » reste cochable : les deux cases peuvent être cochées ensemble. Cocher « Réglé » ne diminue pas le solde (seul un règlement saisi en Comptabilité le diminue) ; cocher « En sus » ajoute +1 au solde du patient. Cette règle remplace l'ancien verrouillage / « En sus » automatique du 01/12.
+
 - **Messages : titre « Centre de message groupé » (Danny, 02/12/2026)** : le texte « Centre de message groupé », **en gras, 20 px**, est ajouté en haut de l’encart de gauche, **au-dessus de « Objet : »**. L’encart ne défile toujours pas (vérifié à 720 px de haut).
 
 - **Messages : « Objet » (Danny, 02/12/2026)** : le titre « Envoyer message : » de l’encart de gauche s’appelle maintenant « **Objet :** » (suivi du menu déroulant du message choisi, par exemple « Retard léger »).

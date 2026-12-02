@@ -52,8 +52,9 @@ export async function rendre(ctx) {
   const C = await get('/api/consultations?date=' + jourAffiche);
 
   async function basculer(ligne, champ, valeur) {
-    const actuel = champ === 'presence' ? ligne.presence : ligne.paiement;
-    const nouveau = actuel === valeur ? null : valeur;
+    // « Réglé » et « En sus » sont deux cases indépendantes (vrai / faux) ; la présence reste un choix exclusif.
+    const independante = champ === 'regle' || champ === 'sus';
+    const nouveau = independante ? !ligne[champ] : (ligne.presence === valeur ? null : valeur);
     try {
       await post('/api/statut', { rdvId: ligne.rdvId, champ, valeur: nouveau });
       await ctx.rafraichir();
@@ -62,7 +63,7 @@ export async function rendre(ctx) {
   }
   const rond = (ligne, champ, valeur, libelle, desactive) => h('input', {
     type: 'checkbox', class: 'rond', 'aria-label': `${libelle} — ${ligne.nom} ${ligne.prenom}`,
-    checked: (champ === 'presence' ? ligne.presence : ligne.paiement) === valeur, disabled: desactive,
+    checked: (champ === 'presence' ? ligne.presence === valeur : Boolean(ligne[champ])), disabled: desactive,
     on: { click: (e) => { e.preventDefault(); basculer(ligne, champ, valeur); } }
   });
 
@@ -76,8 +77,8 @@ export async function rendre(ctx) {
       h('td', { class: 'c' }, rond(l, 'presence', 'cabinet', 'Au cabinet', indispo)),
       h('td', { class: 'c' }, rond(l, 'presence', 'distanciel', 'En distanciel', indispo)),
       h('td', { class: 'c' }, rond(l, 'presence', 'indisponible', 'Indisponible → SMS', false)),
-      h('td', { class: 'c' }, rond(l, 'paiement', 'regle', 'Réglé', !honore || l.paiementVerrouille)),
-      h('td', { class: 'c' }, rond(l, 'paiement', 'sus', 'En sus', !honore || l.paiementVerrouille)),
+      h('td', { class: 'c' }, rond(l, 'regle', true, 'Réglé', false)),
+      h('td', { class: 'c' }, rond(l, 'sus', true, 'En sus', false)),
       h('td', { class: 'c', texte: l.solde ? decimal2(l.solde) : '' }),
       h('td', { class: 'c' }, h('button', { class: 'btn lien', type: 'button', title: 'Ouvrir la fiche médicale', 'aria-label': `Dossier de ${l.nom} ${l.prenom}`, on: { click: () => ouvrirFiche({ id: l.patientId, surEnregistre: ctx.rafraichir }) } }, iconeDossier())),
       h('td', { class: 'c' }, h('button', { class: 'btn lien', type: 'button', title: 'Ordonnance', 'aria-label': `Ordonnance de ${l.nom} ${l.prenom}`, on: { click: () => ouvrirOrdonnance(l.patientId) } }, iconeCaducee())));
@@ -87,7 +88,8 @@ export async function rendre(ctx) {
     h('tbody', {}, corps.length ? corps : h('tr', {}, h('td', { colspan: 11, class: 'vide-message', texte: 'Aucune consultation ce jour.' }))));
 
   const boutons = h('div', { class: 'ligne-outils compact' },
-    h('div', { style: { display: 'flex', gap: '10px' }, role: 'group', 'aria-label': 'Jour de la semaine' }, C.boutonsJours.map(b => h('button', { class: 'pastille' + (b.actif ? ' actif' : ''), type: 'button', 'aria-pressed': b.actif ? 'true' : 'false', texte: b.libelle, on: { click: () => { jourAffiche = b.date; ctx.rafraichir(); } } }))),
+    h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center' }, role: 'group', 'aria-label': 'Jour de la semaine' }, C.boutonsJours.map(b => h('button', { class: 'pastille' + (b.actif ? ' actif' : ''), type: 'button', 'aria-pressed': b.actif ? 'true' : 'false', texte: b.libelle, on: { click: () => { jourAffiche = b.date; ctx.rafraichir(); } } }))),
+    h('label', { class: 'aller-date' }, 'Aller au ', h('input', { class: 'entree', type: 'date', value: C.date, 'aria-label': 'Aller à une date', on: { change: (e) => { if (e.target.value) { jourAffiche = e.target.value; ctx.rafraichir(); } } } })),
     h('button', { class: 'btn vert nette', type: 'button', texte: '+ Consultation', on: { click: () => ouvrirRendezVous({ date: C.date, surCree: ctx.rafraichir }) } }));
 
   return page({

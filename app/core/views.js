@@ -60,10 +60,9 @@ function consultationsDuJour(db, date) {
     const seances = M.soldeEnSeances(db, p.id);
     return {
       rdvId: r.id, patientId: p.id, heure: r.heure, nom: p.nom, prenom: p.prenom,
-      presence: r.presence, paiement: M.paiementAffiche(db, r),
+      presence: r.presence, paiement: M.paiementAffiche(db, r), regle: M.paiementsAffiches(db, r).regle, sus: M.paiementsAffiches(db, r).sus,
       lieuPrevu: M.lieuAffiche(db, r, periodes(db)),
       solde: seances > 0 ? seances : null,
-      paiementVerrouille: M.paiementVerrouille(db, r),
       etoiles: M.creancesAnterieures(db, p.id, r.date) + (reporteSemaine(db, D.lundiDe(D.ajouterJours(r.date, -7))).includes(p.id) ? 1 : 0),
       telephone: p.tel
     };
@@ -94,7 +93,7 @@ function patientFiche(db, id, aujourdhui) {
   const dernieres = db.rdvs
     .filter(r => r.patientId === p.id && !r.annule && r.date <= aujourdhui && (r.presence || r.paiement))
     .sort((a, b) => b.date.localeCompare(a.date) || b.heure.localeCompare(a.heure)).slice(0, 9)
-    .map(r => ({ date: r.date, lieu: r.presence || M.lieuAffiche(db, r, per), statut: r.presence === 'indisponible' ? 'Indisponible → SMS' : (M.paiementAffiche(db, r) === 'regle' ? 'Réglé' : (r.paiement === 'sus' ? 'En sus' : '')) }));
+    .map(r => ({ date: r.date, lieu: r.presence || M.lieuAffiche(db, r, per), statut: r.presence === 'indisponible' ? 'Indisponible → SMS' : (M.paiementAffiche(db, r) === 'sus' ? 'En sus' : (M.paiementAffiche(db, r) === 'regle' ? 'Réglé' : '')) }));
   return { patient: p, dernieres };
 }
 
@@ -206,7 +205,7 @@ function retrospective(db, lundi) {
     const j = semaine.filter(r => r.date === date);
     const cab = j.filter(r => r.presence === 'cabinet').length, dis = j.filter(r => r.presence === 'distanciel').length;
     const realisees = j.filter(M.honoree).sort((a, b) => a.heure.localeCompare(b.heure));
-    const revenu = M.arrondi2(realisees.filter(r => r.paiement === 'regle' || r.paiement === 'sus').reduce((s, r) => s + (r.tarif || 0), 0));
+    const revenu = M.arrondi2(realisees.filter(r => r.paiement).reduce((s, r) => s + (r.tarif || 0), 0));
     let rendement = null, moyen = null;
     if (realisees.length) {
       const amplitude = (D.enMinutes(realisees[realisees.length - 1].heure) + M.DUREE_SEANCE - D.enMinutes(realisees[0].heure)) / 60;

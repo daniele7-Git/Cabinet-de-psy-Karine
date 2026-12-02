@@ -735,3 +735,7 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 
 /* Messages : titre « Centre de message groupé » en gras, 20 px, au-dessus de « Objet » (Danny, 02/12/2026) */
 .messages-grille .bloc-envoi h2.envoi-centre { font: bold 20px var(--serif); margin: 0 0 8px; color: var(--nuit); }
+
+/* Consultations : accès à n'importe quelle date (Danny, 02/12/2026) */
+.ligne-outils .aller-date { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--nuit); margin-left: auto; margin-right: 12px; }
+.ligne-outils .aller-date .entree { height: 36px; width: 150px; font-size: 14px; }

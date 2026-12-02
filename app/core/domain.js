@@ -108,7 +108,7 @@ function modifierPatient(db, id, donnees) {
   // Le tarif de la fiche s'applique aussi aux séances déjà faites mais pas encore réglées (aucun règlement, même partiel) ;
   // les séances réglées gardent le tarif auquel elles ont été payées.
   for (const r of db.rdvs) {
-    if (r.patientId === ancien.id && r.tarif && r.paiement !== 'regle' && payeDuRdv(db, r) === 0) r.tarif = ancien.tarif;
+    if (r.patientId === ancien.id && r.tarif && !aRegle(r) && payeDuRdv(db, r) === 0) r.tarif = ancien.tarif;
   }
   return ancien;
 }
@@ -207,16 +207,31 @@ function lieuAffiche(db, r, periodes) {
 }
 
 // ---------- Paiements, statuts, solde ----------
+// Chaque séance a deux cases indépendantes : « Réglé » et « En sus » (r.paiement : null, 'regle', 'sus' ou 'regle+sus').
+//  - « En sus » : la séance s'ajoute au solde du patient (+1 séance) ; elle reste due tant qu'un règlement saisi en Comptabilité ne la couvre pas.
+//  - « Réglé » : la séance du jour a été payée ; cette case ne diminue jamais le solde (seul un règlement saisi en Comptabilité le diminue).
+function aRegle(r) { return r.paiement === 'regle' || r.paiement === 'regle+sus'; }
+function aSus(r) { return r.paiement === 'sus' || r.paiement === 'regle+sus'; }
+function composerPaiement(regle, sus) { return regle && sus ? 'regle+sus' : (regle ? 'regle' : (sus ? 'sus' : null)); }
+
 function paiementsDuRdv(db, rdvId) { return db.paiements.filter(x => x.rdvId === rdvId); }
 function payeDuRdv(db, r) { return arrondi2(paiementsDuRdv(db, r.id).reduce((s, x) => s + x.montant, 0)); }
+// Somme qui réduit réellement la dette d'une séance « En sus » : les règlements de la Comptabilité (pas la case « Réglé »).
+function couvertDuRdv(db, r) { return arrondi2(paiementsDuRdv(db, r.id).filter(x => x.source !== 'regle').reduce((s, x) => s + x.montant, 0)); }
 function dueDuRdv(db, r) {
-  if (r.annule || r.paiement !== 'sus' || !r.tarif) return 0;
-  return Math.max(0, arrondi2(r.tarif - payeDuRdv(db, r)));
+  if (r.annule || !aSus(r) || !r.tarif) return 0;
+  return Math.max(0, arrondi2(r.tarif - couvertDuRdv(db, r)));
 }
-// « En sus » entièrement payé plus tard : il s'affiche « Réglé ».
+// Cases affichées : « En sus » entièrement couvert plus tard par la Comptabilité s'affiche « Réglé ».
+function paiementsAffiches(db, r) {
+  const sus = aSus(r) && dueDuRdv(db, r) > 0;
+  const regle = aRegle(r) || (aSus(r) && !sus && Boolean(r.tarif));
+  return { regle, sus };
+}
+// Valeur unique (ancien affichage) : « En sus » prime sur « Réglé ».
 function paiementAffiche(db, r) {
-  if (r.paiement === 'sus' && dueDuRdv(db, r) === 0) return 'regle';
-  return r.paiement;
+  const a = paiementsAffiches(db, r);
+  return a.sus ? 'sus' : (a.regle ? 'regle' : null);
 }
 function soldePatientEuros(db, patientId) {
   return arrondi2(db.rdvs.filter(r => r.patientId === patientId).reduce((s, r) => s + dueDuRdv(db, r), 0));
@@ -230,48 +245,39 @@ function soldeEnSeances(db, patientId) {
 function creancesAnterieures(db, patientId, date) {
   return db.rdvs.filter(r => r.patientId === patientId && r.date < date && dueDuRdv(db, r) > 0).length;
 }
-// Séance obligatoirement « En sus » (le patient devait déjà des séances) : modifiable seulement une fois le solde soldé.
-function paiementVerrouille(db, r) { return r.verrouSus === true && !r.annule && soldePatientEuros(db, r.patientId) > 0; }
 function honoree(r) { return r.presence === 'cabinet' || r.presence === 'distanciel'; }
 
-function retirerPaiements(db, rdvId) { db.paiements = db.paiements.filter(x => x.rdvId !== rdvId); }
+function retirerPaiements(db, rdvId, source) { db.paiements = db.paiements.filter(x => x.rdvId !== rdvId || (source && x.source !== source)); }
 
-// Applique une case de Consultations du jour. champ : 'presence' ou 'paiement'.
+// Applique une case de Consultations du jour. champ : 'presence', 'regle', 'sus' (valeur vraie/fausse) ou, pour l'ancien format, 'paiement' (null, 'regle', 'sus').
+// Les cases « Réglé » et « En sus » sont disponibles pour toutes les consultations, quelle que soit la date ou la présence.
 function appliquerStatut(db, rdvId, champ, valeur) {
   const r = trouverRdv(db, rdvId);
   const p = trouverPatient(db, r.patientId);
   if (r.annule) throw ERREUR('ANNULE', 'Cette consultation est annulée');
   if (champ === 'presence') {
     if (![null, 'cabinet', 'distanciel', 'indisponible'].includes(valeur)) throw ERREUR('VALEUR', 'Statut inconnu');
-    if (valeur !== r.presence && !(honoree({ presence: valeur })) && r.paiement) {
-      if (paiementsDuRdv(db, r.id).some(x => x.source === 'comptabilite')) throw ERREUR('REGLEMENT', 'Un règlement a été saisi en Comptabilité pour cette séance : supprimez-le d\'abord');
-      r.paiement = null; retirerPaiements(db, r.id);
-    }
     r.presence = valeur;
-    if (!honoree(r)) r.verrouSus = false;
-    if (valeur === 'cabinet' || valeur === 'distanciel') {
-      if (!r.tarif) r.tarif = p.tarif;
-      // Tant que le patient doit des séances, la séance honorée est obligatoirement « En sus » et verrouillée.
-      if (!r.paiement || r.paiement === 'regle' || r.verrouSus) {
-        if (soldePatientEuros(db, p.id) - dueDuRdv(db, r) > 0) {
-          retirerPaiements(db, r.id); r.paiement = 'sus'; r.tarif = p.tarif; r.verrouSus = true;
-        }
-      }
-    }
+    if (valeur === 'cabinet' || valeur === 'distanciel') { if (!r.tarif) r.tarif = p.tarif; }
+    return r;
+  }
+  if (champ === 'regle' || champ === 'sus') {
+    if (valeur !== true && valeur !== false) throw ERREUR('VALEUR', 'Statut de paiement inconnu');
+    const regle = champ === 'regle' ? valeur : aRegle(r);
+    const sus = champ === 'sus' ? valeur : aSus(r);
+    if (champ === 'sus' && !valeur && paiementsDuRdv(db, r.id).some(x => x.source === 'comptabilite')) throw ERREUR('REGLEMENT', 'Un règlement a été saisi en Comptabilité pour cette séance : supprimez-le d\'abord');
+    if (regle || sus) { if (!r.tarif) r.tarif = p.tarif; }
+    r.paiement = composerPaiement(regle, sus);
+    // La case « Réglé » enregistre l'encaissement de la séance du jour (il n'abaisse pas le solde).
+    retirerPaiements(db, r.id, 'regle');
+    if (regle) db.paiements.push({ id: prochainId(db, 'paiement'), reglementId: null, rdvId: r.id, patientId: r.patientId, date: r.date, montant: r.tarif, source: 'regle' });
     return r;
   }
   if (champ === 'paiement') {
     if (![null, 'regle', 'sus'].includes(valeur)) throw ERREUR('VALEUR', 'Statut de paiement inconnu');
-    if (valeur !== 'sus' && paiementVerrouille(db, r)) throw ERREUR('VERROU', "Ce patient a un solde à régler : cette séance reste « En sus » tant que son solde n'est pas soldé (règlement en Comptabilité).");
-    if (valeur !== null && !honoree(r)) throw ERREUR('PRESENCE', 'Cochez d\'abord « Au cabinet » ou « En distanciel »');
     if (valeur === paiementAffiche(db, r)) return r;
-    const reglements = paiementsDuRdv(db, r.id).filter(x => x.source === 'comptabilite');
-    if (reglements.length && valeur !== r.paiement) throw ERREUR('REGLEMENT', 'Un règlement a été saisi en Comptabilité pour cette séance : supprimez-le d\'abord');
-    retirerPaiements(db, r.id);
-    r.paiement = valeur;
-    if (valeur) { if (!r.tarif) r.tarif = p.tarif; }
-    if (valeur === 'regle') db.paiements.push({ id: prochainId(db, 'paiement'), reglementId: null, rdvId: r.id, patientId: r.patientId, date: r.date, montant: r.tarif, source: 'regle' });
-    return r;
+    appliquerStatut(db, rdvId, 'sus', valeur === 'sus');
+    return appliquerStatut(db, rdvId, 'regle', valeur === 'regle');
   }
   throw ERREUR('CHAMP', 'Champ inconnu');
 }
@@ -304,9 +310,9 @@ function supprimerReglement(db, reglementId) {
 }
 
 module.exports = {
-  CODES_JOURS, FREQUENCES, DUREE_SEANCE, nouvelleBase, arrondi2, paiementVerrouille, codeJour, comparerPatients,
+  CODES_JOURS, FREQUENCES, DUREE_SEANCE, nouvelleBase, arrondi2, codeJour, comparerPatients,
   cleSecuValide, telephoneNormalise, validerPatient, trouverPatient, creerPatient, modifierPatient, archiverPatient,
   trouverRdv, ajouterRdv, prolongerSeries, annulerRdv, annulerSerie, deplacerRdv, visibleAgenda, lieuAffiche,
-  paiementsDuRdv, payeDuRdv, dueDuRdv, paiementAffiche, soldePatientEuros, soldeEnSeances, creancesAnterieures, honoree,
+  paiementsDuRdv, payeDuRdv, couvertDuRdv, dueDuRdv, paiementAffiche, paiementsAffiches, soldePatientEuros, soldeEnSeances, creancesAnterieures, honoree,
   appliquerStatut, enregistrerReglement, supprimerReglement, ERREUR
 };

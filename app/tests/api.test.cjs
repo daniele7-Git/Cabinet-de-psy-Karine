@@ -130,7 +130,6 @@ test('parcours complet : patient, rendez-vous, cases, règlement, comptabilité,
     r = await client.appel('POST', '/api/rdv', { patientId: pid, date: '2026-11-23', heure: '09:00', lieu: 'cabinet' }); assert.strictEqual(r.statut, 400);
     let j = await client.appel('GET', '/api/consultations?date=2026-11-23');
     assert.strictEqual(j.json.lignes.length, 1);
-    r = await client.appel('POST', '/api/statut', { rdvId, champ: 'paiement', valeur: 'sus' }); assert.strictEqual(r.statut, 400); // présence d'abord
     assert.strictEqual((await client.appel('POST', '/api/statut', { rdvId, champ: 'presence', valeur: 'cabinet' })).statut, 200);
     assert.strictEqual((await client.appel('POST', '/api/statut', { rdvId, champ: 'paiement', valeur: 'sus' })).statut, 200);
     j = await client.appel('GET', '/api/consultations?date=2026-11-23');
@@ -384,7 +383,7 @@ test('notifications : liste, modification, retour au texte d\'origine, refus', a
   } finally { await app.arreter(); }
 });
 
-test('séance verrouillée « En sus » : refus clair (400) tant que le solde n\'est pas soldé', async () => {
+test('cases Réglé / En sus indépendantes (API) : solde +1 pour En sus, inchangé pour Réglé', async () => {
   const { app, client } = await demarrer();
   try {
     await creerCompte(client);
@@ -392,11 +391,16 @@ test('séance verrouillée « En sus » : refus clair (400) tant que le solde n\
     const id = p.json.patient.id;
     const rdv = async (date) => (await client.appel('POST', '/api/rdv', { patientId: id, date, heure: '10:00', lieu: 'cabinet' })).json.rdvId;
     const a = await rdv('2026-11-23'), b = await rdv('2026-11-30');
-    await client.appel('POST', '/api/statut', { rdvId: a, champ: 'presence', valeur: 'cabinet' });
-    await client.appel('POST', '/api/statut', { rdvId: a, champ: 'paiement', valeur: 'sus' });
-    await client.appel('POST', '/api/statut', { rdvId: b, champ: 'presence', valeur: 'cabinet' });
-    const r = await client.appel('POST', '/api/statut', { rdvId: b, champ: 'paiement', valeur: 'regle' });
-    assert.strictEqual(r.statut, 400); assert.match(r.json.erreur, /reste « En sus »/);
+    const solde = async (date) => (await client.appel('GET', '/api/consultations?date=' + date)).json.lignes[0].solde;
+    assert.strictEqual((await client.appel('POST', '/api/statut', { rdvId: a, champ: 'sus', valeur: true })).statut, 200);
+    assert.strictEqual(await solde('2026-11-30'), 1);
+    assert.strictEqual((await client.appel('POST', '/api/statut', { rdvId: b, champ: 'regle', valeur: true })).statut, 200);
+    assert.strictEqual(await solde('2026-11-30'), 1); // Réglé ne diminue pas le solde
+    assert.strictEqual((await client.appel('POST', '/api/statut', { rdvId: b, champ: 'sus', valeur: true })).statut, 200);
+    assert.strictEqual(await solde('2026-11-30'), 2); // En sus : +1, Réglé reste coché
+    const l = (await client.appel('GET', '/api/consultations?date=2026-11-30')).json.lignes[0];
+    assert.ok(l.regle && l.sus);
+    assert.strictEqual((await client.appel('POST', '/api/statut', { rdvId: b, champ: 'sus', valeur: 'x' })).statut, 400);
   } finally { await app.arreter(); }
 });
 

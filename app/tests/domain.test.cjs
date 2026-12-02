@@ -140,7 +140,6 @@ test('vacances zone C : masqué sauf patient « Zone C », alors à distance', (
 test('cases de statut : présence puis paiement, règles d’exclusion', () => {
   const db = base(); Dm.creerPatient(db, donnees());
   Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-23', heure: '10:00', lieu: 'cabinet' });
-  assert.throws(() => Dm.appliquerStatut(db, 1, 'paiement', 'regle'), (e) => e.code === 'PRESENCE');
   Dm.appliquerStatut(db, 1, 'presence', 'cabinet');
   assert.strictEqual(db.rdvs[0].tarif, 60);
   Dm.appliquerStatut(db, 1, 'paiement', 'regle');
@@ -150,10 +149,9 @@ test('cases de statut : présence puis paiement, règles d’exclusion', () => {
   Dm.appliquerStatut(db, 1, 'paiement', 'sus');
   assert.strictEqual(db.paiements.length, 0);
   assert.strictEqual(Dm.dueDuRdv(db, db.rdvs[0]), 60);
-  Dm.appliquerStatut(db, 1, 'presence', 'indisponible');
-  assert.strictEqual(db.rdvs[0].paiement, null);
-  assert.strictEqual(Dm.dueDuRdv(db, db.rdvs[0]), 0);
-  assert.throws(() => Dm.appliquerStatut(db, 1, 'paiement', 'sus'), (e) => e.code === 'PRESENCE');
+  Dm.appliquerStatut(db, 1, 'presence', 'indisponible'); // la présence ne commande plus les cases Réglé / En sus
+  assert.strictEqual(db.rdvs[0].paiement, 'sus');
+  assert.strictEqual(Dm.dueDuRdv(db, db.rdvs[0]), 60);
 });
 test('changement de tarif : suivi pour les séances non réglées, gardé pour les séances réglées ou partiellement réglées', () => {
   const db = base(); Dm.creerPatient(db, donnees());
@@ -166,7 +164,7 @@ test('changement de tarif : suivi pour les séances non réglées, gardé pour l
   assert.strictEqual(sus.tarif, 60);     // règlement partiel : garde son tarif
   assert.strictEqual(partiel.tarif, 70); // en sus sans règlement : suit le tarif de la fiche
   assert.strictEqual(sansStatut.tarif, 70);
-  assert.strictEqual(Dm.soldeEnSeances(db, 1), Dm.arrondi2((50 + 70 + 70) / 70)); // la 4e séance, honorée avec une dette, est « En sus » d'office
+  assert.strictEqual(Dm.soldeEnSeances(db, 1), Dm.arrondi2((50 + 70) / 70));
 });
 test('règlement : plus ancienne séance d’abord, paiement partiel, solde en séances', () => {
   const db = base(); Dm.creerPatient(db, donnees());
@@ -196,7 +194,8 @@ test('règlement saisi en Comptabilité : protégé contre une modification des 
   assert.strictEqual(Dm.paiementAffiche(db, db.rdvs[0]), 'regle');
   Dm.appliquerStatut(db, 1, 'paiement', 'regle');
   assert.throws(() => Dm.appliquerStatut(db, 1, 'paiement', null), (e) => e.code === 'REGLEMENT');
-  assert.throws(() => Dm.appliquerStatut(db, 1, 'presence', 'indisponible'), (e) => e.code === 'REGLEMENT');
+  Dm.appliquerStatut(db, 1, 'presence', 'indisponible'); // la présence est indépendante des paiements
+  assert.strictEqual(Dm.paiementAffiche(db, db.rdvs[0]), 'regle');
   Dm.supprimerReglement(db, reglementId);
   assert.strictEqual(Dm.dueDuRdv(db, db.rdvs[0]), 60);
   Dm.appliquerStatut(db, 1, 'paiement', null);
@@ -231,24 +230,31 @@ test('un patient archivé ne reçoit plus de nouvelles séances de série', () =
   assert.ok(db.rdvs.length > n);
 });
 
-test('dette : la séance honorée est obligatoirement « En sus » et verrouillée tant que le solde n\'est pas soldé', () => {
+test('Réglé / En sus : deux cases indépendantes, disponibles quelle que soit la date et la présence', () => {
   const db = base(); Dm.creerPatient(db, donnees());
-  const faire = (date) => { const r = Dm.ajouterRdv(db, { patientId: 1, date, heure: '10:00', lieu: 'cabinet' }).rdv; return r; };
-  // Sans dette : le choix reste libre.
-  const a = faire('2026-11-23'); Dm.appliquerStatut(db, a.id, 'presence', 'cabinet'); Dm.appliquerStatut(db, a.id, 'paiement', 'sus');
-  assert.strictEqual(Dm.paiementVerrouille(db, a), false);
-  // Avec une dette : cocher la présence met « En sus » automatiquement, et la case est verrouillée.
-  const b = faire('2026-11-24'); Dm.appliquerStatut(db, b.id, 'presence', 'cabinet');
-  assert.strictEqual(b.paiement, 'sus'); assert.strictEqual(Dm.paiementVerrouille(db, b), true);
-  assert.throws(() => Dm.appliquerStatut(db, b.id, 'paiement', 'regle'), (e) => e.code === 'VERROU');
-  assert.throws(() => Dm.appliquerStatut(db, b.id, 'paiement', null), (e) => e.code === 'VERROU');
-  // En distanciel aussi.
-  const c = faire('2026-11-25'); Dm.appliquerStatut(db, c.id, 'presence', 'distanciel');
-  assert.strictEqual(c.paiement, 'sus'); assert.strictEqual(Dm.paiementVerrouille(db, c), true);
-  // Dette soldée en Comptabilité : plus de verrou.
-  Dm.enregistrerReglement(db, 1, 180, '2026-11-26');
-  assert.strictEqual(Dm.soldePatientEuros(db, 1), 0);
-  assert.strictEqual(Dm.paiementVerrouille(db, b), false);
+  const a = Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-23', heure: '10:00', lieu: 'cabinet' }).rdv; // passée, sans présence cochée
+  const b = Dm.ajouterRdv(db, { patientId: 1, date: '2027-03-02', heure: '10:00', lieu: 'cabinet' }).rdv;  // dans le futur
+  // Règle 3 : « En sus » ajoute +1 au solde.
+  Dm.appliquerStatut(db, a.id, 'sus', true);
+  assert.strictEqual(Dm.soldeEnSeances(db, 1), 1);
+  Dm.appliquerStatut(db, b.id, 'sus', true);
+  assert.strictEqual(Dm.soldeEnSeances(db, 1), 2);
+  // Règle 2 : « Réglé » ne diminue pas le solde tant qu'il reste des séances non réglées.
+  Dm.appliquerStatut(db, a.id, 'regle', true);
+  assert.strictEqual(Dm.soldeEnSeances(db, 1), 2);
+  // Règle 1 : « Réglé » coché, « En sus » reste cochable (et décochable) ; les deux cases coexistent.
+  assert.strictEqual(a.paiement, 'regle+sus');
+  assert.deepStrictEqual(Dm.paiementsAffiches(db, a), { regle: true, sus: true });
+  Dm.appliquerStatut(db, a.id, 'sus', false);
+  assert.strictEqual(a.paiement, 'regle');
+  assert.strictEqual(Dm.soldeEnSeances(db, 1), 1);
+  Dm.appliquerStatut(db, a.id, 'sus', true);
+  assert.strictEqual(Dm.soldeEnSeances(db, 1), 2);
+  // Décocher « Réglé » retire l'encaissement sans toucher à « En sus ».
+  Dm.appliquerStatut(db, a.id, 'regle', false);
+  assert.strictEqual(a.paiement, 'sus');
+  assert.strictEqual(db.paiements.filter(x => x.rdvId === a.id).length, 0);
+  assert.throws(() => Dm.appliquerStatut(db, a.id, 'sus', 'oui'), (e) => e.code === 'VALEUR');
 });
 
 test('fiche : encart Arrêts (date du 1er arrêt, fréquence en jours, fin des droits en mois)', () => {
