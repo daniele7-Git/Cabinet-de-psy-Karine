@@ -784,3 +784,9 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 
 /* Centre de message groupé plus large : la ligne « Ci-dessous… depuis le [numéro] » tient sur une seule ligne (Danny, 02/12/2026) */
 .reglages-grille.messages-grille { grid-template-columns: minmax(0, min(750px, 68%)) minmax(0, 1fr); }
+
+/* Centre de message groupé : largeur calée sur la ligne « Ci-dessous… depuis le [numéro] » (bord droit = case du numéro) (Danny, 02/12/2026) */
+.reglages-grille.messages-grille { grid-template-columns: max-content minmax(0, 1fr); }
+.messages-grille > .bloc-envoi { max-width: 72vw; }
+.bloc-envoi .ligne-numero-envoi { flex-wrap: nowrap; white-space: nowrap; }
+.bloc-envoi > :not(.ligne-numero-envoi):not(.envoi-entete):not(h2) { contain: inline-size; }

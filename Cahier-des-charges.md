@@ -846,3 +846,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Messages : Centre de message groupé plus large (Danny, 02/12/2026)** : l'encart passe de 650 à 760 px (au plus 68 % de la largeur), pour que « Ci-dessous le contenu du message… depuis le [numéro] » tienne sur une seule ligne.
 
 - **Messages : Centre de message groupé ajusté au numéro (Danny, 02/12/2026)** : largeur ramenée à 750 px, l'encart s'arrête juste après la case du numéro de téléphone.
+
+- **Messages : Centre de message groupé calé sur la case du numéro (Danny, 02/12/2026)** : la largeur de l'encart est maintenant calculée sur la ligne « Ci-dessous… depuis le [numéro] » (le « : » final est retiré) : son bord droit s'arrête juste après la case du numéro, quelle que soit la taille de l'écran (au plus 72 % de la largeur).
