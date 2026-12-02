@@ -65,10 +65,11 @@ export function fenetre({ titre, corps, boutons, classe = '', fermable = true, o
   const fermer = () => { document.removeEventListener('keydown', surTouche, true); voile.remove(); if (onFermer) onFermer(); };
   function surTouche(e) { if (e.key === 'Escape' && fermable && voile === document.body.lastElementChild) { e.stopPropagation(); fermer(); } }
   if (titre) boite.append(h('h2', { texte: titre }));
-  if (croix) { boite.classList.add('avec-croix'); boite.append(h('button', { class: 'croix-fermer', type: 'button', 'aria-label': 'Fermer', title: 'Fermer', texte: '×', on: { click: () => fermer() } })); }
   if (corps) boite.append(...[corps].flat(Infinity).filter(Boolean));
   if (boutons) boite.append(h('div', { class: 'pied' }, boutons(fermer)));
-  voile.append(boite);
+  // Croix de fermeture posée sur le contour, en haut à droite (hors de la zone qui défile).
+  if (croix) voile.append(h('div', { class: 'cadre-croix' }, boite, h('button', { class: 'croix-fermer', type: 'button', 'aria-label': 'Fermer', title: 'Fermer', texte: '×', on: { click: () => fermer() } })));
+  else voile.append(boite);
   document.addEventListener('keydown', surTouche, true);
   document.body.append(voile);
   const premier = boite.querySelector('input:not([type=hidden]), select, textarea, button');
