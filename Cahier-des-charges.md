@@ -842,3 +842,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Nouveau rendez-vous : « + Nouveau patient… » en haut de la liste (Danny, 02/12/2026)** : dans la liste « Patient », ce choix est placé juste sous « — Choisir un patient — », avant les noms des patients.
 
 - **Centre de message groupé : texte de la ligne du numéro (Danny, 02/12/2026)** : « Ci-dessous le contenu du message que vous enverrez à vos patients depuis le [numéro de téléphone] : ».
+
+- **Messages : Centre de message groupé plus large (Danny, 02/12/2026)** : l'encart passe de 650 à 760 px (au plus 68 % de la largeur), pour que « Ci-dessous le contenu du message… depuis le [numéro] » tienne sur une seule ligne.

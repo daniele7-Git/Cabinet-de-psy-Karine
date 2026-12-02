@@ -781,3 +781,6 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 /* Fenêtres avec croix (Pages mises à jour, confirmations) : le bouton restant est placé à droite (Danny, 02/12/2026) */
 .cadre-croix > .confirmation .pied { display: flex; justify-content: flex-end; }
 .cadre-croix > .confirmation .pied .btn { width: auto; padding: 0 20px; }
+
+/* Centre de message groupé plus large : la ligne « Ci-dessous… depuis le [numéro] » tient sur une seule ligne (Danny, 02/12/2026) */
+.reglages-grille.messages-grille { grid-template-columns: minmax(0, min(760px, 68%)) minmax(0, 1fr); }
