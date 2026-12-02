@@ -164,11 +164,56 @@ function prolongerSeries(db, aujourdhui) {
       const date = D.ajouterJours(s.debut, 7 * k);
       if (date > horizon) break;
       if (dejaFaits.has(k)) continue;
-      if (creneauPris(db, date, s.heure)) continue; // créneau déjà occupé : on saute
-      nouveauRdv(db, { patientId: s.patientId, date, heure: s.heure, lieuPrevu: k % s.pas === 0 ? 'cabinet' : 'distanciel', serieId: s.id, indexSemaine: k });
+      let heure = s.heure;
+      if (s.auto) {
+        // Jour de consultation de la fiche : pas de doublon si le patient a déjà un rendez-vous ce jour-là ; heure = premier créneau libre.
+        if (date < s.debut || db.rdvs.some(r => r.patientId === s.patientId && r.date === date && !r.annule)) continue;
+        heure = D.creneaux(D.jourSemaine(date)).find(hh => !creneauPris(db, date, hh));
+        if (!heure) continue; // journée complète : on réessaiera plus tard
+      } else if (creneauPris(db, date, s.heure)) continue; // créneau déjà occupé : on saute
+      nouveauRdv(db, { patientId: s.patientId, date, heure, lieuPrevu: k % s.pas === 0 ? 'cabinet' : 'distanciel', serieId: s.id, indexSemaine: k });
     }
     s.genereJusqua = horizon;
   }
+  cocherPresencesAuto(db, aujourdhui);
+}
+function serieAuto(db, r) { return Boolean(r.serieId) && db.series.some(s => s.id === r.serieId && s.auto); }
+// Case pré-cochée (« Au cabinet » / « En distanciel ») pour une consultation issue des jours de la fiche, tant qu'on n'y a pas touché.
+function presenceParDefaut(db, r, periodes) {
+  if (r.annule || r.presence || r.presenceManuelle || !serieAuto(db, r)) return null;
+  return lieuAffiche(db, r, periodes || C.periodesVacances(db.reglages && db.reglages.vacancesPerso));
+}
+// Jusqu'à aujourd'hui, la case pré-cochée est enregistrée (elle compte alors dans l'Accueil, la Rétrospective…).
+function cocherPresencesAuto(db, aujourdhui) {
+  const per = C.periodesVacances(db.reglages && db.reglages.vacancesPerso);
+  for (const r of db.rdvs) {
+    if (r.date > aujourdhui || !visibleAgenda(db, r, per)) continue;
+    const v = presenceParDefaut(db, r, per);
+    if (!v) continue;
+    const p = db.patients.find(x => x.id === r.patientId);
+    r.presence = v;
+    if (!r.tarif && p) r.tarif = p.tarif;
+  }
+}
+// Jours de consultation de la fiche (L., Ma., …) → une série par jour coché, à partir d'aujourd'hui, sur 6 mois glissants.
+// Un jour décoché arrête sa série (les séances à venir sans statut sont annulées, l'historique est gardé).
+function synchroniserJours(db, patientId, aujourdhui) {
+  const p = trouverPatient(db, patientId);
+  const pas = FREQUENCES[p.frequence] || 1;
+  const actives = db.series.filter(s => s.patientId === p.id && s.auto && !s.arret);
+  for (const s of actives) {
+    if (!p.jours.includes(CODES_JOURS[s.jourSem])) annulerSerie(db, s.id, aujourdhui);
+    else s.pas = pas;
+  }
+  if (!p.archive) {
+    for (const code of p.jours) {
+      const jourSem = CODES_JOURS.indexOf(code);
+      if (jourSem < 0 || actives.some(s => s.jourSem === jourSem && !s.arret)) continue;
+      const debut = D.ajouterJours(aujourdhui, (jourSem - D.jourSemaine(aujourdhui) + 7) % 7);
+      db.series.push({ id: prochainId(db, 'serie'), patientId: p.id, jourSem, heure: null, debut, pas, arret: null, genereJusqua: null, auto: true });
+    }
+  }
+  prolongerSeries(db, aujourdhui);
 }
 function annulerRdv(db, id) {
   const r = trouverRdv(db, id);
@@ -258,6 +303,7 @@ function appliquerStatut(db, rdvId, champ, valeur) {
   if (champ === 'presence') {
     if (![null, 'cabinet', 'distanciel', 'indisponible'].includes(valeur)) throw ERREUR('VALEUR', 'Statut inconnu');
     r.presence = valeur;
+    r.presenceManuelle = true;
     if (valeur === 'cabinet' || valeur === 'distanciel') { if (!r.tarif) r.tarif = p.tarif; }
     return r;
   }
@@ -315,7 +361,7 @@ function supprimerReglement(db, reglementId) {
 module.exports = {
   CODES_JOURS, FREQUENCES, DUREE_SEANCE, nouvelleBase, arrondi2, codeJour, comparerPatients,
   cleSecuValide, telephoneNormalise, validerPatient, trouverPatient, creerPatient, modifierPatient, archiverPatient,
-  trouverRdv, ajouterRdv, prolongerSeries, annulerRdv, annulerSerie, deplacerRdv, visibleAgenda, lieuAffiche,
+  trouverRdv, ajouterRdv, prolongerSeries, synchroniserJours, presenceParDefaut, serieAuto, annulerRdv, annulerSerie, deplacerRdv, visibleAgenda, lieuAffiche,
   paiementsDuRdv, payeDuRdv, couvertDuRdv, dueDuRdv, paiementAffiche, paiementsAffiches, soldePatientEuros, soldeEnSeances, creancesAnterieures, honoree,
   appliquerStatut, enregistrerReglement, supprimerReglement, ERREUR
 };

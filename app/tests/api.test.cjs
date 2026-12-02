@@ -397,7 +397,7 @@ test('cases Réglé / En sus exclusives (API) : solde +1 pour En sus, inchangé 
     assert.strictEqual((await client.appel('POST', '/api/statut', { rdvId: b, champ: 'regle', valeur: true })).statut, 200);
     assert.strictEqual(await solde('2026-11-30'), 1); // Réglé ne diminue pas le solde
     assert.strictEqual((await client.appel('POST', '/api/statut', { rdvId: b, champ: 'sus', valeur: true })).statut, 400); // exclusif
-    const l = (await client.appel('GET', '/api/consultations?date=2026-11-30')).json.lignes[0];
+    const l = (await client.appel('GET', '/api/consultations?date=2026-11-30')).json.lignes.find(x => x.rdvId === b);
     assert.ok(l.regle && !l.sus);
     assert.strictEqual((await client.appel('POST', '/api/statut', { rdvId: b, champ: 'sus', valeur: 'x' })).statut, 400);
   } finally { await app.arreter(); }
@@ -416,5 +416,30 @@ test('dossier des sauvegardes : changement, refus, mémorisation', async () => {
     assert.strictEqual((await client.appel('POST', '/api/reglages/dossier-sauvegardes', { dossier: '' })).statut, 400);
     assert.strictEqual((await client.appel('POST', '/api/reglages/dossier-sauvegardes', { dossier: 'dossier-relatif' })).statut, 400);
     fs.rmSync(nouveau, { recursive: true, force: true });
+  } finally { await app.arreter(); }
+});
+
+test('jours de consultation de la fiche : consultations créées (premier créneau libre, 6 mois), case pré-cochée, jour retiré', async () => {
+  const { app, client } = await demarrer();
+  try {
+    await creerCompte(client);
+    // Un autre patient occupe déjà 07:00 le lundi 30/11.
+    const autre = (await client.appel('POST', '/api/patients', { nom: 'Autre', prenom: 'Paul', tel: '06 11 11 11 11', nss: NSS, mutuelle: 'non', email: '', jours: ['S'], zoneC: false, tarif: 60, frequence: '1 semaine' })).json.patient.id;
+    assert.strictEqual((await client.appel('POST', '/api/rdv', { patientId: autre, date: '2026-11-30', heure: '07:00', lieu: 'cabinet' })).statut, 200);
+    const p = (await client.appel('POST', '/api/patients', { nom: 'Martin', prenom: 'Luc', tel: '06 12 34 56 78', nss: NSS, mutuelle: 'non', email: '', jours: ['L', 'J'], zoneC: false, tarif: 60, frequence: '1 semaine' })).json.patient;
+    const lignes = async (d) => (await client.appel('GET', '/api/consultations?date=' + d)).json.lignes.filter(l => l.patientId === p.id);
+    const jeudi = await lignes('2026-11-26'); // aujourd'hui (jeudi)
+    assert.strictEqual(jeudi.length, 1); assert.strictEqual(jeudi[0].heure, '07:00'); assert.strictEqual(jeudi[0].presence, 'cabinet');
+    const lundi = await lignes('2026-11-30');
+    assert.strictEqual(lundi.length, 1); assert.strictEqual(lundi[0].heure, '07:20'); // 07:00 déjà pris
+    assert.strictEqual(lundi[0].presence, 'cabinet'); // pré-cochée
+    assert.strictEqual((await lignes('2027-05-20')).length, 1); // ~6 mois plus tard
+    // Décocher reste décoché.
+    await client.appel('POST', '/api/statut', { rdvId: lundi[0].rdvId, champ: 'presence', valeur: null });
+    assert.strictEqual((await lignes('2026-11-30'))[0].presence, null);
+    // Retirer le jeudi : les jeudis à venir disparaissent.
+    await client.appel('PUT', '/api/patients/' + p.id, { nom: 'Martin', prenom: 'Luc', tel: '06 12 34 56 78', nss: NSS, mutuelle: 'non', email: '', jours: ['L'], zoneC: false, tarif: 60, frequence: '1 semaine' });
+    assert.strictEqual((await lignes('2026-12-03')).length, 0);
+    assert.strictEqual((await lignes('2026-12-07')).length, 1);
   } finally { await app.arreter(); }
 });

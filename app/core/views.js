@@ -60,7 +60,7 @@ function consultationsDuJour(db, date) {
     const seances = M.soldeEnSeances(db, p.id);
     return {
       rdvId: r.id, patientId: p.id, heure: r.heure, nom: p.nom, prenom: p.prenom,
-      presence: r.presence, paiement: M.paiementAffiche(db, r), regle: M.paiementsAffiches(db, r).regle, sus: M.paiementsAffiches(db, r).sus,
+      presence: r.presence || M.presenceParDefaut(db, r, periodes(db)), paiement: M.paiementAffiche(db, r), regle: M.paiementsAffiches(db, r).regle, sus: M.paiementsAffiches(db, r).sus,
       lieuPrevu: M.lieuAffiche(db, r, periodes(db)),
       solde: seances > 0 ? seances : null,
       etoiles: M.creancesAnterieures(db, p.id, r.date) + (reporteSemaine(db, D.lundiDe(D.ajouterJours(r.date, -7))).includes(p.id) ? 1 : 0),

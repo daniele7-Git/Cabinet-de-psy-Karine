@@ -237,9 +237,9 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
   route('GET', '/api/consultations', false, lire(null, (st, c, u) => V.consultationsDuJour(st.db, jourOuRef(u.searchParams.get('date')))));
   route('GET', '/api/patients', false, lire(null, (st, c, u) => V.patientsListe(st.db, { q: u.searchParams.get('q') || '', lettre: (u.searchParams.get('lettre') || '').slice(0, 1), archives: u.searchParams.get('archives') === '1' })));
   route('GET', '/api/patients/(\\d+)', false, (req, c, s, u, m) => V.patientFiche(exigerSession(req).db, num(m[1]), etat.session.reference));
-  route('POST', '/api/patients', false, ecrire(null, (st, c) => ({ patient: M.creerPatient(st.db, c) })));
-  route('PUT', '/api/patients/(\\d+)', false, (req, c, s, u, m) => { const st = exigerSession(req); const p = M.modifierPatient(st.db, num(m[1]), c); st.sauver(); return { patient: p }; });
-  route('POST', '/api/patients/(\\d+)/archiver', false, (req, c, s, u, m) => { const st = exigerSession(req); const p = M.archiverPatient(st.db, num(m[1]), c.archive === true); st.sauver(); return { patient: p }; });
+  route('POST', '/api/patients', false, ecrire(null, (st, c) => { const p = M.creerPatient(st.db, c); M.synchroniserJours(st.db, p.id, etat.session.reference); return { patient: p }; }));
+  route('PUT', '/api/patients/(\\d+)', false, (req, c, s, u, m) => { const st = exigerSession(req); const p = M.modifierPatient(st.db, num(m[1]), c); M.synchroniserJours(st.db, p.id, etat.session.reference); st.sauver(); return { patient: p }; });
+  route('POST', '/api/patients/(\\d+)/archiver', false, (req, c, s, u, m) => { const st = exigerSession(req); const p = M.archiverPatient(st.db, num(m[1]), c.archive === true); if (!p.archive) M.synchroniserJours(st.db, p.id, etat.session.reference); st.sauver(); return { patient: p }; });
 
   route('POST', '/api/rdv', false, ecrire(null, (st, c) => { const r = M.ajouterRdv(st.db, { patientId: num(c.patientId), date: c.date, heure: c.heure, lieu: c.lieu, repeter: c.repeter === true }, etat.session.reference); return { rdvId: r.rdv && r.rdv.id }; }));
   route('POST', '/api/rdv/(\\d+)/annuler', false, (req, c, s, u, m) => { const st = exigerSession(req); M.annulerRdv(st.db, num(m[1])); st.sauver(); return { ok: true }; });
