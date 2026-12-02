@@ -840,3 +840,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Pages mises à jour : bouton à droite (Danny, 02/12/2026)** : « Actualiser maintenant » est placé à droite de la fenêtre (de même pour le bouton restant des confirmations avec croix).
 
 - **Nouveau rendez-vous : « + Nouveau patient… » en haut de la liste (Danny, 02/12/2026)** : dans la liste « Patient », ce choix est placé juste sous « — Choisir un patient — », avant les noms des patients.
+
+- **Centre de message groupé : texte de la ligne du numéro (Danny, 02/12/2026)** : « Ci-dessous le contenu du message que vous enverrez à vos patients depuis le [numéro de téléphone] : ».

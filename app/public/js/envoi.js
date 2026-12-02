@@ -167,7 +167,7 @@ export function creerEnvoi({ surChoix } = {}) {
     enteteEnvoi,
     h('p', { class: 'envoi-titre-choix', texte: 'À envoyer à :' }),
     options, zoneJetons,
-    h('p', { class: 'info-semaine ligne-numero-envoi' }, 'Message qui sera envoyé depuis le numéro de téléphone ', numeroEnvoi, ' :'), apercu,
+    h('p', { class: 'info-semaine ligne-numero-envoi' }, 'Ci-dessous le contenu du message que vous enverrez à vos patients depuis le ', numeroEnvoi, ' :'), apercu,
     infoListe,
     encartPatients,
     h('div', { class: 'rang', style: { justifyContent: 'flex-end' } }, envoyer));
