@@ -60,7 +60,7 @@ export async function ouvrirRendezVous({ date, heure, patientId, surCree }) {
     ouvrirFiche({ id: null, surEnregistre: async (p) => { const r = await get('/api/patients'); remplir(r.patients, p.id); selection.value = String(p.id); } });
   });
   const f = fenetre({
-    titre: 'Nouveau rendez-vous', classe: 'modif-rdv',
+    titre: 'Nouveau rendez-vous', classe: 'modif-rdv', croix: true,
     corps: [
       h('div', { class: 'champ' }, h('label', { for: 'rdv-patient', texte: 'Patient' }), selection),
       h('div', { class: 'champ' }, h('label', { for: 'rdv-date', texte: 'Date' }), champDate),
@@ -70,7 +70,6 @@ export async function ouvrirRendezVous({ date, heure, patientId, surCree }) {
       msg
     ],
     boutons: (fermer) => [
-      h('button', { class: 'btn annuler', type: 'button', texte: 'Annuler', on: { click: fermer } }),
       h('button', { class: 'btn vert', type: 'button', texte: 'Ajouter', on: { click: async () => {
         msg.textContent = '';
         if (!selection.value) { msg.textContent = 'Choisissez un patient.'; return; }

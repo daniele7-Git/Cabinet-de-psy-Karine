@@ -828,3 +828,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Centre de message groupé : numéro de téléphone d'envoi (Danny, 02/12/2026)** : la ligne devient « Message qui sera envoyé depuis le numéro de téléphone [case] : ». La case accepte 10 chiffres, écrits automatiquement 2 par 2 (06 12 34 56 78) ; le numéro est mémorisé sur ce poste. Il est indicatif : les SMS partent toujours du téléphone du docteur (Raccourci Apple).
 
 - **Croix de fermeture sur le contour (Danny, 02/12/2026)** : dans les fenêtres qui ont une croix (SMS « Indisponible », « Pages mises à jour », « Mise à jour installée »), le petit cercle × est posé à cheval sur la ligne du contour, en haut à droite.
+
+- **Nouveau rendez-vous : « Annuler » remplacé par une croix (Danny, 02/12/2026)** : le bouton « Annuler » est supprimé ; le petit cercle × sur le contour en haut à droite ferme la fenêtre (Échap aussi). « Ajouter » prend toute la largeur.
