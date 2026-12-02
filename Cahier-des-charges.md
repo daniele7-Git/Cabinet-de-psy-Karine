@@ -804,3 +804,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Boutons des jours (Consultations) et « semaine » : bleu #5b7c99 (Danny, 02/12/2026)** : le bouton actif des jours dans Consultations du jour, ainsi que les boutons « Cette semaine » / semaines précédente et suivante (Agenda, Rétrospective), passent au bleu ardoise **#5b7c99**.
 
 - **Comptabilité : sélecteur de période en bleu #5b7c99 (Danny, 02/12/2026)** : le sélecteur « Période » en haut à droite de la page Comptabilité passe au bleu ardoise **#5b7c99**, texte blanc.
+
+- **Patients : bouton « Patients archivés » en taupe #8a7a63 (Danny, 02/12/2026)** : le bouton qui bascule entre « Patients archivés » et « Patients actifs » passe du blanc au taupe **#8a7a63**, texte blanc.

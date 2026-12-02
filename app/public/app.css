@@ -743,3 +743,6 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 /* Comptabilité : sélecteur de période (en haut à droite) en bleu ardoise #5b7c99 (Danny, 02/12/2026) */
 .entree[aria-label="Période"] { background-color: #5b7c99; border-color: #5b7c99; color: #fff; }
 .entree[aria-label="Période"] option { background: #fff; color: #1f2a37; }
+
+/* Patients : bouton « Patients archivés » / « Patients actifs » en taupe #8a7a63, texte blanc (Danny, 02/12/2026) */
+.btn.bascule-archives { background: #8a7a63; border-color: #8a7a63; color: #fff; }
