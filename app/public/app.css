@@ -712,3 +712,7 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 /* Messages : les trois cases de date ont la même largeur (140 px), alignées sur les deux lignes (Danny, 02/12/2026) */
 .bloc-envoi .envoi-texte.ligne-jour, .bloc-envoi .envoi-texte.ligne-periode { grid-template-columns: 76px 140px 24px 62px 12px 62px; }
 .bloc-envoi .envoi-texte input[type="date"].entree { width: 140px; }
+
+/* Messages : menu « Envoyer message » un peu moins large, son bord droit au bord droit des cases de date/heures (Danny, 02/12/2026) */
+.bloc-envoi .envoi-entete { max-width: 421px; }
+.bloc-envoi .envoi-entete select { max-width: none; }
