@@ -689,3 +689,7 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 .bloc-envoi .envoi-texte .envoi-mot { display: inline-block; width: 26px; text-align: center; }
 .bloc-envoi .envoi-texte .entree, .bloc-envoi .envoi-texte .entree.envoi-heure { width: 128px; box-sizing: border-box; }
 .bloc-envoi .envoi-texte { display: inline-grid; grid-template-columns: 76px 128px 26px 128px 26px 128px; column-gap: 6px; align-items: center; justify-content: start; }
+
+/* Messages : cases plus petites (110 px), toujours alignées (Danny, 02/12/2026) */
+.bloc-envoi .envoi-texte { grid-template-columns: 76px 110px 24px 110px 24px 110px; column-gap: 5px; }
+.bloc-envoi .envoi-texte .entree, .bloc-envoi .envoi-texte .entree.envoi-heure { width: 110px; font-size: 13px; padding-left: 6px; padding-right: 3px; }
