@@ -856,3 +856,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Centre de message groupé : texte (Danny, 02/12/2026)** : « Ci-dessous le contenu du message que vos patients recevront du [numéro de téléphone] ».
 
 - **Messages : numéro d'envoi dans l'encart « Message SMS » (Danny, 02/12/2026)** : sous le texte d'explication, nouvelle ligne « Le message sera envoyé depuis le [numéro de téléphone]. » avec la même case (10 chiffres, 2 par 2). Ce numéro est commun avec celui du Centre de message groupé : le modifier dans une case met l'autre à jour.
+
+- **Accueil : espace entre les articles (Danny, 02/12/2026)** : plus d'espace au-dessus et au-dessous du trait qui sépare l'article du haut et celui du bas dans chaque revue.

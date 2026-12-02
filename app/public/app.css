@@ -790,3 +790,7 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 .messages-grille > .bloc-envoi { max-width: 72vw; }
 .bloc-envoi .ligne-numero-envoi { flex-wrap: nowrap; white-space: nowrap; }
 .bloc-envoi > :not(.ligne-numero-envoi):not(.envoi-entete):not(h2) { contain: inline-size; }
+
+/* Accueil : plus d'espace entre l'article du haut et celui du bas (de part et d'autre du trait) (Danny, 02/12/2026) */
+.actualites .article { padding-bottom: 14px; }
+.actualites .article + .article { padding-top: 16px; }
