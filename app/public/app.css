@@ -696,3 +696,4 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 
 /* Messages : cases des heures plus étroites (78 px), alignées à gauche sur les mêmes colonnes (Danny, 02/12/2026) */
 .bloc-envoi .envoi-texte .entree.envoi-heure { width: 78px; justify-self: start; padding-left: 5px; padding-right: 0; }
+.bloc-envoi .envoi-texte .entree.envoi-heure { width: 62px; font-size: 12.5px; padding-left: 4px; padding-right: 0; }
