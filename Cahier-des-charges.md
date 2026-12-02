@@ -816,3 +816,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Consultations : bouton « Copier le message » supprimé (Danny, 02/12/2026)** : la fenêtre « Indisponible → SMS » ne propose plus que « Ouvrir Messages » et « Fermer » ; le texte reste affiché et peut être recopié à la main.
 
 - **Fenêtre SMS (Indisponible) : « Envoyer » et croix de fermeture (Danny, 02/12/2026)** : le bouton « Ouvrir Messages » devient **« Envoyer »** ; le bouton « Fermer » est remplacé par un **petit cercle avec une croix ×** en haut à droite de la fenêtre (la touche Échap ferme aussi).
+
+- **Patients : bouton « Patients archivés » en ocre doré #b08a3e (Danny, 02/12/2026)** : remplace le taupe #a69882 (taille inchangée).
