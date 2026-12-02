@@ -3,6 +3,22 @@ import { get } from './api.js';
 import { toast } from './ui.js';
 import { jetons, remplir, libelleJeton, numeroInternational, lienRaccourci, NOM_RACCOURCI } from './modeles.js';
 
+// Case « numéro de téléphone d'envoi » : 10 chiffres, affichés 2 par 2 (06 12 34 56 78) ; mémorisé sur ce poste.
+// Toutes les cases de ce type (Centre de message groupé, Message SMS) partagent le même numéro.
+const CLE_NUMERO = 'cabinet.numeroEnvoi';
+const deuxParDeux = (v) => String(v || '').replace(/\D/g, '').slice(0, 10).replace(/(\d{2})(?=\d)/g, '$1 ');
+export function champNumero() {
+  let memorise = '';
+  try { memorise = localStorage.getItem(CLE_NUMERO) || ''; } catch { /* stockage indisponible */ }
+  const champ = h('input', { class: 'entree numero-envoi', type: 'tel', inputmode: 'numeric', maxlength: 14, placeholder: '06 12 34 56 78', value: deuxParDeux(memorise), 'aria-label': "Numéro de téléphone d'envoi (10 chiffres)" });
+  champ.addEventListener('input', () => {
+    champ.value = deuxParDeux(champ.value);
+    document.querySelectorAll('.numero-envoi').forEach(c => { if (c !== champ) c.value = champ.value; });
+    try { localStorage.setItem(CLE_NUMERO, champ.value.replace(/\s/g, '')); } catch { /* stockage indisponible */ }
+  });
+  return champ;
+}
+
 // Encart « Envoyer » (page Messages, à droite) : choix des patients (journée ou période), cases à cocher, puis envoi groupé.
 function iso(d) { return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
 function ajouterJours(date, n) { const [y, m, j] = date.split('-').map(Number); return new Date(Date.UTC(y, m - 1, j + n)).toISOString().slice(0, 10); }
@@ -150,16 +166,7 @@ export function creerEnvoi({ surChoix } = {}) {
   dateJour.addEventListener('change', majHeures);
   majHeures();
 
-  // Numéro de téléphone d'envoi : 10 chiffres, affichés 2 par 2 (06 12 34 56 78) ; mémorisé sur ce poste.
-  const CLE_NUMERO = 'cabinet.numeroEnvoi';
-  const deuxParDeux = (v) => String(v || '').replace(/\D/g, '').slice(0, 10).replace(/(\d{2})(?=\d)/g, '$1 ');
-  let numeroMemorise = '';
-  try { numeroMemorise = localStorage.getItem(CLE_NUMERO) || ''; } catch { /* stockage indisponible */ }
-  const numeroEnvoi = h('input', { class: 'entree numero-envoi', type: 'tel', inputmode: 'numeric', maxlength: 14, placeholder: '06 12 34 56 78', value: deuxParDeux(numeroMemorise), 'aria-label': "Numéro de téléphone d'envoi (10 chiffres)" });
-  numeroEnvoi.addEventListener('input', () => {
-    numeroEnvoi.value = deuxParDeux(numeroEnvoi.value);
-    try { localStorage.setItem(CLE_NUMERO, numeroEnvoi.value.replace(/\s/g, '')); } catch { /* stockage indisponible */ }
-  });
+  const numeroEnvoi = champNumero();
 
   encartPatients.append(barreCoches, zoneListe);
   const panneau = h('section', { class: 'carte bloc-reglage bloc-envoi', 'aria-label': 'Centre de message groupé' },

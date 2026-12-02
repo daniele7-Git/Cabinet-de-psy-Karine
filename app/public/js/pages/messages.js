@@ -2,7 +2,7 @@ import { h } from '../dom.js';
 import { get, post } from '../api.js';
 import { page, toast, fenetre } from '../ui.js';
 import { carteNotifications } from '../notifications.js';
-import { creerEnvoi } from '../envoi.js';
+import { creerEnvoi, champNumero } from '../envoi.js';
 
 // Page « Messages » : message SMS (Indisponible → SMS) et bibliothèque de messages prédéfinis (déplacés des Réglages).
 export async function rendre(ctx) {
@@ -13,6 +13,7 @@ export async function rendre(ctx) {
   const blocSms = h('section', { class: 'carte bloc-reglage' },
     h('h2', { texte: 'Message SMS' }),
     h('p', { texte: 'Ci-dessous le contenu du message que vous enverrez au patient dès que vous cochez la case « Indisponible → SMS » de la page « Consultations du jour ».' }),
+    h('p', { class: 'ligne-numero-envoi' }, 'Le message sera envoyé depuis le ', champNumero(), '.'),
     texteSms,
     h('div', { class: 'rang' }, h('button', { class: 'btn vert petit', type: 'button', texte: 'Modifier', on: { click: () => {
       const zone = h('textarea', { class: 'entree', id: 'sms-message', rows: 9, maxlength: 600, style: { height: '220px', resize: 'vertical', lineHeight: '1.45' } });

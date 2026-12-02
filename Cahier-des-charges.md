@@ -854,3 +854,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Messages : « cocherez » → « cochez » (Danny, 02/12/2026)** dans le texte de l'encart « Message SMS ».
 
 - **Centre de message groupé : texte (Danny, 02/12/2026)** : « Ci-dessous le contenu du message que vos patients recevront du [numéro de téléphone] ».
+
+- **Messages : numéro d'envoi dans l'encart « Message SMS » (Danny, 02/12/2026)** : sous le texte d'explication, nouvelle ligne « Le message sera envoyé depuis le [numéro de téléphone]. » avec la même case (10 chiffres, 2 par 2). Ce numéro est commun avec celui du Centre de message groupé : le modifier dans une case met l'autre à jour.
