@@ -836,3 +836,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Fenêtre « Pages mises à jour » : texte (Danny, 02/12/2026)** : « Les pages du site ont été mises à jour. « Actualisez maintenant » pour afficher la dernière version. »
 
 - **Toutes les fenêtres : « Annuler » remplacé par la croix (Danny, 02/12/2026)** : partout où une fenêtre avait un bouton « Annuler » (mot de passe oublié, changement du mot de passe, déplacement d'un rendez-vous, Paramètres, Messages, Notifications, confirmations « Archiver » / « Supprimer »), ce bouton est supprimé et le petit cercle × posé sur le contour en haut à droite ferme la fenêtre. **Exception : la fiche santé**, dont la confirmation « Revenir à la fiche / Fermer sans enregistrer » est inchangée.
+
+- **Pages mises à jour : bouton à droite (Danny, 02/12/2026)** : « Actualiser maintenant » est placé à droite de la fenêtre (de même pour le bouton restant des confirmations avec croix).

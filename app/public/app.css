@@ -778,3 +778,6 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 .cases-lieu .case-lieu input { width: 18px; height: 18px; margin: 0; accent-color: var(--nuit); }
 /* Confirmations : « Annuler » remplacé par la croix, le bouton restant prend toute la largeur (Danny, 02/12/2026) */
 .cadre-croix > .confirmation .pied { grid-template-columns: 1fr; }
+/* Fenêtres avec croix (Pages mises à jour, confirmations) : le bouton restant est placé à droite (Danny, 02/12/2026) */
+.cadre-croix > .confirmation .pied { display: flex; justify-content: flex-end; }
+.cadre-croix > .confirmation .pied .btn { width: auto; padding: 0 20px; }
