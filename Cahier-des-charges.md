@@ -812,3 +812,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Agenda : corbeille décalée vers la gauche (Danny, 02/12/2026)** : l'icône de la corbeille (en bas à droite de l'Agenda) est déplacée d'environ 28 px vers la gauche.
 
 - **Patients : bouton « Patients archivés » plus petit et plus clair (Danny, 02/12/2026)** : hauteur réduite à 32 px, police 13 px, taupe éclairci de #8a7a63 à **#a69882**.
+
+- **Consultations : bouton « Copier le message » supprimé (Danny, 02/12/2026)** : la fenêtre « Indisponible → SMS » ne propose plus que « Ouvrir Messages » et « Fermer » ; le texte reste affiché et peut être recopié à la main.

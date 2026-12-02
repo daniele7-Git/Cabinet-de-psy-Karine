@@ -36,10 +36,9 @@ export async function ouvrirSms(patient) {
     corps: [
       h('p', { texte: `Numéro : ${patient.telephone}. Vérifiez le message, puis envoyez-le depuis l'application Messages.` }),
       h('div', { class: 'sms-bloc', texte: TEXTE_SMS }),
-      h('p', { class: 'info-semaine', texte: 'Sur le Mac du docteur, « Ouvrir Messages » prépare le message avec le numéro. Ailleurs, utilisez « Copier le message ».' })
+      h('p', { class: 'info-semaine', texte: 'Sur le Mac du docteur, « Ouvrir Messages » prépare le message avec le numéro. Ailleurs, recopiez le texte ci-dessus.' })
     ],
     boutons: (fermer) => [
-      h('button', { class: 'btn blanc', type: 'button', texte: 'Copier le message', on: { click: async () => { try { await navigator.clipboard.writeText(TEXTE_SMS); toast('Message copié'); } catch { toast('Copie impossible : sélectionnez le texte à la main.', true); } } } }),
       h('a', { class: 'btn vert', href: lien, role: 'button', style: { display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }, texte: 'Ouvrir Messages' }),
       h('button', { class: 'btn', type: 'button', texte: 'Fermer', on: { click: fermer } })
     ]
