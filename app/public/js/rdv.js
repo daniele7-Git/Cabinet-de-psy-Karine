@@ -24,7 +24,7 @@ export async function ouvrirRendezVous({ date, heure, patientId, surCree }) {
   const { patients } = await get('/api/patients');
   const selection = h('select', { class: 'entree', id: 'rdv-patient', 'aria-label': 'Patient' });
   const remplir = (liste, choisi) => {
-    selection.replaceChildren(h('option', { value: '', texte: '— Choisir un patient —' }), ...liste.map(p => h('option', { value: String(p.id), texte: `${p.nom} ${p.prenom}`, selected: choisi === p.id })), h('option', { value: 'nouveau', texte: '+ Nouveau patient…' }));
+    selection.replaceChildren(h('option', { value: '', texte: '— Choisir un patient —' }), h('option', { value: 'nouveau', texte: '+ Nouveau patient…' }), ...liste.map(p => h('option', { value: String(p.id), texte: `${p.nom} ${p.prenom}`, selected: choisi === p.id })));
   };
   remplir(patients, patientId);
   const champDate = h('input', { class: 'entree', id: 'rdv-date', type: 'date', value: date || '' });
