@@ -12,7 +12,7 @@ export async function rendre(ctx) {
   const texteSms = h('div', { class: 'sms-bloc', id: 'texte-sms', texte: SMS.message });
   const blocSms = h('section', { class: 'carte bloc-reglage' },
     h('h2', { texte: 'Message SMS' }),
-    h('p', { texte: 'Ci-dessous le contenu du message que vous enverrez au patient dès que vous cocherez la case « Indisponible → SMS » de la page « Consultations du jour ».' }),
+    h('p', { texte: 'Ci-dessous le contenu du message que vous enverrez au patient dès que vous cochez la case « Indisponible → SMS » de la page « Consultations du jour ».' }),
     texteSms,
     h('div', { class: 'rang' }, h('button', { class: 'btn vert petit', type: 'button', texte: 'Modifier', on: { click: () => {
       const zone = h('textarea', { class: 'entree', id: 'sms-message', rows: 9, maxlength: 600, style: { height: '220px', resize: 'vertical', lineHeight: '1.45' } });
