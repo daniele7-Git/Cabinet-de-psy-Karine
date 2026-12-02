@@ -250,7 +250,7 @@ function honoree(r) { return r.presence === 'cabinet' || r.presence === 'distanc
 function retirerPaiements(db, rdvId, source) { db.paiements = db.paiements.filter(x => x.rdvId !== rdvId || (source && x.source !== source)); }
 
 // Applique une case de Consultations du jour. champ : 'presence', 'regle', 'sus' (valeur vraie/fausse) ou, pour l'ancien format, 'paiement' (null, 'regle', 'sus').
-// Les cases « Réglé » et « En sus » sont disponibles pour toutes les consultations, quelle que soit la date ou la présence.
+// « Réglé » et « En sus » s'excluent : l'une cochée, l'autre n'est pas cochable. Elles sont disponibles pour toutes les consultations, quelle que soit la date ou la présence.
 function appliquerStatut(db, rdvId, champ, valeur) {
   const r = trouverRdv(db, rdvId);
   const p = trouverPatient(db, r.patientId);
@@ -263,6 +263,8 @@ function appliquerStatut(db, rdvId, champ, valeur) {
   }
   if (champ === 'regle' || champ === 'sus') {
     if (valeur !== true && valeur !== false) throw ERREUR('VALEUR', 'Statut de paiement inconnu');
+    if (valeur && champ === 'regle' && aSus(r)) throw ERREUR('EXCLUSIF', 'Décochez « En sus » avant de cocher « Réglé »');
+    if (valeur && champ === 'sus' && aRegle(r)) throw ERREUR('EXCLUSIF', 'Décochez « Réglé » avant de cocher « En sus »');
     const regle = champ === 'regle' ? valeur : aRegle(r);
     const sus = champ === 'sus' ? valeur : aSus(r);
     if (champ === 'sus' && !valeur && paiementsDuRdv(db, r.id).some(x => x.source === 'comptabilite')) throw ERREUR('REGLEMENT', 'Un règlement a été saisi en Comptabilité pour cette séance : supprimez-le d\'abord');
@@ -276,7 +278,8 @@ function appliquerStatut(db, rdvId, champ, valeur) {
   if (champ === 'paiement') {
     if (![null, 'regle', 'sus'].includes(valeur)) throw ERREUR('VALEUR', 'Statut de paiement inconnu');
     if (valeur === paiementAffiche(db, r)) return r;
-    appliquerStatut(db, rdvId, 'sus', valeur === 'sus');
+    if (valeur === 'sus') { appliquerStatut(db, rdvId, 'regle', false); return appliquerStatut(db, rdvId, 'sus', true); }
+    appliquerStatut(db, rdvId, 'sus', false);
     return appliquerStatut(db, rdvId, 'regle', valeur === 'regle');
   }
   throw ERREUR('CHAMP', 'Champ inconnu');

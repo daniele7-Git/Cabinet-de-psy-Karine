@@ -383,7 +383,7 @@ test('notifications : liste, modification, retour au texte d\'origine, refus', a
   } finally { await app.arreter(); }
 });
 
-test('cases Réglé / En sus indépendantes (API) : solde +1 pour En sus, inchangé pour Réglé', async () => {
+test('cases Réglé / En sus exclusives (API) : solde +1 pour En sus, inchangé pour Réglé', async () => {
   const { app, client } = await demarrer();
   try {
     await creerCompte(client);
@@ -396,10 +396,9 @@ test('cases Réglé / En sus indépendantes (API) : solde +1 pour En sus, inchan
     assert.strictEqual(await solde('2026-11-30'), 1);
     assert.strictEqual((await client.appel('POST', '/api/statut', { rdvId: b, champ: 'regle', valeur: true })).statut, 200);
     assert.strictEqual(await solde('2026-11-30'), 1); // Réglé ne diminue pas le solde
-    assert.strictEqual((await client.appel('POST', '/api/statut', { rdvId: b, champ: 'sus', valeur: true })).statut, 200);
-    assert.strictEqual(await solde('2026-11-30'), 2); // En sus : +1, Réglé reste coché
+    assert.strictEqual((await client.appel('POST', '/api/statut', { rdvId: b, champ: 'sus', valeur: true })).statut, 400); // exclusif
     const l = (await client.appel('GET', '/api/consultations?date=2026-11-30')).json.lignes[0];
-    assert.ok(l.regle && l.sus);
+    assert.ok(l.regle && !l.sus);
     assert.strictEqual((await client.appel('POST', '/api/statut', { rdvId: b, champ: 'sus', valeur: 'x' })).statut, 400);
   } finally { await app.arreter(); }
 });

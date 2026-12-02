@@ -389,7 +389,7 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
       envoyerJson(res, 200, out);
     } catch (e) {
       if (e instanceof ErreurHttp) return envoyerJson(res, e.statut, { erreur: e.message, ...e.extra });
-      if (e && e.code && e.message && (e.erreurs || ['INCONNU', 'DATE', 'HEURE', 'PRIS', 'LIEU', 'STATUT', 'PRESENCE', 'REGLEMENT', 'MONTANT', 'TROP', 'RIEN_DU', 'VALEUR', 'CHAMP', 'ANNULE'].includes(e.code))) {
+      if (e && e.code && e.message && (e.erreurs || ['INCONNU', 'DATE', 'HEURE', 'PRIS', 'LIEU', 'STATUT', 'PRESENCE', 'REGLEMENT', 'MONTANT', 'TROP', 'RIEN_DU', 'VALEUR', 'CHAMP', 'ANNULE', 'EXCLUSIF'].includes(e.code))) {
         return envoyerJson(res, e.code === 'INCONNU' ? 404 : 400, { erreur: e.message, code: e.code, erreurs: e.erreurs || [] });
       }
       console.error(e);

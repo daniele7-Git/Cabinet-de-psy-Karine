@@ -230,7 +230,7 @@ test('un patient archivé ne reçoit plus de nouvelles séances de série', () =
   assert.ok(db.rdvs.length > n);
 });
 
-test('Réglé / En sus : deux cases indépendantes, disponibles quelle que soit la date et la présence', () => {
+test('Réglé / En sus : deux cases exclusives, disponibles quelle que soit la date et la présence', () => {
   const db = base(); Dm.creerPatient(db, donnees());
   const a = Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-23', heure: '10:00', lieu: 'cabinet' }).rdv; // passée, sans présence cochée
   const b = Dm.ajouterRdv(db, { patientId: 1, date: '2027-03-02', heure: '10:00', lieu: 'cabinet' }).rdv;  // dans le futur
@@ -239,20 +239,17 @@ test('Réglé / En sus : deux cases indépendantes, disponibles quelle que soit 
   assert.strictEqual(Dm.soldeEnSeances(db, 1), 1);
   Dm.appliquerStatut(db, b.id, 'sus', true);
   assert.strictEqual(Dm.soldeEnSeances(db, 1), 2);
-  // Règle 2 : « Réglé » ne diminue pas le solde tant qu'il reste des séances non réglées.
-  Dm.appliquerStatut(db, a.id, 'regle', true);
-  assert.strictEqual(Dm.soldeEnSeances(db, 1), 2);
-  // Règle 1 : « Réglé » coché, « En sus » reste cochable (et décochable) ; les deux cases coexistent.
-  assert.strictEqual(a.paiement, 'regle+sus');
-  assert.deepStrictEqual(Dm.paiementsAffiches(db, a), { regle: true, sus: true });
+  // Règle 1 : « Réglé » et « En sus » s'excluent : l'une cochée, l'autre n'est pas cochable.
+  assert.throws(() => Dm.appliquerStatut(db, a.id, 'regle', true), (e) => e.code === 'EXCLUSIF');
   Dm.appliquerStatut(db, a.id, 'sus', false);
+  Dm.appliquerStatut(db, a.id, 'regle', true);
   assert.strictEqual(a.paiement, 'regle');
+  assert.throws(() => Dm.appliquerStatut(db, a.id, 'sus', true), (e) => e.code === 'EXCLUSIF');
   assert.strictEqual(Dm.soldeEnSeances(db, 1), 1);
-  Dm.appliquerStatut(db, a.id, 'sus', true);
-  assert.strictEqual(Dm.soldeEnSeances(db, 1), 2);
-  // Décocher « Réglé » retire l'encaissement sans toucher à « En sus ».
   Dm.appliquerStatut(db, a.id, 'regle', false);
+  Dm.appliquerStatut(db, a.id, 'sus', true);
   assert.strictEqual(a.paiement, 'sus');
+  assert.strictEqual(Dm.soldeEnSeances(db, 1), 2);
   assert.strictEqual(db.paiements.filter(x => x.rdvId === a.id).length, 0);
   assert.throws(() => Dm.appliquerStatut(db, a.id, 'sus', 'oui'), (e) => e.code === 'VALEUR');
 });
