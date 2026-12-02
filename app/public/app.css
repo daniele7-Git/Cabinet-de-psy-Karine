@@ -677,3 +677,10 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 .bloc-envoi .notif-destinataires.en-colonnes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: column; column-gap: 12px; align-content: start; }
 .bloc-envoi .notif-destinataires.en-colonnes .envoi-patient { font-size: 14px; }
 .bloc-envoi .notif-destinataires.en-colonnes .envoi-detail { display: none; } /* en colonnes : noms seuls (le détail reste dans l'info-bulle) */
+
+/* Messages : date + heures sur une seule ligne, cases plus petites et alignées (Danny, 02/12/2026) */
+.bloc-envoi .envoi-texte { flex-wrap: nowrap; gap: 6px; white-space: nowrap; }
+.bloc-envoi .envoi-texte .entree { width: 128px; height: 32px; font-size: 13.5px; padding-left: 8px; padding-right: 6px; }
+.bloc-envoi .envoi-texte .entree.envoi-heure { width: 70px; padding-left: 6px; padding-right: 2px; }
+.bloc-envoi .envoi-option { font-size: 14px; }
+.reglages-grille.messages-grille { grid-template-columns: minmax(0, min(760px, 60%)) minmax(0, 1fr); }
