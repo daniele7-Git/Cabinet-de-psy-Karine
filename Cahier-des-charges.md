@@ -858,3 +858,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Messages : numéro d'envoi dans l'encart « Message SMS » (Danny, 02/12/2026)** : sous le texte d'explication, nouvelle ligne « Le message sera envoyé depuis le [numéro de téléphone]. » avec la même case (10 chiffres, 2 par 2). Ce numéro est commun avec celui du Centre de message groupé : le modifier dans une case met l'autre à jour.
 
 - **Accueil : espace entre les articles (Danny, 02/12/2026)** : plus d'espace au-dessus et au-dessous du trait qui sépare l'article du haut et celui du bas dans chaque revue.
+
+- **Accueil : « Saint » / « Sainte » devant le saint du jour (Danny, 02/12/2026)** : la tuile de la date affiche par exemple « Sainte Viviane », « Saint Nicolas ». Les fêtes gardent leur nom propre, sans préfixe : Noël, Toussaint, Immaculée Conception, Notre-Dame de Lourdes, Saints Pierre et Paul, etc.

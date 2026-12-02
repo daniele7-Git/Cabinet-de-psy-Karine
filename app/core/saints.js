@@ -20,4 +20,25 @@ function saintDuJour(dateIso) {
   const nom = PAR_MOIS[m - 1] && PAR_MOIS[m - 1][j - 1];
   return nom || '';
 }
-module.exports = { saintDuJour, PAR_MOIS };
+
+// Libellé affiché : « Saint X » ou « Sainte X » ; les fêtes (Noël, Toussaint…) gardent leur nom propre.
+const FETES = {
+  'Lourdes': 'Notre-Dame de Lourdes', 'Carmel': 'Notre-Dame du Mont-Carmel', 'Visitation': 'Visitation de la Vierge Marie',
+  'Transfiguration': 'Transfiguration', 'Nativité de Marie': 'Nativité de la Vierge Marie', 'Croix glorieuse': 'La Croix glorieuse',
+  'Toussaint': 'Toussaint', 'Défunts': 'Commémoration des défunts', 'Présentation de Marie': 'Présentation de la Vierge Marie',
+  'Immaculée Conception': 'Immaculée Conception', 'Noël': 'Noël', 'Innocents': 'Saints Innocents',
+  'Pierre et Paul': 'Saints Pierre et Paul', 'Côme et Damien': 'Saints Côme et Damien'
+};
+const FEMININ = new Set(('Marie|Geneviève|Alix|Tatiana|Yvette|Nina|Roseline|Prisca|Agnès|Paule|Angèle|Martine|Marcelle|Ella|Véronique|Agathe|Eugénie|Jacqueline|Apolline|Béatrice|Julienne|Bernadette|Aimée|Isabelle|Honorine|' +
+  'Olive|Colette|Félicité|Françoise|Rosine|Justine|Mathilde|Louise|Bénédicte|Clémence|Léa|Karine|Larissa|Gwladys|Sandrine|Irène|Julie|Ida|Emma|Odette|Alida|Zita|Valérie|Catherine de Sienne|' +
+  'Judith|Prudence|Gisèle|Solange|Estelle|Rolande|Denise|Sophie|Blandine|Clotilde|Diane|Germaine|Audrey|Mariette|Amandine|Charlotte|Marina|Marie-Madeleine|Brigitte|Christine|Anne|Nathalie|Marthe|Juliette|' +
+  'Lydie|Claire|Clarisse|Hélène|Rose de Lima|Natacha|Monique|Sabine|Ingrid|Rosalie|Raïssa|Reine|Inès|Édith|Nadège|Émilie|Thècle|' +
+  "Thérèse de l'Enfant-Jésus|Fleur|Pélagie|Thérèse d'Avila|Edwige|Adeline|Céline|Élodie|Émeline|Bienvenue|Sylvie|Bertille|Carine|Marguerite|Élisabeth|Aude|Cécile|Flora|Catherine|Delphine|" +
+  'Florence|Viviane|Barbara|Jeanne de Chantal|Lucie|Odile|Ninon|Alice|Françoise-Xavière|Adèle').split('|'));
+function libelleSaint(nom) {
+  if (!nom) return '';
+  if (FETES[nom]) return FETES[nom];
+  return (FEMININ.has(nom) ? 'Sainte ' : 'Saint ') + nom;
+}
+function saintDuJourAffiche(dateIso) { return libelleSaint(saintDuJour(dateIso)); }
+module.exports = { saintDuJour, saintDuJourAffiche, libelleSaint, PAR_MOIS, FEMININ, FETES };

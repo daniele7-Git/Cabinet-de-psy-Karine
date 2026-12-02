@@ -50,7 +50,7 @@ test('première utilisation : création du compte, clé de secours, puis accès'
     e = await client.appel('GET', '/api/etat'); assert.strictEqual(e.json.etat, 'ouvert');
     assert.strictEqual(e.json.reference, '2026-11-26');
     const a = await client.appel('GET', '/api/accueil'); assert.strictEqual(a.statut, 200);
-    assert.strictEqual(a.json.dateDuJour.saint, 'Delphine');
+    assert.strictEqual(a.json.dateDuJour.saint, 'Sainte Delphine');
     const deux = await client.appel('POST', '/api/creer', { email: 'x@y.fr', motDePasse: MDP, confirmation: MDP }); assert.strictEqual(deux.statut, 409);
   } finally { await app.arreter(); }
 });

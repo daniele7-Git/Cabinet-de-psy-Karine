@@ -50,3 +50,11 @@ test('saint du jour : 366 jours', () => {
   assert.strictEqual(S.saintDuJour('2026-11-26'), 'Delphine');
   assert.strictEqual(S.saintDuJour('2028-02-29'), 'Auguste');
 });
+
+test('saint du jour affiché avec « Saint » / « Sainte » (fêtes sans préfixe)', () => {
+  assert.strictEqual(S.saintDuJourAffiche('2026-12-02'), 'Sainte Viviane');
+  assert.strictEqual(S.saintDuJourAffiche('2026-12-06'), 'Saint Nicolas');
+  assert.strictEqual(S.saintDuJourAffiche('2026-12-25'), 'Noël');
+  assert.strictEqual(S.saintDuJourAffiche('2026-11-01'), 'Toussaint');
+  assert.strictEqual(S.saintDuJourAffiche('2026-06-29'), 'Saints Pierre et Paul');
+});

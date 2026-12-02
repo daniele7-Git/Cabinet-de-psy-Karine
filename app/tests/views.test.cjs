@@ -95,7 +95,7 @@ test('accueil : tuiles de la semaine, saint du jour, vacances', () => {
   assert.strictEqual(A.semaine.consultations, 5);
   assert.strictEqual(A.semaine.distanciel, 1);
   assert.strictEqual(A.semaine.heures, 1); // 3 honorées × 20 min = 60 min
-  assert.strictEqual(A.dateDuJour.saint, 'Delphine');
+  assert.strictEqual(A.dateDuJour.saint, 'Sainte Delphine');
   assert.strictEqual(A.dateDuJour.numero, 26);
   assert.strictEqual(A.dateDuJour.moisAnnee, 'novembre 2026');
   assert.strictEqual(A.vacances.nom, 'Noël 2026');

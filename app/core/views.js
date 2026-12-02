@@ -126,7 +126,7 @@ function accueil(db, ref) {
       consultations: semaine.length,
       distanciel: semaine.filter(r => !(r.presence === 'indisponible') && lieuEffectif(db, r) === 'distanciel').length,
       heures: Math.round((traitees.length * M.DUREE_SEANCE) / 60) },
-    dateDuJour: { jourSemaine: D.majuscule(D.JOURS[D.jourSemaine(ref)]), numero: jj, moisAnnee: `${D.MOIS[mm - 1]} ${y}`, saint: S.saintDuJour(ref) },
+    dateDuJour: { jourSemaine: D.majuscule(D.JOURS[D.jourSemaine(ref)]), numero: jj, moisAnnee: `${D.MOIS[mm - 1]} ${y}`, saint: S.saintDuJourAffiche(ref) },
     vacances, feries, vacancesSemaine: vacSemaine ? vacSemaine.nom : null,
     avertissements: C.avertissementsVacances(ref, per),
     aujourdhui: {
