@@ -114,7 +114,7 @@ function ouvrirDecalage({ rdvId, nom, prenom, date, heure, surChange }) {
     } catch (e) { if (moi === demande) msg.textContent = e.message; }
   }
   champDate.addEventListener('change', chargerCreneaux);
-  const f = fenetre({
+  const f = fenetre({ croix: true,
     titre: `${nom} ${prenom}`, classe: 'modif-rdv',
     corps: [
       h('div', { class: 'modif-resume' }, 'Rendez-vous du ', h('b', { texte: `${date.slice(8)}/${date.slice(5, 7)}/${date.slice(0, 4)}` }), ' à ', h('b', { texte: heure })),
@@ -125,7 +125,6 @@ function ouvrirDecalage({ rdvId, nom, prenom, date, heure, surChange }) {
       msg
     ],
     boutons: (fermer) => [
-      h('button', { class: 'btn annuler', type: 'button', texte: 'Annuler', on: { click: fermer } }),
       h('button', { class: 'btn vert', type: 'button', texte: 'Valider', on: { click: async () => {
         msg.textContent = '';
         if (!champDate.value) { msg.textContent = 'Choisissez la nouvelle date.'; champDate.focus(); return; }

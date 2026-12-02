@@ -38,11 +38,10 @@ export async function carteNotifications({ surEnvoyer } = {}) {
     const maj = () => { compteur.textContent = `${zone.value.length} / ${N.max} caractères`; };
     zone.addEventListener('input', maj); maj();
     const msg = h('div', { class: 'msg-erreur', role: 'alert' });
-    fenetre({
+    fenetre({ croix: true,
       titre: m.titre, classe: 'modif-rdv',
       corps: [h('div', { class: 'champ' }, h('label', { for: 'notif-texte', texte: 'Texte du message' }), zone), compteur, msg],
       boutons: (fermer) => [
-        h('button', { class: 'btn annuler', type: 'button', texte: 'Annuler', on: { click: fermer } }),
         h('button', { class: 'btn vert', type: 'button', texte: 'Valider', on: { click: async () => {
           msg.textContent = '';
           try { const r = await post('/api/notifications/' + m.id, { texte: zone.value }); m.texte = r.texte; m.modifie = r.modifie; fermer(); dessiner(); toast('Message enregistré'); } catch (e) { msg.textContent = e.message; }

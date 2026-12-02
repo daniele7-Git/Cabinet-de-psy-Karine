@@ -21,11 +21,10 @@ export async function rendre(ctx) {
       const maj = () => { compteur.textContent = `${zone.value.length} / 600 caractères`; };
       zone.addEventListener('input', maj); maj();
       const msg = h('div', { class: 'msg-erreur', role: 'alert' });
-      fenetre({
+      fenetre({ croix: true,
         titre: 'Changer le message', classe: 'modif-rdv',
         corps: [h('div', { class: 'champ' }, h('label', { for: 'sms-message', texte: 'Texte du SMS' }), zone), compteur, msg],
         boutons: (fermer) => [
-          h('button', { class: 'btn annuler', type: 'button', texte: 'Annuler', on: { click: fermer } }),
           h('button', { class: 'btn vert', type: 'button', texte: 'Valider', on: { click: async () => {
             msg.textContent = '';
             try { const r = await post('/api/reglages/sms', { message: zone.value }); texteSms.textContent = r.message; fermer(); toast('Message enregistré'); } catch (e) { msg.textContent = e.message; }

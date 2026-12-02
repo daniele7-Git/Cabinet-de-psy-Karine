@@ -78,7 +78,7 @@ function motDePasseOublie(surOuvert) {
   const cle = h('input', { class: 'entree', id: 'cle', autocomplete: 'off', placeholder: 'XXXX-XXXX-XXXX-XXXX-XXXX-XXXX' });
   const nouveau = h('input', { class: 'entree', id: 'nouveau', type: 'password', autocomplete: 'new-password' });
   const msg = h('div', { class: 'msg-erreur', role: 'alert' });
-  const f = fenetre({
+  const f = fenetre({ croix: true,
     titre: 'Mot de passe oublié',
     corps: [
       h('p', { texte: 'Saisissez la clé de secours imprimée à la création du compte, puis choisissez un nouveau mot de passe (8 caractères minimum).' }),
@@ -87,7 +87,6 @@ function motDePasseOublie(surOuvert) {
       msg
     ],
     boutons: (fermer) => [
-      h('button', { class: 'btn annuler', type: 'button', texte: 'Annuler', on: { click: fermer } }),
       h('button', { class: 'btn vert', type: 'button', texte: 'Changer le mot de passe', on: { click: async () => {
         msg.textContent = '';
         try { await post('/api/secours', { cleSecours: cle.value, nouveauMotDePasse: nouveau.value }); fermer(); surOuvert(); } catch (err) { msg.textContent = err.message; }
@@ -103,7 +102,7 @@ function importer(surOuvert) {
   const email = h('input', { class: 'entree', id: 'imp-email', type: 'email', autocomplete: 'username' });
   const mdp = h('input', { class: 'entree', id: 'imp-mdp', type: 'password', autocomplete: 'new-password' });
   const msg = h('div', { class: 'msg-erreur', role: 'alert' });
-  fenetre({
+  fenetre({ croix: true,
     titre: 'Importer une sauvegarde',
     corps: [
       h('p', { texte: "Choisissez le fichier exporté depuis l'autre ordinateur, saisissez son mot de passe d'export, puis créez l'identifiant et le mot de passe de cet ordinateur." }),
@@ -114,7 +113,6 @@ function importer(surOuvert) {
       msg
     ],
     boutons: (fermer) => [
-      h('button', { class: 'btn annuler', type: 'button', texte: 'Annuler', on: { click: fermer } }),
       h('button', { class: 'btn vert', type: 'button', texte: 'Importer', on: { click: async () => {
         msg.textContent = '';
         const f = fichier.files && fichier.files[0];

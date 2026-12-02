@@ -834,3 +834,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Nouveau rendez-vous : Lieu en deux cases à cocher (Danny, 02/12/2026)** : le menu déroulant « Lieu » est remplacé par deux cases côte à côte, « Au cabinet » et « En distanciel ». Une seule est cochée à la fois (« Au cabinet » par défaut) ; cocher l'autre bascule directement.
 
 - **Fenêtre « Pages mises à jour » : texte (Danny, 02/12/2026)** : « Les pages du site ont été mises à jour. « Actualisez maintenant » pour afficher la dernière version. »
+
+- **Toutes les fenêtres : « Annuler » remplacé par la croix (Danny, 02/12/2026)** : partout où une fenêtre avait un bouton « Annuler » (mot de passe oublié, changement du mot de passe, déplacement d'un rendez-vous, Paramètres, Messages, Notifications, confirmations « Archiver » / « Supprimer »), ce bouton est supprimé et le petit cercle × posé sur le contour en haut à droite ferme la fenêtre. **Exception : la fiche santé**, dont la confirmation « Revenir à la fiche / Fermer sans enregistrer » est inchangée.

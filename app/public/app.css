@@ -776,3 +776,5 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 .cases-lieu { display: flex; gap: 22px; align-items: center; min-height: 42px; }
 .modif-rdv .champ .cases-lieu label.case-lieu { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 15px; text-transform: none; letter-spacing: 0; color: var(--texte); cursor: pointer; }
 .cases-lieu .case-lieu input { width: 18px; height: 18px; margin: 0; accent-color: var(--nuit); }
+/* Confirmations : « Annuler » remplacé par la croix, le bouton restant prend toute la largeur (Danny, 02/12/2026) */
+.cadre-croix > .confirmation .pied { grid-template-columns: 1fr; }
