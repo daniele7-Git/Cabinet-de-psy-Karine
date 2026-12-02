@@ -716,3 +716,6 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 /* Messages : menu « Envoyer message » un peu moins large, son bord droit au bord droit des cases de date/heures (Danny, 02/12/2026) */
 .bloc-envoi .envoi-entete { max-width: 421px; }
 .bloc-envoi .envoi-entete select { max-width: none; }
+
+/* Messages : encart « Envoyer message » de 650 px (65 % de la largeur au maximum sur un écran étroit) (Danny, 02/12/2026) */
+.reglages-grille.messages-grille { grid-template-columns: minmax(0, min(650px, 65%)) minmax(0, 1fr); }

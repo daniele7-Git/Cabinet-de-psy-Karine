@@ -282,6 +282,8 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 ### Texte du SMS
 **Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Il n'y a **pas** de bouton « Rétablir le message d'origine » (supprimé à la demande de Danny, le 29/11/2026) : pour retrouver le texte d'origine, il suffit de le retaper dans la fenêtre « Changer le message ». Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
 
+- **Messages : largeur de l’encart « Envoyer message » (Danny, 02/12/2026)** : l’encart fait **650 px** de large (au plus 65 % de la largeur disponible sur un écran étroit). Avant : 60 % avec 760 px au maximum. Les encarts de droite prennent le reste (486 px sur une fenêtre de 1500 px).
+
 - **Messages : menu « Envoyer message » moins large (Danny, 02/12/2026)** : le menu déroulant à droite de « Envoyer message : » est raccourci (de 340 px maximum à environ 290 px) pour que son bord droit soit au même endroit que celui des cases de date et d’heures du dessous. (Votre phrase était coupée après « pour » : à préciser si l’effet attendu était autre.)
 
 - **Messages : dates identiques (Danny, 02/12/2026)** : les trois cases de date (date de la ligne des heures, date de début et date de fin de la période) ont la **même largeur : 140 px**. La date de début de la période est donc identique à la date de fin, et la date de la ligne des heures est alignée avec elles (mesuré : 448 à 588 px pour les deux dates de gauche ; 622 à 762 px pour la date de fin et pour le bloc des deux heures).
