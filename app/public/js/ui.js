@@ -43,7 +43,7 @@ export function menu(actif, { demo }) {
     h('div', { class: 'menu-bas' },
       demo ? h('div', { class: 'proto', texte: 'Mode démonstration · données fictives' }) : null,
       h('div', { class: 'menu-liens' },
-        h('a', { href: '#/reglages', texte: 'Réglages' }),
+        h('a', { href: '#/reglages', texte: 'Paramètres' }),
         h('button', { type: 'button', id: 'bouton-verrouiller', texte: 'Se déconnecter' }))));
 }
 

@@ -92,7 +92,7 @@ export async function rendre(ctx) {
     h('div', { class: 'rang' }, validerDuree));
 
   return page({
-    titre: 'Réglages', sousTitre: 'Mot de passe, verrouillage, transfert et sauvegardes',
+    titre: 'Paramètres', sousTitre: 'Mot de passe, verrouillage, transfert et sauvegardes',
     contenu: h('div', { class: 'reglages-grille' }, blocMdp, blocVerrouillage, blocExport, blocSauv), bas: null
   });
 }
