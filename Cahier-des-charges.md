@@ -808,3 +808,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Patients : bouton « Patients archivés » en taupe #8a7a63 (Danny, 02/12/2026)** : le bouton qui bascule entre « Patients archivés » et « Patients actifs » passe du blanc au taupe **#8a7a63**, texte blanc.
 
 - **Paramètres : texte des sauvegardes reformulé (Danny, 02/12/2026)** : « Une sauvegarde chiffrée (illisible sans votre mot de passe) est faite automatiquement toutes les 30 minutes. Le site conserve toutes les sauvegardes des 7 derniers jours, puis une seule par jour pendant 2 ans. »
+
+- **Agenda : corbeille décalée vers la gauche (Danny, 02/12/2026)** : l'icône de la corbeille (en bas à droite de l'Agenda) est déplacée d'environ 28 px vers la gauche.

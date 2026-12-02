@@ -746,3 +746,6 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 
 /* Patients : bouton « Patients archivés » / « Patients actifs » en taupe #8a7a63, texte blanc (Danny, 02/12/2026) */
 .btn.bascule-archives { background: #8a7a63; border-color: #8a7a63; color: #fff; }
+
+/* Agenda : corbeille décalée un peu vers la gauche (Danny, 02/12/2026) */
+.corbeille { margin-right: 28px; }
