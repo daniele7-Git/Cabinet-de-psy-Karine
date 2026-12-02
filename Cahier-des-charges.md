@@ -860,3 +860,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Accueil : espace entre les articles (Danny, 02/12/2026)** : plus d'espace au-dessus et au-dessous du trait qui sépare l'article du haut et celui du bas dans chaque revue.
 
 - **Accueil : « Saint » / « Sainte » devant le saint du jour (Danny, 02/12/2026)** : la tuile de la date affiche par exemple « Sainte Viviane », « Saint Nicolas ». Les fêtes gardent leur nom propre, sans préfixe : Noël, Toussaint, Immaculée Conception, Notre-Dame de Lourdes, Saints Pierre et Paul, etc.
+
+- **Fiche santé sans défilement vertical (Danny, 02/12/2026)** : la fiche (nouveau patient ou existant) tient entièrement à l'écran : marges autour de la fenêtre réduites et, sur les écrans peu hauts (≤ 820 px, puis ≤ 700 px), titre, cases et intertitres un peu plus compacts. Vérifié à 1536 × 730 et 1366 × 660.

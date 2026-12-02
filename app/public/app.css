@@ -794,3 +794,17 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 /* Accueil : plus d'espace entre l'article du haut et celui du bas (de part et d'autre du trait) (Danny, 02/12/2026) */
 .actualites .article { padding-bottom: 14px; }
 .actualites .article + .article { padding-top: 16px; }
+
+/* Fiche santé : tient sur l'écran sans défilement vertical (Danny, 02/12/2026) */
+.voile:has(> .fenetre.fiche) { padding: 8px 18px; }
+@media (max-height: 820px) {
+  .fiche { padding-top: 10px; padding-bottom: 10px; }
+  .fiche h2.titre-fiche { font-size: 26px; }
+  .fiche .proto { margin-top: 0; font-size: 14px; }
+  .fiche .entree { height: 30px; }
+  .fiche .pied-fiche { margin-top: 4px; }
+}
+@media (max-height: 700px) {
+  .fiche .entree { height: 27px; font-size: 13.5px; }
+  .fiche .bloc-titre { font-size: 16px; padding: 3px 16px; }
+}
