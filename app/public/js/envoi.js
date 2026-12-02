@@ -150,13 +150,24 @@ export function creerEnvoi({ surChoix } = {}) {
   dateJour.addEventListener('change', majHeures);
   majHeures();
 
+  // Numéro de téléphone d'envoi : 10 chiffres, affichés 2 par 2 (06 12 34 56 78) ; mémorisé sur ce poste.
+  const CLE_NUMERO = 'cabinet.numeroEnvoi';
+  const deuxParDeux = (v) => String(v || '').replace(/\D/g, '').slice(0, 10).replace(/(\d{2})(?=\d)/g, '$1 ');
+  let numeroMemorise = '';
+  try { numeroMemorise = localStorage.getItem(CLE_NUMERO) || ''; } catch { /* stockage indisponible */ }
+  const numeroEnvoi = h('input', { class: 'entree numero-envoi', type: 'tel', inputmode: 'numeric', maxlength: 14, placeholder: '06 12 34 56 78', value: deuxParDeux(numeroMemorise), 'aria-label': "Numéro de téléphone d'envoi (10 chiffres)" });
+  numeroEnvoi.addEventListener('input', () => {
+    numeroEnvoi.value = deuxParDeux(numeroEnvoi.value);
+    try { localStorage.setItem(CLE_NUMERO, numeroEnvoi.value.replace(/\s/g, '')); } catch { /* stockage indisponible */ }
+  });
+
   encartPatients.append(barreCoches, zoneListe);
   const panneau = h('section', { class: 'carte bloc-reglage bloc-envoi', 'aria-label': 'Centre de message groupé' },
     h('h2', { class: 'envoi-centre', texte: 'Centre de message groupé' }),
     enteteEnvoi,
     h('p', { class: 'envoi-titre-choix', texte: 'À envoyer à :' }),
     options, zoneJetons,
-    h('p', { class: 'info-semaine', texte: 'Message qui sera envoyé :' }), apercu,
+    h('p', { class: 'info-semaine ligne-numero-envoi' }, 'Message qui sera envoyé depuis le numéro de téléphone ', numeroEnvoi, ' :'), apercu,
     infoListe,
     encartPatients,
     h('div', { class: 'rang', style: { justifyContent: 'flex-end' } }, envoyer));

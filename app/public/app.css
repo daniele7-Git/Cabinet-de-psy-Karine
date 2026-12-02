@@ -758,3 +758,7 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 .fenetre.avec-croix > h2 { padding-right: 40px; }
 .croix-fermer { position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--bord); background: #fff; color: var(--texte); font: 20px/1 var(--sans); display: flex; align-items: center; justify-content: center; padding: 0 0 2px; cursor: pointer; }
 .croix-fermer:hover { background: #f1eee6; }
+
+/* Centre de message groupé : champ du numéro d'envoi (10 chiffres, 2 par 2) sur la ligne « Message qui sera envoyé… » (Danny, 02/12/2026) */
+.ligne-numero-envoi { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ligne-numero-envoi .numero-envoi { width: 150px; height: 32px; padding: 0 10px; font-size: 14px; letter-spacing: .04em; }

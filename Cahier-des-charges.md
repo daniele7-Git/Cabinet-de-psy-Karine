@@ -824,3 +824,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Consultations du jour : « Réglé » / « En sus » avec la même règle que « Au cabinet » / « En distanciel » (Danny, 02/12/2026)** : une seule des deux cases peut être cochée ; cliquer sur l'autre bascule directement (plus de case grisée), recliquer sur la case cochée la décoche. Passer de « En sus » à « Réglé » retire le +1 du solde ; passer de « Réglé » à « En sus » l'ajoute.
 
 - **Accueil : noms des revues soulignés et entre guillemets (Danny, 02/12/2026)** : « Revue française de psychanalyse » et « World Psychiatry » sont affichés soulignés, entre guillemets français.
+
+- **Centre de message groupé : numéro de téléphone d'envoi (Danny, 02/12/2026)** : la ligne devient « Message qui sera envoyé depuis le numéro de téléphone [case] : ». La case accepte 10 chiffres, écrits automatiquement 2 par 2 (06 12 34 56 78) ; le numéro est mémorisé sur ce poste. Il est indicatif : les SMS partent toujours du téléphone du docteur (Raccourci Apple).
