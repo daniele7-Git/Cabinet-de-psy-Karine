@@ -48,7 +48,7 @@ export function creerEnvoi({ surChoix } = {}) {
   const radio = (valeur, ...contenu) => {
     const r = h('input', { type: 'radio', name: 'envoi-mode', value: valeur, checked: valeur === mode });
     r.addEventListener('change', () => { mode = valeur; charger(); });
-    return h('label', { class: 'cb envoi-option' }, r, h('span', { class: 'envoi-texte' }, ...contenu));
+    return h('label', { class: 'cb envoi-option' }, r, h('span', { class: 'envoi-texte ligne-' + valeur }, ...contenu));
   };
   const options = h('div', { class: 'envoi-options' },
     radio('jour', 'Patients du ', dateJour, h('span', { class: 'envoi-mot', texte: 'de' }), heureDe, h('span', { class: 'envoi-mot', texte: 'à' }), heureA),
