@@ -27,7 +27,7 @@ export async function rendre(ctx) {
   const champDossier = h('input', { class: 'entree', id: 'dossier-sauvegardes', type: 'text', value: B.dossier, spellcheck: false, autocomplete: 'off', 'aria-label': 'Dossier des sauvegardes' });
   const blocSauv = h('section', { class: 'carte bloc-reglage' },
     h('h2', { texte: 'Sauvegardes' }),
-    h('p', { texte: 'Sauvegarde chiffrée automatique toutes les 30 minutes. Gardées : 7 jours complets, puis 1 par jour pendant 2 ans.' }),
+    h('p', { texte: 'Une sauvegarde chiffrée (illisible sans votre mot de passe) est faite automatiquement toutes les 30 minutes. Le site conserve toutes les sauvegardes des 7 derniers jours, puis une seule par jour pendant 2 ans.' }),
     h('div', { class: 'champ' },
       h('label', { for: 'dossier-sauvegardes', texte: 'Dossier des sauvegardes' }),
       champDossier),

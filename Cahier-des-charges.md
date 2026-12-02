@@ -806,3 +806,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Comptabilité : sélecteur de période en bleu #5b7c99 (Danny, 02/12/2026)** : le sélecteur « Période » en haut à droite de la page Comptabilité passe au bleu ardoise **#5b7c99**, texte blanc.
 
 - **Patients : bouton « Patients archivés » en taupe #8a7a63 (Danny, 02/12/2026)** : le bouton qui bascule entre « Patients archivés » et « Patients actifs » passe du blanc au taupe **#8a7a63**, texte blanc.
+
+- **Paramètres : texte des sauvegardes reformulé (Danny, 02/12/2026)** : « Une sauvegarde chiffrée (illisible sans votre mot de passe) est faite automatiquement toutes les 30 minutes. Le site conserve toutes les sauvegardes des 7 derniers jours, puis une seule par jour pendant 2 ans. »
