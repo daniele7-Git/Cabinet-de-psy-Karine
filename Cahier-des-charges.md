@@ -282,6 +282,8 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 ### Texte du SMS
 **Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Il n'y a **pas** de bouton « Rétablir le message d'origine » (supprimé à la demande de Danny, le 29/11/2026) : pour retrouver le texte d'origine, il suffit de le retaper dans la fenêtre « Changer le message ». Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
 
+- **Messages : titre « Centre de message groupé » (Danny, 02/12/2026)** : le texte « Centre de message groupé », **en gras, 20 px**, est ajouté en haut de l’encart de gauche, **au-dessus de « Objet : »**. L’encart ne défile toujours pas (vérifié à 720 px de haut).
+
 - **Messages : « Objet » (Danny, 02/12/2026)** : le titre « Envoyer message : » de l’encart de gauche s’appelle maintenant « **Objet :** » (suivi du menu déroulant du message choisi, par exemple « Retard léger »).
 
 - **Messages : Message SMS en entier (Danny, 02/12/2026)** : l’encart « Message SMS » prend la hauteur de son texte, qui s’affiche **en entier, sans défilement vertical** ; la bibliothèque (en haut) prend toute la place restante, et son message s’affiche aussi en entier. Vérifié sur une fenêtre de 720 px de haut : SMS 252 px (texte 130 px visible en totalité), bibliothèque 280 px. Remplace la répartition 3/5 – 2/5.

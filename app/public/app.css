@@ -732,3 +732,6 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 .reglages-grille.messages-grille { grid-template-rows: minmax(0, 1fr) auto; }
 .messages-grille #texte-sms { max-height: none; overflow: visible; }
 @media (max-height: 790px) { .messages-grille #texte-sms { max-height: none; overflow: visible; } }
+
+/* Messages : titre « Centre de message groupé » en gras, 20 px, au-dessus de « Objet » (Danny, 02/12/2026) */
+.messages-grille .bloc-envoi h2.envoi-centre { font: bold 20px var(--serif); margin: 0 0 8px; color: var(--nuit); }

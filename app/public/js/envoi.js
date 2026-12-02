@@ -151,7 +151,8 @@ export function creerEnvoi({ surChoix } = {}) {
   majHeures();
 
   encartPatients.append(barreCoches, zoneListe);
-  const panneau = h('section', { class: 'carte bloc-reglage bloc-envoi', 'aria-label': 'Envoyer le message' },
+  const panneau = h('section', { class: 'carte bloc-reglage bloc-envoi', 'aria-label': 'Centre de message groupé' },
+    h('h2', { class: 'envoi-centre', texte: 'Centre de message groupé' }),
     enteteEnvoi,
     h('p', { class: 'envoi-titre-choix', texte: 'À envoyer à :' }),
     options, zoneJetons,
