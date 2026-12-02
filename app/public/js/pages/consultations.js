@@ -32,15 +32,15 @@ export async function ouvrirSms(patient) {
   try { TEXTE_SMS = (await get('/api/reglages/sms')).message; } catch (e) { toast(e.message, true); return; }
   const lien = `sms:${numero}&body=${encodeURIComponent(TEXTE_SMS)}`;
   fenetre({
+    croix: true,
     titre: `SMS à ${patient.nom} ${patient.prenom}`,
     corps: [
       h('p', { texte: `Numéro : ${patient.telephone}. Vérifiez le message, puis envoyez-le depuis l'application Messages.` }),
       h('div', { class: 'sms-bloc', texte: TEXTE_SMS }),
-      h('p', { class: 'info-semaine', texte: 'Sur le Mac du docteur, « Ouvrir Messages » prépare le message avec le numéro. Ailleurs, recopiez le texte ci-dessus.' })
+      h('p', { class: 'info-semaine', texte: 'Sur le Mac du docteur, « Envoyer » prépare le message avec le numéro. Ailleurs, recopiez le texte ci-dessus.' })
     ],
-    boutons: (fermer) => [
-      h('a', { class: 'btn vert', href: lien, role: 'button', style: { display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }, texte: 'Ouvrir Messages' }),
-      h('button', { class: 'btn', type: 'button', texte: 'Fermer', on: { click: fermer } })
+    boutons: () => [
+      h('a', { class: 'btn vert', href: lien, role: 'button', style: { display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }, texte: 'Envoyer' })
     ]
   });
 }

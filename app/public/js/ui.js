@@ -59,12 +59,13 @@ export function page({ titre, icone: ico, sousTitre, actions, contenu, bas }) {
 }
 
 // ----- Fenêtres -----
-export function fenetre({ titre, corps, boutons, classe = '', fermable = true, onFermer }) {
+export function fenetre({ titre, corps, boutons, classe = '', fermable = true, onFermer, croix = false }) {
   const voile = h('div', { class: 'voile', role: 'dialog', 'aria-modal': 'true', 'aria-label': titre });
   const boite = h('div', { class: 'fenetre ' + classe });
   const fermer = () => { document.removeEventListener('keydown', surTouche, true); voile.remove(); if (onFermer) onFermer(); };
   function surTouche(e) { if (e.key === 'Escape' && fermable && voile === document.body.lastElementChild) { e.stopPropagation(); fermer(); } }
   if (titre) boite.append(h('h2', { texte: titre }));
+  if (croix) { boite.classList.add('avec-croix'); boite.append(h('button', { class: 'croix-fermer', type: 'button', 'aria-label': 'Fermer', title: 'Fermer', texte: '×', on: { click: () => fermer() } })); }
   if (corps) boite.append(...[corps].flat(Infinity).filter(Boolean));
   if (boutons) boite.append(h('div', { class: 'pied' }, boutons(fermer)));
   voile.append(boite);

@@ -752,3 +752,9 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 
 /* Patients : bouton « Patients archivés » plus petit et taupe plus clair #a69882 (Danny, 02/12/2026) */
 .btn.bascule-archives { background: #a69882; border-color: #a69882; height: 32px; min-height: 0; padding: 0 12px; font-size: 13px; }
+
+/* Fenêtre SMS : petit cercle avec × en haut à droite à la place du bouton « Fermer » (Danny, 02/12/2026) */
+.fenetre.avec-croix { position: relative; }
+.fenetre.avec-croix > h2 { padding-right: 40px; }
+.croix-fermer { position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--bord); background: #fff; color: var(--texte); font: 20px/1 var(--sans); display: flex; align-items: center; justify-content: center; padding: 0 0 2px; cursor: pointer; }
+.croix-fermer:hover { background: #f1eee6; }
