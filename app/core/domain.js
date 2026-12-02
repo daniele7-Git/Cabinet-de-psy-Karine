@@ -61,6 +61,7 @@ function validerPatient(d) {
     tarif: Number(String(d.tarif).replace(',', '.')),
     frequence: texte(d.frequence, 20),
     distanciel: texte(d.distanciel, 20),
+    heure: texte(d.heure, 5),
     pathologies: [0, 1, 2].map(i => texte((d.pathologies || [])[i], 120)),
     antecedents: texte(d.antecedents, 2000), // champ retiré de la fiche (01/12/2026) : l'existant est conservé
     traitements: [0, 1, 2, 3].map(i => texte((d.traitements || [])[i], 300)),
@@ -80,6 +81,7 @@ function validerPatient(d) {
   if (!Number.isFinite(p.tarif) || p.tarif <= 0 || p.tarif > 1000) err('tarif', 'Tarif invalide');
   else p.tarif = arrondi2(p.tarif);
   if (!FREQUENCES[p.frequence]) err('frequence', 'Choisissez une fréquence');
+  if (p.heure && !(D.estHeure(p.heure) && D.creneaux(0).includes(p.heure))) err('heure', 'Heure hors des créneaux de 20 minutes du cabinet');
   if (p.distanciel && !FREQUENCES[p.distanciel]) err('distanciel', 'Choisissez une durée pour « En distanciel »');
   if (p.arretDate !== '' && !D.estDate(p.arretDate)) err('arret-date', 'Date du 1er arrêt invalide');
   if (p.arretFrequence !== '' && !(Number.isInteger(p.arretFrequence) && p.arretFrequence >= 1 && p.arretFrequence <= 365)) err('arret-frequence', 'Fréquence : un nombre de jours entre 1 et 365');
@@ -172,7 +174,9 @@ function prolongerSeries(db, aujourdhui) {
         lieuPrevu = s.dist && (k + 1) % s.dist === 0 ? 'distanciel' : 'cabinet';
         // Jour de consultation de la fiche : pas de doublon si le patient a déjà un rendez-vous ce jour-là ; heure = premier créneau libre.
         if (date < s.debut || db.rdvs.some(r => r.patientId === s.patientId && r.date === date && !r.annule)) continue;
-        heure = D.creneaux(D.jourSemaine(date)).find(hh => !creneauPris(db, date, hh));
+        // Heure de la fiche si ce créneau est libre ce jour-là ; sinon (ou sans heure) premier créneau libre.
+        const libres = D.creneaux(D.jourSemaine(date)).filter(hh => !creneauPris(db, date, hh));
+        heure = s.heureFiche && libres.includes(s.heureFiche) ? s.heureFiche : libres[0];
         if (!heure) continue; // journée complète : on réessaiera plus tard
       } else if (creneauPris(db, date, s.heure)) continue; // créneau déjà occupé : on saute
       nouveauRdv(db, { patientId: s.patientId, date, heure, lieuPrevu, serieId: s.id, indexSemaine: k });
@@ -205,13 +209,14 @@ function synchroniserJours(db, patientId, aujourdhui) {
   const p = trouverPatient(db, patientId);
   const pas = FREQUENCES[p.frequence] || 1;
   const dist = FREQUENCES[p.distanciel] || 0; // « En distanciel » : 0 = jamais, sinon une semaine sur N
+  const heureFiche = p.heure || '';
   // La fiche fait foi : toute série (automatique ou créée à la main) sur un jour qui n'est plus coché s'arrête.
   const actives = db.series.filter(s => s.patientId === p.id && !s.arret);
   for (const s of actives) {
     if (!p.jours.includes(CODES_JOURS[s.jourSem]) || p.archive) annulerSerie(db, s.id, aujourdhui);
-    else if (s.auto && (s.pas !== pas || (s.dist || 0) !== dist)) {
-      // Fréquence ou « En distanciel » modifiés : les consultations à venir encore intactes sont recalculées.
-      s.pas = pas; s.dist = dist;
+    else if (s.auto && (s.pas !== pas || (s.dist || 0) !== dist || (s.heureFiche || '') !== heureFiche)) {
+      // Fréquence, heure ou « En distanciel » modifiés : les consultations à venir encore intactes sont recalculées.
+      s.pas = pas; s.dist = dist; s.heureFiche = heureFiche;
       db.rdvs = db.rdvs.filter(r => !(r.serieId === s.id && r.date >= aujourdhui && !r.presence && !r.paiement && !r.presenceManuelle));
     }
   }
@@ -220,7 +225,7 @@ function synchroniserJours(db, patientId, aujourdhui) {
       const jourSem = CODES_JOURS.indexOf(code);
       if (jourSem < 0 || actives.some(s => s.jourSem === jourSem && !s.arret)) continue;
       const debut = D.ajouterJours(aujourdhui, (jourSem - D.jourSemaine(aujourdhui) + 7) % 7);
-      db.series.push({ id: prochainId(db, 'serie'), patientId: p.id, jourSem, heure: null, debut, pas, dist, arret: null, genereJusqua: null, auto: true });
+      db.series.push({ id: prochainId(db, 'serie'), patientId: p.id, jourSem, heure: null, heureFiche, debut, pas, dist, arret: null, genereJusqua: null, auto: true });
     }
   }
   prolongerSeries(db, aujourdhui);

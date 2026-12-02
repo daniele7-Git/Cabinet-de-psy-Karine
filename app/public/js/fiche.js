@@ -88,6 +88,9 @@ export async function ouvrirFiche({ id, surEnregistre }) {
   const autreTarif = h('input', { class: 'entree', id: 'f-tarif-autre', type: 'number', min: 1, max: 1000, step: '0.01', value: tarifListe ? '' : String(patient.tarif), 'aria-label': 'Autre montant en euros', hidden: tarifListe, on: { input: marquer } });
   const selDist = h('select', { class: 'entree', id: 'f-distanciel', on: { change: marquer } }, ['Aucun', ...FREQUENCES].map(f => h('option', { value: f === 'Aucun' ? '' : f, texte: f, selected: (f === 'Aucun' ? '' : f) === (patient.distanciel || '') })));
   const selFreq = h('select', { class: 'entree', id: 'f-frequence', on: { change: marquer } }, FREQUENCES.map(f => h('option', { value: f, texte: f, selected: f === patient.frequence })));
+  // Heure des séances : créneaux de 20 minutes du cabinet (07:00 à 21:40) ; vide = premier créneau libre du jour.
+  const CRENEAUX = []; for (let m = 7 * 60; m < 22 * 60; m += 20) CRENEAUX.push(String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'));
+  const selHeure = h('select', { class: 'entree', id: 'f-heure', on: { change: marquer } }, h('option', { value: '', texte: 'Libre', selected: !patient.heure }), CRENEAUX.map(x => h('option', { value: x, texte: x, selected: x === patient.heure })));
 
   // --- Suivi thérapeutique ---
   const pathos = [0, 1, 2].map(i => {
@@ -118,7 +121,7 @@ export async function ouvrirFiche({ id, surEnregistre }) {
       nom: nom.value, prenom: prenom.value, tel: tel.value, nss: cases.map(c => c.value).join(''),
       mutuelle: (radiosMutuelle.map(l => l.querySelector('input')).find(i => i.checked) || {}).value || '',
       email: email.value, jours: jours.map(l => l.querySelector('input')).filter(i => i.checked).map(i => i.value),
-      zoneC: zoneC.querySelector('input').checked, tarif, frequence: selFreq.value, distanciel: selDist.value,
+      zoneC: zoneC.querySelector('input').checked, tarif, frequence: selFreq.value, heure: selHeure.value, distanciel: selDist.value,
       pathologies: pathos.map(p => p.value), traitements: traitements.map(t => t.value), notes: notes.value,
       arretDate: arretDate.value, arretFrequence: arretFrequence.value, arretFinDroits: arretFinDroits.value
     };
@@ -176,6 +179,7 @@ export async function ouvrirFiche({ id, surEnregistre }) {
       h('div', { class: 'champ jours-conso', 'data-champ': 'jours' }, h('span', { class: 'etiquette', texte: 'Jour(s) de consultation(s) *' }), h('div', { style: { display: 'flex', gap: '12px', flexWrap: 'wrap' }, role: 'group', 'aria-label': 'Jours de consultation' }, jours, zoneC), h('div', { class: 'msg-erreur', 'data-msg': 'jours' })),
       champ('tarif', 'Tarif de la consultation *', h('div', { style: { display: 'flex', gap: '6px' } }, selTarif, autreTarif)),
       champ('frequence', 'Fréquence *', selFreq),
+      champ('heure', 'Heure', selHeure),
       champ('distanciel', 'En distanciel', selDist))));
   const BTN_ORDO = h('div', { class: 'champ', style: { justifyContent: 'flex-end' } }, h('button', { class: 'btn vert petit', type: 'button', texte: 'Imprimer Ordonnance', on: { click: async () => {
     if (modifie && !await enregistrer()) return;

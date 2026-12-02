@@ -808,3 +808,7 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
   .fiche .entree { height: 27px; font-size: 13.5px; }
   .fiche .bloc-titre { font-size: 16px; padding: 3px 16px; }
 }
+
+/* Fiche : bloc Consultation sur 4 colonnes (Tarif, Fréquence, Heure, En distanciel) (Danny, 02/12/2026) */
+.grille-conso { grid-template-columns: 1.15fr 1fr 0.85fr 1fr; }
+.grille-conso select.entree { padding-left: 6px; padding-right: 2px; font-size: 13.5px; }
