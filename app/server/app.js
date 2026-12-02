@@ -104,6 +104,8 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
     const minutes = Number(store.db.reglages.delaiVerrouillageMin);
     etat.delaiMs = DUREES_MIN.includes(minutes) ? minutes * 60000 : delaiVerrouillage;
     const ref = aujourdhui();
+    // Les jours de consultation des fiches font foi pour l'Agenda et les Consultations du jour.
+    for (const p of store.db.patients) if (!p.archive) M.synchroniserJours(store.db, p.id, ref);
     M.prolongerSeries(store.db, ref);
     store.sauver();
     etat.session = { id: crypto.randomBytes(32).toString('hex'), derniere: maintenant(), reference: ref };

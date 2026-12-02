@@ -200,10 +200,11 @@ function cocherPresencesAuto(db, aujourdhui) {
 function synchroniserJours(db, patientId, aujourdhui) {
   const p = trouverPatient(db, patientId);
   const pas = FREQUENCES[p.frequence] || 1;
-  const actives = db.series.filter(s => s.patientId === p.id && s.auto && !s.arret);
+  // La fiche fait foi : toute série (automatique ou créée à la main) sur un jour qui n'est plus coché s'arrête.
+  const actives = db.series.filter(s => s.patientId === p.id && !s.arret);
   for (const s of actives) {
-    if (!p.jours.includes(CODES_JOURS[s.jourSem])) annulerSerie(db, s.id, aujourdhui);
-    else s.pas = pas;
+    if (!p.jours.includes(CODES_JOURS[s.jourSem]) || p.archive) annulerSerie(db, s.id, aujourdhui);
+    else if (s.auto) s.pas = pas;
   }
   if (!p.archive) {
     for (const code of p.jours) {

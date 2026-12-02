@@ -298,3 +298,16 @@ test('Réglé / En sus : même règle que Au cabinet / En distanciel (bascule di
   Dm.appliquerStatut(db, a.id, 'paiement', null); // recliquer décoche
   assert.strictEqual(a.paiement, null);
 });
+
+test("jours de la fiche : une série créée à la main sur un jour non coché s'arrête ; un jour coché couvert par une série n'est pas doublé", () => {
+  const db = base(); Dm.creerPatient(db, donnees({ jours: ['V'] }));
+  Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-27', heure: '12:00', lieu: 'cabinet', repeter: true }, '2026-11-27'); // vendredis 12:00
+  Dm.synchroniserJours(db, 1, '2026-12-02');
+  const vendredis = () => db.rdvs.filter(r => !r.annule && r.date >= '2026-12-02' && Dm.codeJour(r.date) === 'V');
+  assert.ok(vendredis().every(r => r.heure === '12:00')); // pas de doublon automatique le vendredi
+  db.patients[0].jours = ['Ma'];
+  Dm.synchroniserJours(db, 1, '2026-12-02');
+  assert.strictEqual(vendredis().length, 0); // vendredi décoché : la série s'arrête
+  assert.ok(db.rdvs.some(r => !r.annule && r.date === '2026-12-08')); // mardi coché : consultations créées
+  assert.ok(db.rdvs.some(r => r.date === '2026-11-27' && !r.annule)); // l'historique est gardé
+});
