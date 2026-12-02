@@ -1,7 +1,7 @@
 import { h } from './dom.js';
 import { get } from './api.js';
 import { toast } from './ui.js';
-import { jetons, remplir, libelleJeton, numeroInternational } from './modeles.js';
+import { jetons, remplir, libelleJeton, numeroInternational, lienRaccourci, NOM_RACCOURCI } from './modeles.js';
 
 // Encart « Envoyer » (page Messages, à droite) : choix des patients (journée ou période), cases à cocher, puis envoi groupé.
 function iso(d) { return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
@@ -75,16 +75,20 @@ export function creerEnvoi({ surChoix } = {}) {
   const texteFinal = () => message ? remplir(message.texte, champsJetons.map(c => c.entree.value)) : '';
   const cochesValides = () => destinataires.filter(d => coches.has(d.id) && numeroInternational(d.tel));
 
-  // Message groupé : une seule conversation avec tous les patients cochés (numéros séparés par des virgules).
+  // « Envoyer » lance le raccourci Apple « Envoyer aux patients » (Mac du docteur) : un SMS séparé part vers chaque patient coché,
+  // depuis le numéro du docteur ; les patients ne voient pas les autres destinataires et les envois apparaissent dans la messagerie du docteur.
   function envoyerGroupe() {
     if (!message) return;
     const liste = cochesValides();
     if (!liste.length) { toast('Cochez au moins un patient (avec un numéro valide).', true); return; }
-    const a = h('a', { href: `sms:${liste.map(d => numeroInternational(d.tel)).join(',')}&body=${encodeURIComponent(texteFinal())}` });
+    const texte = texteFinal();
+    if (/\[[^\]]+\]/.test(texte)) { toast("Complétez d'abord les éléments entre crochets du message.", true); return; }
+    if (!/Mac|iPhone|iPad/.test(navigator.platform + ' ' + navigator.userAgent)) { toast("L'envoi se fait depuis le Mac du docteur (application Raccourcis d'Apple).", true); return; }
+    const a = h('a', { href: lienRaccourci(texte, liste.map(d => numeroInternational(d.tel))) });
     document.body.append(a); a.click(); a.remove();
     liste.forEach(d => ouverts.add(d.id));
     dessinerListe();
-    toast(`Message groupé ouvert pour ${liste.length} patient${liste.length > 1 ? 's' : ''}.`);
+    toast(`Envoi lancé pour ${liste.length} patient${liste.length > 1 ? 's' : ''} : un SMS séparé pour chacun (raccourci « ${NOM_RACCOURCI} »).`);
   }
 
   function dessinerListe() {
@@ -94,7 +98,7 @@ export function creerEnvoi({ surChoix } = {}) {
     toutCocher.checked = destinataires.length > 0 && nb === destinataires.length;
     barreCoches.style.display = destinataires.length ? '' : 'none';
     infoListe.textContent = message && destinataires.length
-      ? `${nb} patient${nb > 1 ? 's' : ''} coché${nb > 1 ? 's' : ''} sur ${destinataires.length}. « Envoyer » ouvre un message groupé : les patients cochés le reçoivent dans une même conversation et voient les autres destinataires.`
+      ? `${nb} patient${nb > 1 ? 's' : ''} coché${nb > 1 ? 's' : ''} sur ${destinataires.length}. « Envoyer » envoie le message à chaque patient coché séparément : les patients ne voient pas les autres destinataires.`
       : '';
     zoneListe.replaceChildren(...(destinataires.length ? destinataires.map(d => {
       const ok = numeroInternational(d.tel);

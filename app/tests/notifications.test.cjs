@@ -24,3 +24,11 @@ test('modeles : jetons, remplir, numéro', async () => {
   assert.strictEqual(M.numeroInternational('06 12 34 56 78'), '+33612345678');
   assert.strictEqual(M.numeroInternational('12'), null);
 });
+
+test('modeles : lien du raccourci Apple (message + numéros, un SMS séparé par patient)', async () => {
+  const M = await import('../public/js/modeles.js');
+  const lien = M.lienRaccourci('Bonjour, léger retard.\nMerci', ['+33600000001', '+33600000002']);
+  assert.ok(lien.startsWith('shortcuts://run-shortcut?name=Envoyer%20aux%20patients&input=text&text='));
+  const donnees = JSON.parse(decodeURIComponent(lien.split('&text=')[1]));
+  assert.deepStrictEqual(donnees, { message: 'Bonjour, léger retard.\nMerci', numeros: ['+33600000001', '+33600000002'] });
+});

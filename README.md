@@ -59,3 +59,7 @@ node server/index.js --demo
 ```
 
 Structure : `app/core` (règles métier, calendriers, calculs), `app/server` (serveur, base chiffrée, sauvegardes), `app/public` (interface), `app/tests`.
+
+## Envoyer des messages aux patients (Mac du docteur)
+
+Le bouton « Envoyer » de la page **Messages** envoie un SMS séparé à chaque patient coché grâce à un raccourci Apple à créer une fois : voir **Raccourci-envoi-SMS.md**.
