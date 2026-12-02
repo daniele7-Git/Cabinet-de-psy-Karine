@@ -282,6 +282,8 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 ### Texte du SMS
 **Modifiable (Danny, 29/11/2026) :** dans **Réglages**, un cadre **« Message SMS »** affiche le texte ci-dessous et un bouton **« Changer le message »** ouvre une fenêtre pour le modifier (600 caractères au maximum, « Annuler » / « Valider »). Il n'y a **pas** de bouton « Rétablir le message d'origine » (supprimé à la demande de Danny, le 29/11/2026) : pour retrouver le texte d'origine, il suffit de le retaper dans la fenêtre « Changer le message ». Le texte choisi est celui qui est préparé à chaque « Indisponible → SMS ». Le texte d'origine est :
 
+- **Messages : heures au format 00:00 (Danny, 02/12/2026)** : dans les menus « de … à … », les heures s’écrivent « 07:00 », « 08:00 »… « 22:00 » (au lieu de 7, 8, 9…), la valeur « sans limite » s’écrit « --:-- », et les lettres « h » autour des menus sont supprimées : « Patients du [date] de [07:00] à [22:00] ».
+
 - **Messages : libellé (Danny, 02/12/2026)** : la ligne « Patients de la journée du [date] de [h]h à [h]h » s’appelle maintenant « Patients du [date] de [h]h à [h]h » (le mot « de la journée » est supprimé).
 
 - **Messages : encarts échangés (Danny, 02/12/2026)** : l’encart « Envoyer » est maintenant **à gauche** (plus large, 7/12, sur toute la hauteur) et les deux encarts « Message SMS » et « Bibliothèque de messages prédéfinis » sont **à droite**, l’un sous l’autre (5/12).

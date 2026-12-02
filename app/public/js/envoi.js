@@ -34,9 +34,9 @@ export function creerEnvoi({ surChoix } = {}) {
     const garde = (s, ok) => (ok(Number(s.value)) ? s.value : '');
     const de0 = heureDe.value, a0 = heureA.value;
     const opt = (v, t) => h('option', { value: String(v), texte: t });
-    const liste = (debut, dernier) => { const l = []; for (let x = debut; x <= dernier; x++) l.push(opt(x, String(x))); return l; };
-    heureDe.replaceChildren(opt('', 'hh'), ...liste(7, fin - 1));
-    heureA.replaceChildren(opt('', 'hh'), ...liste(8, fin));
+    const liste = (debut, dernier) => { const l = []; for (let x = debut; x <= dernier; x++) l.push(opt(x, String(x).padStart(2, '0') + ':00')); return l; };
+    heureDe.replaceChildren(opt('', '--:--'), ...liste(7, fin - 1));
+    heureA.replaceChildren(opt('', '--:--'), ...liste(8, fin));
     heureDe.value = de0 !== '' && Number(de0) <= fin - 1 ? de0 : '';
     heureA.value = a0 !== '' && Number(a0) <= fin ? a0 : '';
   }
@@ -51,7 +51,7 @@ export function creerEnvoi({ surChoix } = {}) {
     return h('label', { class: 'cb envoi-option' }, r, h('span', { class: 'envoi-texte' }, ...contenu));
   };
   const options = h('div', { class: 'envoi-options' },
-    radio('jour', 'Patients du ', dateJour, ' de ', heureDe, 'h à ', heureA, 'h'),
+    radio('jour', 'Patients du ', dateJour, ' de ', heureDe, ' à ', heureA),
     radio('periode', 'Patients du ', dateDebut, ' au ', dateFin));
 
   // « Envoyer message : » + menu déroulant sur une même ligne ; le menu suit (et commande) le message choisi dans la bibliothèque.
