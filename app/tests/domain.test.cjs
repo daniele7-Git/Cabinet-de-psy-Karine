@@ -311,3 +311,13 @@ test("jours de la fiche : une série créée à la main sur un jour non coché s
   assert.ok(db.rdvs.some(r => !r.annule && r.date === '2026-12-08')); // mardi coché : consultations créées
   assert.ok(db.rdvs.some(r => r.date === '2026-11-27' && !r.annule)); // l'historique est gardé
 });
+
+test('jours de la fiche : « En distanciel 15 jours » = une séance sur deux à distance ; « Fréquence 15 jours » = une séance toutes les deux semaines', () => {
+  const db = base(); Dm.creerPatient(db, donnees({ jours: ['Ma'], frequence: '1 semaine', distanciel: '15 jours' }));
+  Dm.synchroniserJours(db, 1, '2026-12-02');
+  const mardis = () => db.rdvs.filter(r => r.patientId === 1 && !r.annule && r.date >= '2026-12-08' && r.date <= '2026-12-29').sort((a, b) => a.date < b.date ? -1 : 1).map(r => r.date.slice(8) + ':' + r.lieuPrevu);
+  assert.deepStrictEqual(mardis(), ['08:cabinet', '15:distanciel', '22:cabinet', '29:distanciel']);
+  db.patients[0].frequence = '15 jours'; db.patients[0].distanciel = '';
+  Dm.synchroniserJours(db, 1, '2026-12-02');
+  assert.deepStrictEqual(mardis(), ['08:cabinet', '22:cabinet']);
+});
