@@ -58,10 +58,9 @@ function verifierVersionPages(e) {
   if (!e.etat || e.etat !== 'ouvert') { location.reload(); return; }
   pagesObsoletesAffichees = true;
   fenetre({
-    titre: 'Pages mises à jour', classe: 'confirmation', onFermer: () => { pagesObsoletesAffichees = false; },
+    titre: 'Pages mises à jour', classe: 'confirmation', croix: true, onFermer: () => { pagesObsoletesAffichees = false; },
     corps: [h('p', { texte: 'Les pages du site ont été mises à jour. Actualisez pour afficher la dernière version.' })],
     boutons: (fermer) => [
-      h('button', { class: 'btn blanc', type: 'button', texte: 'Plus tard', on: { click: fermer } }),
       h('button', { class: 'btn vert', type: 'button', texte: 'Actualiser maintenant', on: { click: () => location.reload() } })
     ]
   });
@@ -75,13 +74,12 @@ function afficherMiseAJour() {
   const auto = !!(etat && etat.redemarrageAuto);
   const msg = h('div', { class: 'msg-ok', role: 'status' });
   const f = fenetre({
-    titre: 'Mise à jour installée', classe: 'confirmation', onFermer: () => { miseAJourAffichee = false; },
+    titre: 'Mise à jour installée', classe: 'confirmation', croix: true, onFermer: () => { miseAJourAffichee = false; },
     corps: [
       h('p', { texte: 'Le site a été mis à jour. Il doit redémarrer pour que toutes les pages fonctionnent ensemble.' }),
       auto ? null : h('p', { texte: 'Fermez la fenêtre noire du lanceur, puis relancez-le.' }), msg
     ],
     boutons: (fermer) => auto ? [
-      h('button', { class: 'btn blanc', type: 'button', texte: 'Plus tard', on: { click: fermer } }),
       h('button', { class: 'btn vert', type: 'button', texte: 'Redémarrer maintenant', on: { click: async (e) => {
         e.target.disabled = true; msg.textContent = 'Redémarrage en cours…';
         try { await post('/api/redemarrer'); } catch { /* le serveur s'arrête pendant la réponse */ }
