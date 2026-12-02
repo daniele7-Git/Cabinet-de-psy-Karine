@@ -771,3 +771,8 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 .cadre-croix > .fenetre.modif-rdv { width: min(380px, calc(100vw - 36px)); }
 /* Nouveau rendez-vous : « Annuler » remplacé par la croix, « Ajouter » prend toute la largeur (Danny, 02/12/2026) */
 .cadre-croix > .modif-rdv .pied { grid-template-columns: 1fr; }
+
+/* Nouveau rendez-vous : Lieu en deux cases à cocher côte à côte (Danny, 02/12/2026) */
+.cases-lieu { display: flex; gap: 22px; align-items: center; min-height: 42px; }
+.modif-rdv .champ .cases-lieu label.case-lieu { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 15px; text-transform: none; letter-spacing: 0; color: var(--texte); cursor: pointer; }
+.cases-lieu .case-lieu input { width: 18px; height: 18px; margin: 0; accent-color: var(--nuit); }

@@ -53,7 +53,13 @@ export async function ouvrirRendezVous({ date, heure, patientId, surCree }) {
   }
   majHeures();
   champDate.addEventListener('change', majHeures);
-  const lieu = h('select', { class: 'entree', id: 'rdv-lieu', 'aria-label': 'Lieu' }, h('option', { value: 'cabinet', texte: 'Au cabinet' }), h('option', { value: 'distanciel', texte: 'À distance' }));
+  // Lieu : deux cases à cocher côte à côte, une seule cochée à la fois (« Au cabinet » par défaut).
+  const lieu = { value: 'cabinet' };
+  const casesLieu = [['cabinet', 'Au cabinet'], ['distanciel', 'En distanciel']].map(([v, libelle]) => {
+    const c = h('input', { type: 'checkbox', value: v, checked: v === lieu.value });
+    c.addEventListener('change', () => { lieu.value = v; casesLieu.forEach(x => { x.entree.checked = x.entree.value === v; }); });
+    return { entree: c, label: h('label', { class: 'cb case-lieu' }, c, ' ' + libelle) };
+  });
   selection.addEventListener('change', async () => {
     if (selection.value !== 'nouveau') return;
     selection.value = '';
@@ -66,7 +72,7 @@ export async function ouvrirRendezVous({ date, heure, patientId, surCree }) {
       h('div', { class: 'champ' }, h('label', { for: 'rdv-date', texte: 'Date' }), champDate),
       h('div', { class: 'champ' }, h('label', { for: 'rdv-heure', texte: 'Heure' }), selectHeure),
       info,
-      h('div', { class: 'champ' }, h('label', { for: 'rdv-lieu', texte: 'Lieu' }), lieu),
+      h('div', { class: 'champ', role: 'group', 'aria-label': 'Lieu' }, h('label', { texte: 'Lieu' }), h('div', { class: 'cases-lieu' }, casesLieu.map(x => x.label))),
       msg
     ],
     boutons: (fermer) => [

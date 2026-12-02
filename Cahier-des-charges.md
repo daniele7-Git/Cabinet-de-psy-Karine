@@ -830,3 +830,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Croix de fermeture sur le contour (Danny, 02/12/2026)** : dans les fenêtres qui ont une croix (SMS « Indisponible », « Pages mises à jour », « Mise à jour installée »), le petit cercle × est posé à cheval sur la ligne du contour, en haut à droite.
 
 - **Nouveau rendez-vous : « Annuler » remplacé par une croix (Danny, 02/12/2026)** : le bouton « Annuler » est supprimé ; le petit cercle × sur le contour en haut à droite ferme la fenêtre (Échap aussi). « Ajouter » prend toute la largeur.
+
+- **Nouveau rendez-vous : Lieu en deux cases à cocher (Danny, 02/12/2026)** : le menu déroulant « Lieu » est remplacé par deux cases côte à côte, « Au cabinet » et « En distanciel ». Une seule est cochée à la fois (« Au cabinet » par défaut) ; cocher l'autre bascule directement.
