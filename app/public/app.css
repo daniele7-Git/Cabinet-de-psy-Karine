@@ -693,3 +693,6 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 /* Messages : cases plus petites (110 px), toujours alignées (Danny, 02/12/2026) */
 .bloc-envoi .envoi-texte { grid-template-columns: 76px 110px 24px 110px 24px 110px; column-gap: 5px; }
 .bloc-envoi .envoi-texte .entree, .bloc-envoi .envoi-texte .entree.envoi-heure { width: 110px; font-size: 13px; padding-left: 6px; padding-right: 3px; }
+
+/* Messages : cases des heures plus étroites (78 px), alignées à gauche sur les mêmes colonnes (Danny, 02/12/2026) */
+.bloc-envoi .envoi-texte .entree.envoi-heure { width: 78px; justify-self: start; padding-left: 5px; padding-right: 0; }
