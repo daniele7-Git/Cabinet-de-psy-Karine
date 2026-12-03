@@ -904,3 +904,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Consultations du jour : colonne « Arrêt » (Danny, 03/12/2026)** : nouvelle colonne après « Indisponible → SMS ». Pour chaque patient, une liste propose les dates du jour de la consultation jusqu'à **J + 2 mois**, affichées **JJ/MM** (ex. 15/12) ; « — » = pas d'arrêt. La date choisie est enregistrée avec la consultation (refusée si elle sort de cette période). Les colonnes « Au cabinet », « En distanciel » et « Indisponible → SMS » sont resserrées (titres sur deux lignes) pour lui faire de la place.
 
 - **Consultations du jour : tous les titres de colonnes sur une ligne (Danny, 03/12/2026)** : les colonnes « Réglé », « En sus », « Solde », « Dossier » et « Prescription » sont réduites à la largeur de leur texte ; la place libérée permet d'écrire « Au cabinet », « En distanciel » et « Indisponible → SMS » sur une seule ligne. Vérifié à 1536 × 730 sans défilement horizontal.
+
+- **Consultations du jour : colonne « Heure » réduite (Danny, 03/12/2026)** : largeur ramenée à celle de son texte (ex. 11:00), marges de 10 px.

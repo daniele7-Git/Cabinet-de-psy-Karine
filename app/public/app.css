@@ -894,3 +894,5 @@ table.consult th { white-space: nowrap; }
 table.consult th:is(:nth-child(4), :nth-child(5), :nth-child(6)) { white-space: nowrap; width: auto; }
 table.consult th:is(:nth-child(8), :nth-child(9), :nth-child(10), :nth-child(11), :nth-child(12)),
 table.consult td:is(:nth-child(8), :nth-child(9), :nth-child(10), :nth-child(11), :nth-child(12)) { width: 1%; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
+/* Consultations du jour : colonne « Heure » réduite à son texte (Danny, 03/12/2026) */
+table.consult th:nth-child(1), table.consult td:nth-child(1) { width: 1%; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
