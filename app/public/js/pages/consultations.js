@@ -97,7 +97,10 @@ export async function rendre(ctx) {
       h('td', { class: 'c' }, h('button', { class: 'btn lien', type: 'button', title: 'Ordonnance', 'aria-label': `Ordonnance de ${l.nom} ${l.prenom}`, on: { click: () => ouvrirOrdonnance(l.patientId) } }, iconeCaducee())));
   });
   const tableau = h('table', { class: 'tab consult' },
-    h('thead', {}, h('tr', {}, ['HEURE', 'NOM', 'PRÉNOM'].map(t => h('th', { texte: t })), ['Au cabinet', 'En distanciel', 'Indisponible → SMS', 'Arrêt', 'Réglé', 'En sus', 'Solde', 'Dossier', 'Prescription'].map(t => h('th', { class: 'c', texte: t })))),
+    h('thead', {}, h('tr', {}, ['HEURE', 'NOM', 'PRÉNOM'].map(t => h('th', { texte: t })), ['Au cabinet', 'En distanciel', 'Indisponible → SMS', 'Arrêt', 'Réglé', 'En sus', 'Solde', 'Dossier', 'Prescription'].map(t => t === 'Indisponible → SMS'
+      // Titre « RDV barré → SMS » : le rendez-vous est annulé et un SMS est envoyé au patient.
+      ? h('th', { class: 'c', title: 'Indisponible → SMS', 'aria-label': 'Indisponible → SMS' }, h('s', { class: 'rdv-barre', texte: 'RDV' }), ' → SMS')
+      : h('th', { class: 'c', texte: t })))),
     h('tbody', {}, corps.length ? corps : h('tr', {}, h('td', { colspan: 12, class: 'vide-message', texte: 'Aucune consultation ce jour.' }))));
 
   const boutons = h('div', { class: 'ligne-outils compact' },
