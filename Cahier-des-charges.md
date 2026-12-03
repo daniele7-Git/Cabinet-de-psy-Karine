@@ -872,3 +872,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Fiche : case « Heure » (Danny, 02/12/2026)** : dans l'encart Consultation, entre « Fréquence » et « En distanciel », un menu « Heure » propose les créneaux des séances (07:00 à 21:40, par 20 minutes) ou « Libre ». Les consultations automatiques sont placées à cette heure si le créneau est libre ce jour-là, sinon au premier créneau libre ; « Libre » = premier créneau libre. Changer l'heure recalcule les consultations à venir qui n'ont pas encore de statut.
 
 - **Accueil : espace blanc agrandi sous « Lire l'article → » (Danny, 03/12/2026)** : 28 px entre le lien et le trait de séparation (au lieu de 14 px) ; l'espace sous le trait est réduit d'autant pour que l'Accueil tienne toujours sans défilement.
+
+- **Accueil : date de l'encart « Aujourd'hui » sans italique (Danny, 03/12/2026)** : « Jeudi 3 décembre 2026 » s'affiche en caractères droits.
