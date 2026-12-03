@@ -855,3 +855,6 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 .actualites .article h4 { min-height: calc(2 * 1.25em); }
 .actualites .article p { min-height: calc(2 * 1.22em); }
 .actualites .article .lire { color: #345a28; }
+
+/* Accueil : noms des trois revues centrés dans leur colonne (Danny, 03/12/2026) */
+.actualites .col h3 { text-align: center; }
