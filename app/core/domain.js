@@ -336,6 +336,13 @@ function appliquerStatut(db, rdvId, champ, valeur) {
     if (regle) db.paiements.push({ id: prochainId(db, 'paiement'), reglementId: null, rdvId: r.id, patientId: r.patientId, date: r.date, montant: r.tarif, source: 'regle' });
     return r;
   }
+  // Arrêt de travail : date choisie dans Consultations du jour (au plus 2 mois après la consultation) ; null = aucun.
+  if (champ === 'arret') {
+    if (valeur === null || valeur === '') { r.arret = null; return r; }
+    if (!D.estDate(valeur) || valeur < r.date || valeur > D.ajouterMois(r.date, 2)) throw ERREUR('VALEUR', "Date d'arrêt invalide : entre le jour de la consultation et 2 mois après");
+    r.arret = valeur;
+    return r;
+  }
   if (champ === 'paiement') {
     if (![null, 'regle', 'sus'].includes(valeur)) throw ERREUR('VALEUR', 'Statut de paiement inconnu');
     if (valeur === paiementAffiche(db, r)) return r;

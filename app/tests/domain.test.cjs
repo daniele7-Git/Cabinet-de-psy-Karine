@@ -331,3 +331,14 @@ test("fiche : l'heure choisie est utilisée pour les consultations automatiques 
   assert.ok(db.rdvs.filter(r => !r.annule && r.date >= '2026-12-02').every(r => r.heure === '07:00'));
   assert.ok(Dm.validerPatient(donnees({ heure: '11:10' })).erreurs.some(e => e.champ === 'heure'));
 });
+
+test('Consultations du jour : date d\'arrêt entre le jour de la consultation et J + 2 mois', () => {
+  const db = base(); Dm.creerPatient(db, donnees());
+  const a = Dm.ajouterRdv(db, { patientId: 1, date: '2026-12-03', heure: '10:00', lieu: 'cabinet' }).rdv;
+  Dm.appliquerStatut(db, a.id, 'arret', '2027-01-15');
+  assert.strictEqual(a.arret, '2027-01-15');
+  assert.throws(() => Dm.appliquerStatut(db, a.id, 'arret', '2027-02-04'), (e) => e.code === 'VALEUR'); // au-delà de J + 2 mois
+  assert.throws(() => Dm.appliquerStatut(db, a.id, 'arret', '2026-12-02'), (e) => e.code === 'VALEUR'); // avant la consultation
+  Dm.appliquerStatut(db, a.id, 'arret', null);
+  assert.strictEqual(a.arret, null);
+});

@@ -67,6 +67,18 @@ export async function rendre(ctx) {
     on: { click: (e) => { e.preventDefault(); basculer(ligne, champ, valeur); } }
   });
 
+  // Arrêt : liste des dates du jour de la consultation jusqu'à J + 2 mois, affichées JJ/MM.
+  const datesArret = (debut, fin) => {
+    const liste = [];
+    for (let d = new Date(debut + 'T12:00:00Z'); d.toISOString().slice(0, 10) <= fin; d.setUTCDate(d.getUTCDate() + 1)) liste.push(d.toISOString().slice(0, 10));
+    return liste;
+  };
+  const jjmm = (iso) => iso.slice(8, 10) + '/' + iso.slice(5, 7);
+  const caseArret = (l) => h('select', {
+    class: 'entree arret-date', 'aria-label': `Arrêt — ${l.nom} ${l.prenom}`, title: l.arret ? 'Arrêt jusqu\'au ' + jjmm(l.arret) : 'Aucun arrêt',
+    on: { change: async (e) => { try { await post('/api/statut', { rdvId: l.rdvId, champ: 'arret', valeur: e.target.value || null }); await ctx.rafraichir(); } catch (err) { toast(err.message, true); ctx.rafraichir(); } } }
+  }, h('option', { value: '', texte: '—', selected: !l.arret }), datesArret(C.date, l.arretMax || C.date).map(d => h('option', { value: d, texte: jjmm(d), selected: d === l.arret })));
+
   const corps = C.lignes.map((l) => {
     const indispo = l.presence === 'indisponible';
     const honore = l.presence === 'cabinet' || l.presence === 'distanciel';
@@ -77,6 +89,7 @@ export async function rendre(ctx) {
       h('td', { class: 'c' }, rond(l, 'presence', 'cabinet', 'Au cabinet', indispo)),
       h('td', { class: 'c' }, rond(l, 'presence', 'distanciel', 'En distanciel', indispo)),
       h('td', { class: 'c' }, rond(l, 'presence', 'indisponible', 'Indisponible → SMS', false)),
+      h('td', { class: 'c' }, caseArret(l)),
       h('td', { class: 'c' }, rond(l, 'regle', true, 'Réglé', false)),
       h('td', { class: 'c' }, rond(l, 'sus', true, 'En sus', false)),
       h('td', { class: 'c', texte: l.solde ? decimal2(l.solde) : '' }),
@@ -84,8 +97,8 @@ export async function rendre(ctx) {
       h('td', { class: 'c' }, h('button', { class: 'btn lien', type: 'button', title: 'Ordonnance', 'aria-label': `Ordonnance de ${l.nom} ${l.prenom}`, on: { click: () => ouvrirOrdonnance(l.patientId) } }, iconeCaducee())));
   });
   const tableau = h('table', { class: 'tab consult' },
-    h('thead', {}, h('tr', {}, ['HEURE', 'NOM', 'PRÉNOM'].map(t => h('th', { texte: t })), ['Au cabinet', 'En distanciel', 'Indisponible → SMS', 'Réglé', 'En sus', 'Solde', 'Dossier', 'Prescription'].map(t => h('th', { class: 'c', texte: t })))),
-    h('tbody', {}, corps.length ? corps : h('tr', {}, h('td', { colspan: 11, class: 'vide-message', texte: 'Aucune consultation ce jour.' }))));
+    h('thead', {}, h('tr', {}, ['HEURE', 'NOM', 'PRÉNOM'].map(t => h('th', { texte: t })), ['Au cabinet', 'En distanciel', 'Indisponible → SMS', 'Arrêt', 'Réglé', 'En sus', 'Solde', 'Dossier', 'Prescription'].map(t => h('th', { class: 'c', texte: t })))),
+    h('tbody', {}, corps.length ? corps : h('tr', {}, h('td', { colspan: 12, class: 'vide-message', texte: 'Aucune consultation ce jour.' }))));
 
   const boutons = h('div', { class: 'ligne-outils compact' },
     h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center' }, role: 'group', 'aria-label': 'Jour de la semaine' }, C.boutonsJours.map(b => h('button', { class: 'pastille' + (b.actif ? ' actif' : ''), type: 'button', 'aria-pressed': b.actif ? 'true' : 'false', texte: b.libelle, on: { click: () => { jourAffiche = b.date; ctx.rafraichir(); } } }))),

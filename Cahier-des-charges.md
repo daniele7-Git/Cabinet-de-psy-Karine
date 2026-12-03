@@ -900,3 +900,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Accueil : point rond devant chaque article (Danny, 03/12/2026)** : un petit point rond vert (●) précède le titre des 6 articles de l'encart Actualités (ex. « ● Quelle place faire à l'irrationnel ? »).
 
 - **Accueil : noms des revues bien centrés avec leur icône (Danny, 03/12/2026)** : icône + nom forment un bloc centré dans chaque colonne, avec la même marge à gauche et à droite ; « Revue française de psychanalyse » ne remplit plus toute sa colonne (17 px, marges intérieures égales de 12 px entre colonnes).
+
+- **Consultations du jour : colonne « Arrêt » (Danny, 03/12/2026)** : nouvelle colonne après « Indisponible → SMS ». Pour chaque patient, une liste propose les dates du jour de la consultation jusqu'à **J + 2 mois**, affichées **JJ/MM** (ex. 15/12) ; « — » = pas d'arrêt. La date choisie est enregistrée avec la consultation (refusée si elle sort de cette période). Les colonnes « Au cabinet », « En distanciel » et « Indisponible → SMS » sont resserrées (titres sur deux lignes) pour lui faire de la place.
