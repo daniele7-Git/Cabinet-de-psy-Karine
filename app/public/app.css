@@ -899,3 +899,19 @@ table.consult th:nth-child(2), table.consult td:nth-child(2) { width: auto; }
 table.consult th:nth-child(3), table.consult td:nth-child(3) { width: 140px; }
 /* Messages : « RDV » barré à la place de « Indisponible » (Danny, 03/12/2026) */
 .rdv-barre { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+
+/* Petits portables (hauteur ≤ 700 px, ex. 1366 × 660) : Accueil et Messages tiennent sans défilement (simulation du 03/12/2026) */
+@media (max-height: 700px) {
+  .actualites .article:nth-of-type(n+2) { display: none; }
+  .aujourdhui .mini { min-height: 0; padding-top: 4px; padding-bottom: 4px; }
+  .aujourdhui .jour { margin-bottom: 4px; }
+  .aujourdhui .lien-carte { font-size: 11.5px; }
+  .bloc-envoi .envoi-encart-patients { min-height: 60px; margin-bottom: 4px; }
+  .bloc-envoi .sms-bloc, .bloc-envoi #notif-apercu { margin: 2px 0; }
+}
+/* Écrans de 1280 px de large : tableau Consultations du jour plus serré pour éviter le défilement horizontal (simulation du 03/12/2026) */
+@media (max-width: 1350px) {
+  table.consult th, table.consult td { padding-left: 5px !important; padding-right: 5px !important; }
+  table.consult th { font-size: 11px; letter-spacing: 0; }
+  table.consult select.arret-date { width: 66px; }
+}

@@ -427,3 +427,17 @@ test('jours de consultation de la fiche : consultations créées (premier créne
     assert.strictEqual((await lignes('2026-12-07')).length, 1);
   } finally { await app.arreter(); }
 });
+
+test('archiver un patient retire ses séances automatiques à venir ; désarchiver les recrée', async () => {
+  const { app, client } = await demarrer();
+  try {
+    await creerCompte(client);
+    const p = (await client.appel('POST', '/api/patients', fiche({ jours: ['L'] }))).json.patient;
+    const lignes = async () => (await client.appel('GET', '/api/consultations?date=2026-12-07')).json.lignes.filter(l => l.patientId === p.id).length;
+    assert.strictEqual(await lignes(), 1);
+    await client.appel('POST', `/api/patients/${p.id}/archiver`, { archive: true });
+    assert.strictEqual(await lignes(), 0);
+    await client.appel('POST', `/api/patients/${p.id}/archiver`, { archive: false });
+    assert.strictEqual(await lignes(), 1);
+  } finally { await app.arreter(); }
+});
