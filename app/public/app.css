@@ -915,3 +915,6 @@ table.consult th:nth-child(3), table.consult td:nth-child(3) { width: 140px; }
   table.consult th { font-size: 11px; letter-spacing: 0; }
   table.consult select.arret-date { width: 66px; }
 }
+
+/* Ordonnance : images sans fond (transparent) ; aucune teinte ne reste à l'impression (Danny, 03/12/2026) */
+.ordonnance .o-entete, .ordonnance .o-rpps, .ordonnance .o-am { background: transparent; mix-blend-mode: multiply; }
