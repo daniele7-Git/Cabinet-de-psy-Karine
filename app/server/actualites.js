@@ -8,6 +8,7 @@ const path = require('node:path');
 
 const REVUES = [
   { id: 'rfp', revue: 'Revue française de psychanalyse', lien: 'https://shs.cairn.info/revue-francaise-de-psychanalyse', source: 'crossref', issn: '0035-2942' },
+  { id: 'rep', revue: 'Recherches en psychanalyse', lien: 'https://shs.cairn.info/revue-recherches-en-psychanalyse', source: 'crossref', issn: '1965-0213' },
   { id: 'wps', revue: 'World Psychiatry', lien: 'https://onlinelibrary.wiley.com/journal/20515545', source: 'pubmed', journal: 'World Psychiatry', issn: '1723-8617' }
 ];
 const NB_RECENTS = 40;     // articles récents gardés par revue (réserve pour la rotation quotidienne)
@@ -39,7 +40,8 @@ function lireCrossref(json) {
       lien: i.URL || (i.DOI ? 'https://doi.org/' + i.DOI : ''),
       date: dateCrossref(i)
     }))
-    .filter(a => a.titre && /^https:\/\//.test(a.lien));
+    .filter(a => a.titre && /^https:\/\//.test(a.lien))
+    .filter((a, i, tous) => tous.findIndex(b => b.titre.toLowerCase() === a.titre.toLowerCase()) === i); // une seule fois chaque article (versions papier / en ligne)
 }
 function dateCrossref(i) {
   const p = (i.published || i['published-online'] || i['published-print'] || i.issued || {})['date-parts'];
@@ -136,7 +138,8 @@ function creerActualites({ dossier, aujourdhui, actif = true }) {
     return enCours;
   }
   // Une fois par jour : au démarrage, puis à chaque consultation si la date a changé.
-  function verifier() { if (actif && cache.majLe !== aujourdhui()) actualiser().catch(() => {}); }
+  // (ou tout de suite si une revue vient d'être ajoutée à la liste)
+  function verifier() { if (actif && (cache.majLe !== aujourdhui() || REVUES.some(r => !cache.revues[r.id]))) actualiser().catch(() => {}); }
 
   function vue() {
     verifier();

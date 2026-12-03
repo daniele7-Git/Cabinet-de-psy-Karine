@@ -11,6 +11,7 @@ const ACTUALITES = [
       { titre: 'L\'Irrationnel — présentation du numéro', resume: 'Accès libre : ce numéro explore la place de l\'irrationnel dans la vie psychique et la culture. La présentation met en avant les axes de réflexion, les auteurs et les résumés des contributions.' }
     ]
   },
+  { revue: 'Recherches en psychanalyse', lien: 'https://shs.cairn.info/revue-recherches-en-psychanalyse', articles: [] },
   {
     revue: 'World Psychiatry', lien: 'https://onlinelibrary.wiley.com/journal/20515545',
     articles: [
@@ -53,6 +54,7 @@ export async function rendre(ctx) {
   const lienSur = (u, defaut) => (typeof u === 'string' && /^https:\/\//.test(u) ? u : defaut);
   const colonne = (c) => h('div', { class: 'col' },
     h('h3', { texte: `« ${c.revue} »`, style: { textDecoration: 'underline', textUnderlineOffset: '3px' } }),
+    c.articles.length ? null : h('p', { class: 'info-semaine', texte: 'Articles affichés dès la prochaine connexion à Internet.' }),
     c.articles.map(a => h('div', { class: 'article' }, h('h4', { texte: a.titre, title: a.titre }), a.resume ? h('p', { texte: a.resume }) : null,
       h('a', { class: 'lire', href: lienSur(a.lien, c.lien), target: '_blank', rel: 'noopener noreferrer', texte: 'Lire l\'article →' }))));
   const actus = h('section', { class: 'carte actualites', 'aria-label': 'Actualités' }, h('h2', { texte: 'Actualités' }), h('div', { class: 'colonnes' }, revues.map(colonne)),

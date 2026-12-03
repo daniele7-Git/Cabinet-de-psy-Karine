@@ -830,3 +830,14 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 .actualites .article { padding-bottom: 20px; }
 .actualites .colonnes > .col { min-width: 0; }
 .actualites .colonnes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+
+/* Accueil : Actualités sur trois colonnes (Revue française de psychanalyse, Recherches en psychanalyse, World Psychiatry) (Danny, 03/12/2026) */
+.actualites .colonnes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.actualites .col { padding-right: 14px; }
+.actualites .col + .col { padding-left: 18px; }
+.actualites .col + .col { padding-right: 14px; }
+.actualites .col:last-child { padding-right: 0; }
+.actualites .col h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 17px; }
+/* Trois colonnes : titre sur deux lignes au plus, résumé sur une ligne (titre complet au survol) */
+.actualites .article h4 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 15px; line-height: 1.25; }
+.actualites .article p { -webkit-line-clamp: 1; }
