@@ -820,3 +820,7 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 
 /* Accueil : date « Jeudi 3 décembre 2026 » de l'encart Aujourd'hui sans italique (Danny, 03/12/2026) */
 .contenu-accueil .aujourdhui .jour { font-style: normal; }
+
+/* Accueil : titres « Cette semaine », « Actualités », « Aujourd'hui » et date du jour plus grands (Danny, 03/12/2026) */
+.contenu-accueil .carte h2 { font-size: 24px; line-height: 1.1; }
+.contenu-accueil .aujourdhui .jour { font-size: 17px; }

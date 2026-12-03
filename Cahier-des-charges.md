@@ -874,3 +874,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Accueil : espace blanc agrandi sous « Lire l'article → » (Danny, 03/12/2026)** : 28 px entre le lien et le trait de séparation (au lieu de 14 px) ; l'espace sous le trait est réduit d'autant pour que l'Accueil tienne toujours sans défilement.
 
 - **Accueil : date de l'encart « Aujourd'hui » sans italique (Danny, 03/12/2026)** : « Jeudi 3 décembre 2026 » s'affiche en caractères droits.
+
+- **Accueil : titres plus grands (Danny, 03/12/2026)** : « Cette semaine », « Actualités » et « Aujourd'hui » passent de 20 à 24 px ; la date « Jeudi 3 décembre 2026 » de 14,5 à 17 px. L'Accueil tient toujours sans défilement.
