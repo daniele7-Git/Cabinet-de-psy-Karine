@@ -188,3 +188,14 @@ test('dimanche : la semaine de travail est celle qui commence le lendemain', () 
   assert.deepStrictEqual(V.plage('semaine', '2026-11-29'), { debut: '2026-11-30', fin: '2026-12-05', titre: 'Cette semaine' });
   assert.strictEqual(V.plage('semaine-derniere', '2026-11-29').debut, '2026-11-23');
 });
+
+test("agenda : autant d'astérisques que de consultations « En sus » non réglées ; aucune dans Consultations du jour", () => {
+  const db = Dm.nouvelleBase();
+  const a = Dm.creerPatient(db, pat('MARTIN', 'Claire')).id;
+  const r = (date, heure) => Dm.ajouterRdv(db, { patientId: a, date, heure, lieu: 'cabinet' }).rdv.id;
+  const r1 = r('2026-11-23', '09:00'), r2 = r('2026-11-24', '09:00'), r3 = r('2026-11-25', '09:00'), r4 = r('2026-11-26', '09:00');
+  Dm.appliquerStatut(db, r1, 'paiement', 'sus'); Dm.appliquerStatut(db, r2, 'paiement', 'sus'); Dm.appliquerStatut(db, r3, 'paiement', 'regle');
+  const etiquette = V.agenda(db, '2026-11-23', '2026-11-26').jours.find(j => j.date === '2026-11-26').etiquettes['09:00'][0];
+  assert.strictEqual(etiquette.etoiles, 2); // deux consultations « En sus » non réglées
+  assert.strictEqual(V.consultationsDuJour(db, '2026-11-26').lignes[0].etoiles, undefined);
+});

@@ -906,3 +906,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Consultations du jour : tous les titres de colonnes sur une ligne (Danny, 03/12/2026)** : les colonnes « Réglé », « En sus », « Solde », « Dossier » et « Prescription » sont réduites à la largeur de leur texte ; la place libérée permet d'écrire « Au cabinet », « En distanciel » et « Indisponible → SMS » sur une seule ligne. Vérifié à 1536 × 730 sans défilement horizontal.
 
 - **Consultations du jour : colonne « Heure » réduite (Danny, 03/12/2026)** : largeur ramenée à celle de son texte (ex. 11:00), marges de 10 px.
+
+- **Astérisques : nouvelle règle (Danny, 03/12/2026)** : dans l'**Agenda**, chaque rendez-vous d'un patient affiche **autant d'astérisques rouges (✱) que ce patient a de consultations « En sus » non réglées** (plus de limite à 5 ; une consultation « En sus » couverte par un règlement en Comptabilité ne compte plus). Légende : « ✱ = 1 consultation « En sus » non réglée ». Dans **Consultations du jour**, les astérisques rouges sont supprimés. Cette règle remplace l'ancienne (consultations dues antérieures + report de la semaine précédente).

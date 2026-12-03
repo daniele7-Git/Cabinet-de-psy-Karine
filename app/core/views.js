@@ -40,7 +40,7 @@ function agenda(db, lundi, aujourdhui) {
       (etiquettes[r.heure] = etiquettes[r.heure] || []).push({
         rdvId: r.id, patientId: p.id, nom: p.nom, prenom: p.prenom,
         lieu: M.lieuAffiche(db, r, per), indisponible: r.presence === 'indisponible',
-        etoiles: M.creancesAnterieures(db, p.id, r.date) + (reporteSemaine(db, D.lundiDe(D.ajouterJours(r.date, -7))).includes(p.id) ? 1 : 0),
+        etoiles: M.consultationsSusNonReglees(db, p.id),
         serieId: r.serieId, statut: r.presence || null
       });
     }
@@ -64,7 +64,6 @@ function consultationsDuJour(db, date) {
       lieuPrevu: M.lieuAffiche(db, r, periodes(db)),
       arret: r.arret || null, arretMax: D.ajouterMois(r.date, 2),
       solde: seances > 0 ? seances : null,
-      etoiles: M.creancesAnterieures(db, p.id, r.date) + (reporteSemaine(db, D.lundiDe(D.ajouterJours(r.date, -7))).includes(p.id) ? 1 : 0),
       telephone: p.tel
     };
   });

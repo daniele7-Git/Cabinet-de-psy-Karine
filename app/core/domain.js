@@ -302,6 +302,10 @@ function soldeEnSeances(db, patientId) {
   if (!p || !p.tarif) return 0;
   return arrondi2(soldePatientEuros(db, patientId) / p.tarif);
 }
+// Nombre de consultations « En sus » encore non réglées du patient (une astérisque par consultation dans l'Agenda).
+function consultationsSusNonReglees(db, patientId) {
+  return db.rdvs.filter(r => r.patientId === patientId && dueDuRdv(db, r) > 0).length;
+}
 function creancesAnterieures(db, patientId, date) {
   return db.rdvs.filter(r => r.patientId === patientId && r.date < date && dueDuRdv(db, r) > 0).length;
 }
@@ -384,6 +388,6 @@ module.exports = {
   CODES_JOURS, FREQUENCES, DUREE_SEANCE, nouvelleBase, arrondi2, codeJour, comparerPatients,
   cleSecuValide, telephoneNormalise, validerPatient, trouverPatient, creerPatient, modifierPatient, archiverPatient,
   trouverRdv, ajouterRdv, prolongerSeries, synchroniserJours, presenceParDefaut, serieAuto, annulerRdv, annulerSerie, deplacerRdv, visibleAgenda, lieuAffiche,
-  paiementsDuRdv, payeDuRdv, couvertDuRdv, dueDuRdv, paiementAffiche, paiementsAffiches, soldePatientEuros, soldeEnSeances, creancesAnterieures, honoree,
+  paiementsDuRdv, payeDuRdv, couvertDuRdv, dueDuRdv, paiementAffiche, paiementsAffiches, soldePatientEuros, soldeEnSeances, creancesAnterieures, consultationsSusNonReglees, honoree,
   appliquerStatut, enregistrerReglement, supprimerReglement, ERREUR
 };

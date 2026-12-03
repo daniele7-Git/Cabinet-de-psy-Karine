@@ -84,7 +84,7 @@ export async function rendre(ctx) {
     const honore = l.presence === 'cabinet' || l.presence === 'distanciel';
     return h('tr', {},
       h('td', { class: 'nom-gras', texte: l.heure }),
-      h('td', {}, h('span', { class: 'nom-gras', texte: l.nom }), l.etoiles > 0 ? h('span', { class: 'etoiles', 'aria-label': `${l.etoiles} consultation(s) antérieure(s) due(s)`, texte: '✱'.repeat(Math.min(l.etoiles, 5)) }) : null),
+      h('td', {}, h('span', { class: 'nom-gras', texte: l.nom })),
       h('td', { texte: l.prenom }),
       h('td', { class: 'c' }, rond(l, 'presence', 'cabinet', 'Au cabinet', indispo)),
       h('td', { class: 'c' }, rond(l, 'presence', 'distanciel', 'En distanciel', indispo)),

@@ -29,7 +29,7 @@ export async function rendre(ctx) {
         b.draggable = true; // glisser-déposer : tenir le clic, puis déposer sur un autre créneau
         b.addEventListener('dragstart', (ev) => { ev.dataTransfer.setData('text/plain', String(e.rdvId)); ev.dataTransfer.effectAllowed = 'move'; b.classList.add('glisse'); });
         b.addEventListener('dragend', () => b.classList.remove('glisse'));
-        if (e.etoiles > 0) b.append(h('span', { class: 'etoiles', 'aria-label': `${e.etoiles} consultation(s) due(s)`, texte: '✱'.repeat(Math.min(e.etoiles, 5)) }));
+        if (e.etoiles > 0) b.append(h('span', { class: 'etoiles', 'aria-label': `${e.etoiles} consultation(s) « En sus » non réglée(s)`, texte: '✱'.repeat(e.etoiles) }));
         cellule.append(b);
       }
       if (existe) {
@@ -56,7 +56,7 @@ export async function rendre(ctx) {
   const legende = h('div', { class: 'legende' },
     h('span', {}, h('i', { class: 'pastille-couleur', style: { background: 'var(--cabinet)' } }), 'Au cabinet'),
     h('span', {}, h('i', { class: 'pastille-couleur', style: { background: 'var(--distance)' } }), 'À distance (d)'),
-    h('span', {}, h('b', { class: 'etoiles', texte: '✱' }), 'Créance en sus'),
+    h('span', {}, h('b', { class: 'etoiles', texte: '✱' }), ' = 1 consultation « En sus » non réglée'),
     h('span', {}, h('i', { class: 'pastille-couleur', style: { background: 'repeating-linear-gradient(135deg,#e6e6e2 0 3px,#fff 3px 6px)' } }), 'Vacances (zone C)'),
     h('span', {}, h('i', { class: 'pastille-couleur', style: { background: 'var(--ferie)' } }), 'Jour férié'));
 
