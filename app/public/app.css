@@ -866,3 +866,5 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 /* Accueil : case de la date (bleue) — « Jeudi » et « décembre 2026 » un peu plus grands (Danny, 03/12/2026) */
 .contenu-accueil .tuile.nuit > div:first-child { font-size: 15px; }
 .contenu-accueil .tuile.nuit > .gras { font-size: 15px; }
+/* Accueil : saint du jour plus grand dans la case de la date (Danny, 03/12/2026) */
+.contenu-accueil .tuile.nuit > .petit { font-size: 14px; }

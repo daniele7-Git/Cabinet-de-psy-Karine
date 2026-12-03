@@ -894,3 +894,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Accueil : noms des revues plus grands (Danny, 03/12/2026)** : 18 px au lieu de 17 px (icône 18 px), le maximum pour que « Revue française de psychanalyse » ne soit pas coupé sur un écran de portable.
 
 - **Accueil : case de la date un peu plus lisible (Danny, 03/12/2026)** : dans la case bleue, « Jeudi » et « décembre 2026 » passent à 15 px ; le chiffre du jour et le saint ne changent pas.
+
+- **Accueil : saint du jour plus grand (Danny, 03/12/2026)** : dans la case bleue de la date, le saint du jour (ex. « Saint François-Xavier ») passe de 12 à 14 px, sur une ligne.
