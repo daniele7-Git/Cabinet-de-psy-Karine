@@ -892,3 +892,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Accueil : icône « journal » devant les noms des revues (Danny, 03/12/2026)** : une petite icône de journal (vert des titres) est placée à gauche de « Revue française de psychanalyse », « Recherches en psychanalyse » et « World Psychiatry » ; seul le nom reste souligné.
 
 - **Accueil : noms des revues plus grands (Danny, 03/12/2026)** : 18 px au lieu de 17 px (icône 18 px), le maximum pour que « Revue française de psychanalyse » ne soit pas coupé sur un écran de portable.
+
+- **Accueil : case de la date un peu plus lisible (Danny, 03/12/2026)** : dans la case bleue, « Jeudi » et « décembre 2026 » passent à 15 px ; le chiffre du jour et le saint ne changent pas.

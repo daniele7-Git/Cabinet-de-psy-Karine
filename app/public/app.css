@@ -862,3 +862,7 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 /* Accueil : noms des trois revues plus grands (Danny, 03/12/2026) */
 .actualites .col h3 { font-size: 18px; }
 .actualites .col h3 .icone-revue { width: 18px; height: 18px; }
+
+/* Accueil : case de la date (bleue) — « Jeudi » et « décembre 2026 » un peu plus grands (Danny, 03/12/2026) */
+.contenu-accueil .tuile.nuit > div:first-child { font-size: 15px; }
+.contenu-accueil .tuile.nuit > .gras { font-size: 15px; }
