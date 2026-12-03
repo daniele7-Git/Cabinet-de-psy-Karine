@@ -884,3 +884,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Accueil : encart « Aujourd'hui » plus étroit (Danny, 03/12/2026)** : largeur fixe de 240 px (au lieu d'un quart de la rangée, environ 300 px) ; l'encart Actualités gagne la place libérée pour ses trois colonnes. « Voir les consultations du jour → » tient sur une ligne (12,5 px).
 
 - **Accueil : court texte du sujet sous chaque article (Danny, 03/12/2026)** : sous chaque titre, le début du résumé de l'article s'affiche sur **2 lignes**, terminé par « … ». Les articles affichés sont choisis de préférence parmi ceux qui ont un résumé. Espacements légèrement resserrés (interligne 1,22 ; 17 px sous « Lire l'article → ») pour que l'Accueil tienne sans défilement.
+
+- **Accueil : articles alignés, « Lire l'article → » en vert (Danny, 03/12/2026)** : chaque article réserve toujours 2 lignes pour le titre et 2 lignes pour le texte, si bien que les traits de séparation et les articles du bas sont à la même hauteur dans les trois colonnes. « Lire l'article → » passe du noir au vert des titres (#345a28).
