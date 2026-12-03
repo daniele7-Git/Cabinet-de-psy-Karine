@@ -888,3 +888,9 @@ table.consult th:is(:nth-child(4), :nth-child(5), :nth-child(6)), table.consult 
 table.consult th:is(:nth-child(4), :nth-child(5), :nth-child(6)) { white-space: normal; width: 74px; line-height: 1.15; }
 table.consult th:nth-child(7), table.consult td:nth-child(7) { padding-left: 6px; padding-right: 6px; }
 table.consult select.arret-date { width: 74px; height: 30px; padding: 0 2px 0 6px; font-size: 13.5px; background-color: #fff; }
+
+/* Consultations du jour : tous les titres sur une seule ligne ; colonnes Réglé, En sus, Solde, Dossier, Prescription réduites à leur texte (Danny, 03/12/2026) */
+table.consult th { white-space: nowrap; }
+table.consult th:is(:nth-child(4), :nth-child(5), :nth-child(6)) { white-space: nowrap; width: auto; }
+table.consult th:is(:nth-child(8), :nth-child(9), :nth-child(10), :nth-child(11), :nth-child(12)),
+table.consult td:is(:nth-child(8), :nth-child(9), :nth-child(10), :nth-child(11), :nth-child(12)) { width: 1%; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
