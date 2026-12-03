@@ -871,3 +871,11 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 
 /* Accueil : point rond à gauche du titre de chaque article (Danny, 03/12/2026) */
 .actualites .article h4::before { content: "●"; font-size: 0.7em; margin-right: 6px; vertical-align: 2px; color: #345a28; }
+
+/* Accueil : noms des revues (avec icône) visiblement centrés dans leur colonne, y compris « Revue française de psychanalyse » (Danny, 03/12/2026) */
+.actualites .col { padding-left: 12px; padding-right: 12px; }
+.actualites .col:first-child { padding-left: 0; }
+.actualites .col:last-child { padding-right: 0; }
+.actualites .col h3 { font-size: 17px; display: flex; justify-content: center; align-items: center; gap: 6px; }
+.actualites .col h3 .icone-revue { width: 17px; height: 17px; margin-right: 0; flex: none; }
+.actualites .col h3 > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }

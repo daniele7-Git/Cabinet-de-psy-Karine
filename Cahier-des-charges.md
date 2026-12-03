@@ -898,3 +898,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Accueil : saint du jour plus grand (Danny, 03/12/2026)** : dans la case bleue de la date, le saint du jour (ex. « Saint François-Xavier ») passe de 12 à 14 px, sur une ligne.
 
 - **Accueil : point rond devant chaque article (Danny, 03/12/2026)** : un petit point rond vert (●) précède le titre des 6 articles de l'encart Actualités (ex. « ● Quelle place faire à l'irrationnel ? »).
+
+- **Accueil : noms des revues bien centrés avec leur icône (Danny, 03/12/2026)** : icône + nom forment un bloc centré dans chaque colonne, avec la même marge à gauche et à droite ; « Revue française de psychanalyse » ne remplit plus toute sa colonne (17 px, marges intérieures égales de 12 px entre colonnes).
