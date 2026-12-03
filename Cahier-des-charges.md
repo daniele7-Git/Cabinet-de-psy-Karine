@@ -918,3 +918,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Consultations du jour : « Prénom » un peu élargi (Danny, 03/12/2026)** : 140 px au lieu de la largeur minimale ; « Nom » garde le reste de la place.
 
 - **Messages : « ~~RDV~~ » à la place de « Indisponible » (Danny, 03/12/2026)** : dans l'encart « Message SMS », la phrase dit « … dès que vous cochez la case « ~~RDV~~ → SMS » de la page « Consultations du jour ». », comme le titre de la colonne.
+
+- **Revue complète du projet (Danny, 03/12/2026)** : 107 tests automatiques, essai de toutes les routes du serveur sur une copie de la démo, passage sur les 8 pages (sans erreur ni débordement à 1536 × 730), liens du menu et de l'Accueil, fenêtres (fiche, nouveau rendez-vous, SMS, confirmations, Messages, Paramètres). Correction : la Rétrospective d'une semaine passée n'est plus titrée « semaine en cours » (« semaine passée » / « à venir »).

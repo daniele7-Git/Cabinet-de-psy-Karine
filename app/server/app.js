@@ -257,7 +257,7 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
   route('POST', '/api/reglements', false, ecrire(null, (st, c) => M.enregistrerReglement(st.db, num(c.patientId), c.montant, etat.session.reference)));
   route('POST', '/api/reglements/(\\d+)/supprimer', false, (req, c, s, u, m) => { const st = exigerSession(req); M.supprimerReglement(st.db, num(m[1])); st.sauver(); return { ok: true }; });
 
-  route('GET', '/api/retrospective', false, lire(null, (st, c, u) => V.retrospective(st.db, lundiOuRef(u.searchParams.get('lundi')))));
+  route('GET', '/api/retrospective', false, lire(null, (st, c, u) => V.retrospective(st.db, lundiOuRef(u.searchParams.get('lundi')), etat.session.reference)));
   route('POST', '/api/reglages/taux', false, ecrire(null, (st, c) => {
     const t = Number(String(c.taux).replace(',', '.'));
     if (!Number.isFinite(t) || t <= 0 || t > 1) throw new ErreurHttp(400, 'Taux invalide (entre 0 et 1)');

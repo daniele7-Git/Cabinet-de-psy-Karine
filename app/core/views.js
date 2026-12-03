@@ -189,7 +189,7 @@ function compta(db, cle, ref) {
 }
 
 // ---------- Rétrospective ----------
-function retrospective(db, lundi) {
+function retrospective(db, lundi, aujourdhui) {
   const samedi = D.ajouterJours(lundi, 5);
   const jours = D.joursDeSemaine(lundi);
   const semaine = rdvsEntre(db, lundi, samedi);
@@ -222,7 +222,7 @@ function retrospective(db, lundi) {
   const reportes = reporteSemaine(db, lundi);
   return {
     lundi, titre: 'Rétrospective hebdomadaire',
-    sousTitre: `Synthèse de la semaine en cours · du ${D.dateLongue(lundi)} au ${D.dateLongue(samedi)}`,
+    sousTitre: `Synthèse de la semaine ${!aujourdhui || D.lundiDe(aujourdhui) === lundi ? "en cours" : (lundi < D.lundiDe(aujourdhui) ? "passée" : "à venir")} · du ${D.dateLongue(lundi)} au ${D.dateLongue(samedi)}`,
     taux,
     cartes: {
       percu: { valeur: percu, pourcentage: pct(percu, percu + enSus) },
