@@ -146,7 +146,12 @@ function creerActualites({ dossier, aujourdhui, actif = true }) {
     const jour = aujourdhui();
     return {
       majLe: cache.majLe || null,
-      revues: REVUES.map(r => ({ revue: r.revue, lien: r.lien, articles: articlesDuJour(cache.revues[r.id] || [], jour) }))
+      // On affiche de préférence des articles qui ont un résumé (court texte du sujet sous le titre).
+      revues: REVUES.map(r => {
+        const tous = cache.revues[r.id] || [];
+        const avecResume = tous.filter(a => a.resume);
+        return { revue: r.revue, lien: r.lien, articles: articlesDuJour(avecResume.length >= NB_AFFICHES ? avecResume : tous, jour) };
+      })
     };
   }
   return { actualiser, verifier, vue };

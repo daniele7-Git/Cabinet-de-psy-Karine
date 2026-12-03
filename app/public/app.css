@@ -845,3 +845,8 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 /* Accueil : encart « Aujourd'hui » plus étroit, Actualités plus large (Danny, 03/12/2026) */
 .rangee-basse { grid-template-columns: minmax(0, 1fr) 240px; }
 .aujourdhui .lien-carte { white-space: nowrap; font-size: 12.5px; }
+
+/* Accueil : sous chaque article, court texte du sujet sur 2 lignes terminé par « … » (Danny, 03/12/2026) */
+.actualites .article p { -webkit-line-clamp: 2; line-height: 1.3; }
+.actualites .article p { line-height: 1.22; }
+.actualites .article { padding-bottom: 17px; }
