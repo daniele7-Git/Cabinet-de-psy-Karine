@@ -812,3 +812,8 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 /* Fiche : bloc Consultation sur 4 colonnes (Tarif, Fréquence, Heure, En distanciel) (Danny, 02/12/2026) */
 .grille-conso { grid-template-columns: 1.15fr 1fr 0.85fr 1fr; }
 .grille-conso select.entree { padding-left: 6px; padding-right: 2px; font-size: 13.5px; }
+/* Accueil : espace blanc plus grand entre « Lire l'article → » et le trait (Danny, 03/12/2026) */
+.actualites .article { padding-bottom: 28px; }
+.actualites .article .lire { margin-top: 6px; }
+.actualites .article + .article { padding-top: 6px; }
+.actualites .article .lire { margin-top: 3px; }
