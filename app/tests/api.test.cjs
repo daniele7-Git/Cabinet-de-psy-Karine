@@ -188,14 +188,13 @@ test('clé de secours : nouveau mot de passe sans perdre les données', async ()
     assert.strictEqual((await client.appel('POST', '/api/connexion', { email: 'docteur@exemple.fr', motDePasse: 'nouveau-mot-de-passe' })).statut, 200);
   } finally { await app.arreter(); }
 });
-test('sauvegarde manuelle, export chiffré puis import sur un autre ordinateur', async () => {
+test('export chiffré puis import sur un autre ordinateur', async () => {
   const a = await demarrer();
   const b = await demarrer();
   try {
     await creerCompte(a.client);
     await a.client.appel('POST', '/api/patients', fiche({ nom: 'Transfert' }));
-    const s = await a.client.appel('POST', '/api/sauvegarde', {}); assert.strictEqual(s.statut, 200); assert.ok(s.json.fichier);
-    assert.strictEqual((await a.client.appel('GET', '/api/sauvegardes')).json.liste.length >= 1, true);
+    assert.strictEqual((await a.client.appel('GET', '/api/sauvegardes')).statut, 200);
     let ex = await a.client.appel('POST', '/api/export', { motDePasseExport: 'court' }); assert.strictEqual(ex.statut, 400);
     ex = await a.client.appel('POST', '/api/export', { motDePasseExport: 'mot-de-passe-export' }); assert.strictEqual(ex.statut, 200);
     assert.ok(!ex.json.contenu.includes('Transfert'));
@@ -218,20 +217,6 @@ test('mode DÉMO : compte et jeu fictif préparés, noms préfixés DÉMO', asyn
     const p = await client.appel('GET', '/api/patients');
     assert.strictEqual(p.json.total, 10);
     assert.ok(p.json.patients.every(x => x.nom === 'DÉMO'));
-  } finally { await app.arreter(); }
-});
-test('vacances zone C : réglages limités à 2 années', async () => {
-  const { app, client } = await demarrer();
-  try {
-    await creerCompte(client);
-    let r = await client.appel('GET', '/api/reglages/vacances');
-    assert.deepStrictEqual(r.json.fenetre, { debut: '2026-01-01', fin: '2027-12-31' });
-    assert.ok(r.json.periodes.every(p => p.fin >= '2026-01-01' && p.debut <= '2027-12-31'));
-    r = await client.appel('POST', '/api/reglages/vacances', { periodes: [{ nom: 'Hiver 2029', debut: '2029-02-10', fin: '2029-02-25' }] });
-    assert.strictEqual(r.statut, 400);
-    r = await client.appel('POST', '/api/reglages/vacances', { periodes: [{ nom: 'Ajout', debut: '2027-06-01', fin: '2027-06-05' }] });
-    assert.strictEqual(r.statut, 200);
-    assert.strictEqual((await client.appel('GET', '/api/accueil')).json.avertissements.length, 0);
   } finally { await app.arreter(); }
 });
 test('déplacer un rendez-vous vers un créneau libre proposé par le serveur', async () => {
@@ -411,8 +396,7 @@ test('dossier des sauvegardes : changement, refus, mémorisation', async () => {
     let r = await client.appel('POST', '/api/reglages/dossier-sauvegardes', { dossier: nouveau });
     assert.strictEqual(r.statut, 200); assert.strictEqual(r.json.dossier, nouveau);
     assert.strictEqual((await client.appel('GET', '/api/sauvegardes')).json.dossier, nouveau);
-    r = await client.appel('POST', '/api/sauvegarde', {});
-    assert.ok(fs.existsSync(nouveau) && fs.readdirSync(nouveau).some(n => n.endsWith('.enc')));
+    assert.ok(fs.existsSync(nouveau)); // dossier créé et vérifié en écriture
     assert.strictEqual((await client.appel('POST', '/api/reglages/dossier-sauvegardes', { dossier: '' })).statut, 400);
     assert.strictEqual((await client.appel('POST', '/api/reglages/dossier-sauvegardes', { dossier: 'dossier-relatif' })).statut, 400);
     fs.rmSync(nouveau, { recursive: true, force: true });

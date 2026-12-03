@@ -179,27 +179,22 @@ test('règlement : plus ancienne séance d’abord, paiement partiel, solde en s
   assert.strictEqual(Dm.paiementAffiche(db, db.rdvs[0]), 'regle');
   assert.strictEqual(Dm.paiementAffiche(db, db.rdvs[1]), 'sus');
   assert.strictEqual(Dm.soldeEnSeances(db, 1), 0.5);
-  assert.strictEqual(Dm.creancesAnterieures(db, 1, '2026-11-27'), 1);
-  assert.strictEqual(Dm.creancesAnterieures(db, 1, '2026-11-26'), 0);
+  assert.strictEqual(Dm.consultationsSusNonReglees(db, 1), 1);
   assert.throws(() => Dm.enregistrerReglement(db, 1, 31, '2026-11-27'), (e) => e.code === 'TROP');
   Dm.enregistrerReglement(db, 1, 30, '2026-11-28');
   assert.strictEqual(Dm.soldePatientEuros(db, 1), 0);
   assert.throws(() => Dm.enregistrerReglement(db, 1, 10, '2026-11-28'), (e) => e.code === 'RIEN_DU');
 });
-test('règlement saisi en Comptabilité : protégé contre une modification des cases, annulable', () => {
+test('règlement saisi en Comptabilité : protégé contre une modification des cases', () => {
   const db = base(); Dm.creerPatient(db, donnees());
   Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-23', heure: '10:00', lieu: 'cabinet' });
   Dm.appliquerStatut(db, 1, 'presence', 'cabinet'); Dm.appliquerStatut(db, 1, 'paiement', 'sus');
-  const { reglementId } = Dm.enregistrerReglement(db, 1, 60, '2026-11-27');
+  Dm.enregistrerReglement(db, 1, 60, '2026-11-27');
   assert.strictEqual(Dm.paiementAffiche(db, db.rdvs[0]), 'regle');
   Dm.appliquerStatut(db, 1, 'paiement', 'regle');
   assert.throws(() => Dm.appliquerStatut(db, 1, 'paiement', null), (e) => e.code === 'REGLEMENT');
   Dm.appliquerStatut(db, 1, 'presence', 'indisponible'); // la présence est indépendante des paiements
   assert.strictEqual(Dm.paiementAffiche(db, db.rdvs[0]), 'regle');
-  Dm.supprimerReglement(db, reglementId);
-  assert.strictEqual(Dm.dueDuRdv(db, db.rdvs[0]), 60);
-  Dm.appliquerStatut(db, 1, 'paiement', null);
-  assert.strictEqual(db.rdvs[0].paiement, null);
 });
 test('arrondis monétaires : pas de dérive flottante', () => {
   const db = base(); Dm.creerPatient(db, donnees({ tarif: 33.33 }));
@@ -341,4 +336,14 @@ test('Consultations du jour : date d\'arrêt entre le jour de la consultation et
   assert.throws(() => Dm.appliquerStatut(db, a.id, 'arret', '2026-12-02'), (e) => e.code === 'VALEUR'); // avant la consultation
   Dm.appliquerStatut(db, a.id, 'arret', null);
   assert.strictEqual(a.arret, null);
+});
+
+test("pré-coche automatique : affichée dès aujourd'hui, comptée seulement une fois la journée passée", () => {
+  const db = base(); Dm.creerPatient(db, donnees({ jours: ['J'] }));
+  Dm.synchroniserJours(db, 1, '2026-12-03'); // jeudi
+  const r = db.rdvs.find(x => x.date === '2026-12-03');
+  assert.strictEqual(r.presence, null); // pas encore comptée
+  assert.strictEqual(Dm.presenceParDefaut(db, r), 'cabinet'); // mais affichée cochée
+  Dm.prolongerSeries(db, '2026-12-04'); // le lendemain
+  assert.strictEqual(r.presence, 'cabinet');
 });

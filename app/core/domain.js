@@ -191,11 +191,11 @@ function presenceParDefaut(db, r, periodes) {
   if (r.annule || r.presence || r.presenceManuelle || !serieAuto(db, r)) return null;
   return lieuAffiche(db, r, periodes || C.periodesVacances(db.reglages && db.reglages.vacancesPerso));
 }
-// Jusqu'à aujourd'hui, la case pré-cochée est enregistrée (elle compte alors dans l'Accueil, la Rétrospective…).
+// Une fois la journée passée, la case pré-cochée est enregistrée (elle compte alors dans l'Accueil, la Rétrospective…).
 function cocherPresencesAuto(db, aujourdhui) {
   const per = C.periodesVacances(db.reglages && db.reglages.vacancesPerso);
   for (const r of db.rdvs) {
-    if (r.date > aujourdhui || !visibleAgenda(db, r, per)) continue;
+    if (r.date >= aujourdhui || !visibleAgenda(db, r, per)) continue; // aujourd'hui et après : seulement affichée, comptée une fois la journée passée
     const v = presenceParDefaut(db, r, per);
     if (!v) continue;
     const p = db.patients.find(x => x.id === r.patientId);
@@ -306,9 +306,6 @@ function soldeEnSeances(db, patientId) {
 function consultationsSusNonReglees(db, patientId) {
   return db.rdvs.filter(r => r.patientId === patientId && dueDuRdv(db, r) > 0).length;
 }
-function creancesAnterieures(db, patientId, date) {
-  return db.rdvs.filter(r => r.patientId === patientId && r.date < date && dueDuRdv(db, r) > 0).length;
-}
 function honoree(r) { return r.presence === 'cabinet' || r.presence === 'distanciel'; }
 
 function retirerPaiements(db, rdvId, source) { db.paiements = db.paiements.filter(x => x.rdvId !== rdvId || (source && x.source !== source)); }
@@ -378,16 +375,11 @@ function enregistrerReglement(db, patientId, montant, dateJour) {
   }
   return { reglementId, montant: m };
 }
-function supprimerReglement(db, reglementId) {
-  const avant = db.paiements.length;
-  db.paiements = db.paiements.filter(x => x.reglementId !== Number(reglementId));
-  if (db.paiements.length === avant) throw ERREUR('INCONNU', 'Règlement introuvable');
-}
 
 module.exports = {
   CODES_JOURS, FREQUENCES, DUREE_SEANCE, nouvelleBase, arrondi2, codeJour, comparerPatients,
   cleSecuValide, telephoneNormalise, validerPatient, trouverPatient, creerPatient, modifierPatient, archiverPatient,
   trouverRdv, ajouterRdv, prolongerSeries, synchroniserJours, presenceParDefaut, serieAuto, annulerRdv, annulerSerie, deplacerRdv, visibleAgenda, lieuAffiche,
-  paiementsDuRdv, payeDuRdv, couvertDuRdv, dueDuRdv, paiementAffiche, paiementsAffiches, soldePatientEuros, soldeEnSeances, creancesAnterieures, consultationsSusNonReglees, honoree,
-  appliquerStatut, enregistrerReglement, supprimerReglement, ERREUR
+  paiementsDuRdv, payeDuRdv, couvertDuRdv, dueDuRdv, paiementAffiche, paiementsAffiches, soldePatientEuros, soldeEnSeances, consultationsSusNonReglees, honoree,
+  appliquerStatut, enregistrerReglement, ERREUR
 };

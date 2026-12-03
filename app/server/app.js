@@ -250,24 +250,16 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
   route('POST', '/api/rdv', false, ecrire(null, (st, c) => { const r = M.ajouterRdv(st.db, { patientId: num(c.patientId), date: c.date, heure: c.heure, lieu: c.lieu, repeter: c.repeter === true }, etat.session.reference); return { rdvId: r.rdv && r.rdv.id }; }));
   route('POST', '/api/rdv/(\\d+)/annuler', false, (req, c, s, u, m) => { const st = exigerSession(req); M.annulerRdv(st.db, num(m[1])); st.sauver(); return { ok: true }; });
   route('POST', '/api/rdv/(\\d+)/deplacer', false, (req, c, s, u, m) => { const st = exigerSession(req); M.deplacerRdv(st.db, num(m[1]), c.date, c.heure); st.sauver(); return { ok: true }; });
-  route('POST', '/api/series/(\\d+)/annuler', false, (req, c, s, u, m) => { const st = exigerSession(req); M.annulerSerie(st.db, num(m[1]), dateOuRef(c.aPartirDe)); st.sauver(); return { ok: true }; });
   route('POST', '/api/statut', false, ecrire(null, (st, c) => { M.appliquerStatut(st.db, num(c.rdvId), c.champ, c.valeur === undefined ? null : c.valeur); return { ok: true }; }));
 
   route('GET', '/api/compta', false, lire(null, (st, c, u) => V.compta(st.db, u.searchParams.get('periode') || 'semaine', etat.session.reference)));
   route('POST', '/api/reglements', false, ecrire(null, (st, c) => M.enregistrerReglement(st.db, num(c.patientId), c.montant, etat.session.reference)));
-  route('POST', '/api/reglements/(\\d+)/supprimer', false, (req, c, s, u, m) => { const st = exigerSession(req); M.supprimerReglement(st.db, num(m[1])); st.sauver(); return { ok: true }; });
 
   route('GET', '/api/retrospective', false, lire(null, (st, c, u) => V.retrospective(st.db, lundiOuRef(u.searchParams.get('lundi')), etat.session.reference)));
   route('POST', '/api/reglages/taux', false, ecrire(null, (st, c) => {
     const t = Number(String(c.taux).replace(',', '.'));
     if (!Number.isFinite(t) || t <= 0 || t > 1) throw new ErreurHttp(400, 'Taux invalide (entre 0 et 1)');
     st.db.reglages.taux = M.arrondi2(t * 100) / 100; return { taux: st.db.reglages.taux };
-  }));
-  route('POST', '/api/retrospective/reporter', false, ecrire(null, (st, c) => {
-    const lundi = D.lundiDe(dateOuRef(c.lundi)); const id = num(c.patientId);
-    const liste = new Set(st.db.reglages.reportes[lundi] || []);
-    if (c.reporte === true) liste.add(id); else liste.delete(id);
-    st.db.reglages.reportes[lundi] = [...liste]; return { ok: true };
   }));
   route('GET', '/api/reglages/sms', false, lire(null, (st) => ({ message: st.db.reglages.messageSms || SMS_DEFAUT, defaut: SMS_DEFAUT })));
   route('POST', '/api/reglages/sms', false, ecrire(null, (st, c) => {
@@ -298,19 +290,7 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
     if (etat.session) etat.session.derniere = maintenant();
     return { minutes, delaiVerrouillage: etat.delaiMs };
   }));
-  route('GET', '/api/reglages/vacances', false, lire(null, (st) => {
-    const fen = C.fenetreVacances(etat.session.reference);
-    return { fenetre: fen, periodes: V.periodes(st.db).filter(p => p.fin >= fen.debut && p.debut <= fen.fin), perso: st.db.reglages.vacancesPerso };
-  }));
-  route('POST', '/api/reglages/vacances', false, ecrire(null, (st, c) => {
-    const fen = C.fenetreVacances(etat.session.reference);
-    const liste = (Array.isArray(c.periodes) ? c.periodes : []).map(p => ({ nom: String(p.nom || 'Vacances').slice(0, 60), debut: p.debut, fin: p.fin }));
-    for (const p of liste) if (!D.estDate(p.debut) || !D.estDate(p.fin) || p.debut > p.fin) throw new ErreurHttp(400, 'Dates de vacances invalides');
-    for (const p of liste) if (p.debut < fen.debut || p.fin > fen.fin) throw new ErreurHttp(400, `Les vacances se règlent sur 2 années seulement : du ${fen.debut.slice(8)}/${fen.debut.slice(5, 7)}/${fen.debut.slice(0, 4)} au ${fen.fin.slice(8)}/${fen.fin.slice(5, 7)}/${fen.fin.slice(0, 4)}.`);
-    st.db.reglages.vacancesPerso = liste; return { ok: true };
-  }));
 
-  route('POST', '/api/sauvegarde', false, (req) => { const st = exigerSession(req); st.sauver(); const f = Backup.sauvegarder(fichier, sauvegardes, horloge()); return { fichier: f ? path.basename(f) : null, dossier: sauvegardes }; });
   // Changer le dossier des sauvegardes : chemin absolu, créé au besoin et vérifié en écriture.
   route('POST', '/api/reglages/dossier-sauvegardes', false, (req, c) => {
     exigerSession(req);

@@ -26,7 +26,6 @@ function lieuEffectif(db, r) {
   if (M.honoree(r)) return r.presence;
   return M.lieuAffiche(db, r, periodes(db));
 }
-function reporteSemaine(db, lundi) { return db.reglages.reportes[lundi] || []; }
 
 // ---------- Agenda ----------
 function agenda(db, lundi, aujourdhui) {
@@ -219,7 +218,6 @@ function retrospective(db, lundi, aujourdhui) {
     const du = M.dueDuRdv(db, r);
     if (du > 0) enSusParPatient.set(r.patientId, M.arrondi2((enSusParPatient.get(r.patientId) || 0) + du));
   }
-  const reportes = reporteSemaine(db, lundi);
   return {
     lundi, titre: 'Rétrospective hebdomadaire',
     sousTitre: `Synthèse de la semaine ${!aujourdhui || D.lundiDe(aujourdhui) === lundi ? "en cours" : (lundi < D.lundiDe(aujourdhui) ? "passée" : "à venir")} · du ${D.dateLongue(lundi)} au ${D.dateLongue(samedi)}`,
@@ -233,7 +231,7 @@ function retrospective(db, lundi, aujourdhui) {
       annulees: { valeur: annulees.length, pourcentage: pct(annulees.length, traitees.length) }
     },
     jours: parJour,
-    sommesDues: [...enSusParPatient.entries()].map(([id, du]) => { const p = patientDe(db, id); return { patientId: id, nom: p.nom, prenom: p.prenom, du, reporte: reportes.includes(id) }; })
+    sommesDues: [...enSusParPatient.entries()].map(([id, du]) => { const p = patientDe(db, id); return { patientId: id, nom: p.nom, prenom: p.prenom, du }; })
       .sort((a, b) => collateur.compare(a.nom, b.nom))
   };
 }
