@@ -8,6 +8,7 @@ const crypto = require('node:crypto');
 const { Store, ErreurStore, exporter, importer } = require('./crypto-store.js');
 const Backup = require('./backup.js');
 const { remplirDemo } = require('./seed-demo.js');
+const { creerActualites } = require('./actualites.js');
 const D = require('../core/dates.js');
 const C = require('../core/calendars.js');
 const M = require('../core/domain.js');
@@ -79,7 +80,7 @@ class ErreurHttp extends Error {
   constructor(statut, message, extra) { super(message); this.statut = statut; this.extra = extra || {}; }
 }
 
-function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () => new Date(), delaiVerrouillage = DELAI_VERROUILLAGE_MS } = {}) {
+function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () => new Date(), delaiVerrouillage = DELAI_VERROUILLAGE_MS, actualites = false } = {}) {
   dossier = dossier || dossierDonnees(demo);
   const fichierConfig = path.join(dossier, 'config.json'); // dossier des sauvegardes choisi (hors données chiffrées : utile même session verrouillée)
   if (!sauvegardes && !process.env.CABINET_BACKUP_DIR) {
@@ -91,6 +92,8 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
   const etat = { store: null, session: null, echecs: 0, bloqueJusqua: 0, port, derniereSauvegarde: 0, codeDemarrage: empreinteCode(DOSSIERS_CODE), delaiMs: delaiVerrouillage };
 
   const aujourdhui = () => D.aujourdhui(horloge());
+  // Articles des revues (Crossref / PubMed), actualisés une fois par jour ; désactivé dans les tests.
+  const actus = creerActualites({ dossier, aujourdhui, actif: actualites });
   const maintenant = () => horloge().getTime();
 
   // ----- Session et verrouillage -----
@@ -233,6 +236,7 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
   const lire = (req, fn) => (r, c, s, u) => fn(exigerSession(r), c, u);
   const ecrire = (req, fn) => (r, c, s, u) => { const st = exigerSession(r); const out = fn(st, c, u); st.sauver(); return out; };
 
+  route('GET', '/api/actualites', false, lire(null, () => actus.vue()));
   route('GET', '/api/accueil', false, lire(null, (st, c, u) => V.accueil(st.db, dateOuRef(u.searchParams.get('date')))));
   route('GET', '/api/agenda', false, lire(null, (st, c, u) => { M.prolongerSeries(st.db, etat.session.reference); return V.agenda(st.db, lundiOuRef(u.searchParams.get('lundi')), etat.session.reference); }));
   route('GET', '/api/creneaux-libres', false, lire(null, (st, c, u) => { const d = u.searchParams.get('date'); if (!D.estDate(d)) throw new ErreurHttp(400, 'Date invalide'); return { date: d, libres: V.creneauxLibres(st.db, d) }; }));
@@ -404,7 +408,7 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
     return new Promise((resolve, reject) => {
       serveur.once('error', reject);
       if (demo && !Store.existe(fichier)) { const { store } = Store.creer(fichier, { email: DEMO.email, motDePasse: DEMO.motDePasse, dbInitiale: M.nouvelleBase() }); remplirDemo(store.db, aujourdhui()); store.sauver(); store.fermer(); }
-      serveur.listen(port, '127.0.0.1', () => { etat.port = serveur.address().port; sauvegardeAuto(); resolve(etat.port); });
+      serveur.listen(port, '127.0.0.1', () => { etat.port = serveur.address().port; sauvegardeAuto(); actus.verifier(); resolve(etat.port); });
     });
   }
   function arreter() { clearInterval(minuteur); verrouiller(); return new Promise((r) => serveur.close(() => r())); }

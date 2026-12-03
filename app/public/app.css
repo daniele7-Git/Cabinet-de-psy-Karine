@@ -824,3 +824,9 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 /* Accueil : titres « Cette semaine », « Actualités », « Aujourd'hui » et date du jour plus grands (Danny, 03/12/2026) */
 .contenu-accueil .carte h2 { font-size: 24px; line-height: 1.1; }
 .contenu-accueil .aujourdhui .jour { font-size: 17px; }
+
+/* Accueil : titres des articles (Crossref / PubMed) sur une seule ligne, titre complet au survol (Danny, 03/12/2026) */
+.actualites .article h4 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.actualites .article { padding-bottom: 20px; }
+.actualites .colonnes > .col { min-width: 0; }
+.actualites .colonnes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

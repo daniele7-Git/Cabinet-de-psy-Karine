@@ -13,7 +13,7 @@ function ouvrir(url) {
   exec(cmd, () => { /* si l'ouverture échoue, l'adresse est affichée dans la fenêtre */ });
 }
 
-const app = creerApp({ demo, port });
+const app = creerApp({ demo, port, actualites: true });
 app.demarrer().then((p) => {
   const url = `http://127.0.0.1:${p}`;
   console.log('');

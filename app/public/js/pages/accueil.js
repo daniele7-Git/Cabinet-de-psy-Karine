@@ -43,11 +43,19 @@ export async function rendre(ctx) {
     infos.length ? h('p', { class: 'info-semaine', texte: infos.join(' · ') }) : null,
     h('button', { class: 'lien-carte', type: 'button', texte: 'Voir l\'agenda de la semaine →', on: { click: () => ctx.aller('#/agenda') } }));
 
+  // Articles du jour (Crossref / PubMed, changés chaque jour) ; à défaut, la sélection fixe ci-dessus.
+  let duJour = null;
+  try { duJour = await get('/api/actualites'); } catch { /* pas de réponse : sélection fixe */ }
+  const revues = ACTUALITES.map((c, i) => {
+    const x = duJour && duJour.revues && duJour.revues[i];
+    return x && x.articles && x.articles.length ? { ...c, articles: x.articles } : c;
+  });
+  const lienSur = (u, defaut) => (typeof u === 'string' && /^https:\/\//.test(u) ? u : defaut);
   const colonne = (c) => h('div', { class: 'col' },
     h('h3', { texte: `« ${c.revue} »`, style: { textDecoration: 'underline', textUnderlineOffset: '3px' } }),
-    c.articles.map(a => h('div', { class: 'article' }, h('h4', { texte: a.titre }), h('p', { texte: a.resume }),
-      h('a', { class: 'lire', href: c.lien, target: '_blank', rel: 'noopener noreferrer', texte: 'Lire l\'article →' }))));
-  const actus = h('section', { class: 'carte actualites', 'aria-label': 'Actualités' }, h('h2', { texte: 'Actualités' }), h('div', { class: 'colonnes' }, ACTUALITES.map(colonne)),
+    c.articles.map(a => h('div', { class: 'article' }, h('h4', { texte: a.titre, title: a.titre }), a.resume ? h('p', { texte: a.resume }) : null,
+      h('a', { class: 'lire', href: lienSur(a.lien, c.lien), target: '_blank', rel: 'noopener noreferrer', texte: 'Lire l\'article →' }))));
+  const actus = h('section', { class: 'carte actualites', 'aria-label': 'Actualités' }, h('h2', { texte: 'Actualités' }), h('div', { class: 'colonnes' }, revues.map(colonne)),
     navigator.onLine === false ? h('p', { class: 'info-semaine', texte: "Pas de connexion Internet : les liens ne s'ouvriront pas." }) : null);
 
   const aj = A.aujourdhui;
