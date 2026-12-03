@@ -868,3 +868,6 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 .contenu-accueil .tuile.nuit > .gras { font-size: 15px; }
 /* Accueil : saint du jour plus grand dans la case de la date (Danny, 03/12/2026) */
 .contenu-accueil .tuile.nuit > .petit { font-size: 14px; }
+
+/* Accueil : point rond à gauche du titre de chaque article (Danny, 03/12/2026) */
+.actualites .article h4::before { content: "●"; font-size: 0.7em; margin-right: 6px; vertical-align: 2px; color: #345a28; }

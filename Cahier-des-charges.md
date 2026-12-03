@@ -896,3 +896,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Accueil : case de la date un peu plus lisible (Danny, 03/12/2026)** : dans la case bleue, « Jeudi » et « décembre 2026 » passent à 15 px ; le chiffre du jour et le saint ne changent pas.
 
 - **Accueil : saint du jour plus grand (Danny, 03/12/2026)** : dans la case bleue de la date, le saint du jour (ex. « Saint François-Xavier ») passe de 12 à 14 px, sur une ligne.
+
+- **Accueil : point rond devant chaque article (Danny, 03/12/2026)** : un petit point rond vert (●) précède le titre des 6 articles de l'encart Actualités (ex. « ● Quelle place faire à l'irrationnel ? »).
