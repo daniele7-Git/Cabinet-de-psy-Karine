@@ -912,3 +912,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Consultations du jour : titre « ~~RDV~~ → SMS » (Danny, 03/12/2026)** : le titre de la colonne « Indisponible → SMS » est remplacé par « RDV » barré suivi de « → SMS » (le libellé complet reste au survol et pour la lecture d'écran).
 
 - **Consultations du jour : colonnes « Au cabinet » et « En distanciel » réduites (Danny, 03/12/2026)** : largeur ramenée à celle de leur titre (de même pour « ~~RDV~~ → SMS »), marges de 8 px.
+
+- **Consultations du jour : colonne « Nom » agrandie (Danny, 03/12/2026)** : « Prénom » (et « Arrêt ») réduits à la largeur de leur contenu ; la colonne « Nom » prend toute la place restante.

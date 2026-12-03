@@ -901,3 +901,7 @@ table.consult th:nth-child(1), table.consult td:nth-child(1) { width: 1%; paddin
 table.consult th .rdv-barre { text-decoration: line-through; text-decoration-thickness: 1.5px; }
 /* Consultations du jour : colonnes « Au cabinet » et « En distanciel » réduites à leur texte (Danny, 03/12/2026) */
 table.consult th:is(:nth-child(4), :nth-child(5), :nth-child(6)), table.consult td:is(:nth-child(4), :nth-child(5), :nth-child(6)) { width: 1%; padding-left: 8px; padding-right: 8px; white-space: nowrap; }
+/* Consultations du jour : colonne « Prénom » réduite à son texte, « Nom » prend la place libérée (Danny, 03/12/2026) */
+table.consult th:nth-child(3), table.consult td:nth-child(3) { width: 1%; white-space: nowrap; padding-right: 14px; }
+table.consult th:nth-child(7), table.consult td:nth-child(7) { width: 1%; white-space: nowrap; }
+table.consult th:nth-child(2), table.consult td:nth-child(2) { width: auto; }
