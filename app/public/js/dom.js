@@ -45,4 +45,3 @@ export function euro(n, toujoursDecimales = false) {
   return t.replace(/[  ]/g, NBSP) + NBSP + '€';
 }
 export function decimal2(n) { return new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(n) || 0); }
-export function jjmmaaaa(iso) { return iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4); }

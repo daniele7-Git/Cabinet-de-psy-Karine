@@ -35,7 +35,6 @@ body { background: var(--creme); color: var(--texte); font-family: var(--sans); 
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 [hidden] { display: none !important; }
-.cache-ecran { position: absolute; left: -9999px; }
 
 /* ---------- Mise en page générale ---------- */
 .coque { display: grid; grid-template-columns: 294px minmax(0, 1fr); height: 100vh; min-height: 520px; }
@@ -219,7 +218,6 @@ table.consult th, table.consult td { padding-left: 12px; padding-right: 12px; }
 .dernieres th { background: var(--beige); text-align: left; padding: 7px 12px; font-size: 14px; }
 .dernieres td { padding: 9px 12px; }
 .dernieres td.tiret { color: var(--gris-clair); }
-.fiche .pied-fiche { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
 
 /* ---------- Comptabilité ---------- */
 .compta-carte { display: flex; flex-direction: column; padding: 16px 18px 12px; min-height: 0; }
@@ -245,7 +243,6 @@ input.reglement { width: 110px; height: 36px; text-align: right; padding: 0 10px
 .graphique .zone-svg { flex: 1; min-height: 0; position: relative; }
 .graphique svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .legende-graphique { display: flex; gap: 26px; justify-content: center; font-size: 15px; margin-top: 4px; }
-.tab-dues { max-width: 720px; }
 
 /* ---------- Réglages ---------- */
 .reglages-grille { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: auto; align-content: start; }
@@ -306,7 +303,6 @@ table.tab-patients td:is(:nth-child(1), :nth-child(2), :nth-child(3), :nth-child
 /* Fenêtre « modifier un rendez-vous » : étroite et nette */
 .fenetre.modif-rdv { width: min(380px, 100%); padding: 22px 24px 20px; }
 .modif-rdv h2 { margin: 0 0 12px; font-size: 22px; }
-.modif-resume { background: var(--beige); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 15px; }
 .modif-rdv .champ { margin-bottom: 10px; gap: 5px; }
 .modif-rdv .champ label { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #3a4a5c; }
 .modif-rdv .entree { height: 42px; border-color: #cfc9bb; font-size: 15px; }
@@ -369,8 +365,6 @@ table.tab-patients td:is(:nth-child(1), :nth-child(2), :nth-child(3), :nth-child
 /* Gestion de notifications aux patients */
 
 .bloc-notifications h3 { font-size: 16px; margin: 14px 0 6px; color: var(--nuit, #0f3556); }
-.notif-ligne { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid #e3dfd3; }
-.notif-ligne .rang { margin-top: 0; flex-wrap: nowrap; }
 .notif-destinataires { max-height: 200px; overflow: auto; margin-top: 8px; }
 .notif-destinataire { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 0; border-bottom: 1px solid #eee9db; }
 
@@ -501,7 +495,6 @@ table.tab-patients td:is(:nth-child(1), :nth-child(2), :nth-child(3), :nth-child
 .grille-agenda .cel.depot { outline: 2px dashed var(--sauge); outline-offset: -2px; background: #eef4ea; }
 
 /* Fenêtre d'un rendez-vous : question + deux choix (Danny, 01/12/2026) */
-.modif-rdv .question-rdv { margin: 16px 0 8px; font: bold 16px var(--sans); color: var(--nuit); text-align: center; }
 
 /* Ordonnance : traitements et « Autres » en 14 (aperçu à 14 px), décalés vers la droite, précédés d'un grand rond noir (Danny, 01/12/2026) */
 .ordonnance .o-traitements { left: 40mm; right: 25mm; font-size: 14pt; top: calc(108mm - 3 * 1.6 * 14pt); }
@@ -754,8 +747,6 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 .btn.bascule-archives { background: #b08a3e; border-color: #b08a3e; height: 32px; min-height: 0; padding: 0 12px; font-size: 13px; }
 
 /* Fenêtre SMS : petit cercle avec × en haut à droite à la place du bouton « Fermer » (Danny, 02/12/2026) */
-.fenetre.avec-croix { position: relative; }
-.fenetre.avec-croix > h2 { padding-right: 40px; }
 .croix-fermer { position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--bord); background: #fff; color: var(--texte); font: 20px/1 var(--sans); display: flex; align-items: center; justify-content: center; padding: 0 0 2px; cursor: pointer; }
 .croix-fermer:hover { background: #f1eee6; }
 
@@ -802,7 +793,6 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
   .fiche h2.titre-fiche { font-size: 26px; }
   .fiche .proto { margin-top: 0; font-size: 14px; }
   .fiche .entree { height: 30px; }
-  .fiche .pied-fiche { margin-top: 4px; }
 }
 @media (max-height: 700px) {
   .fiche .entree { height: 27px; font-size: 13.5px; }

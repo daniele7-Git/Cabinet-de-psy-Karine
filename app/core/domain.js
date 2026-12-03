@@ -13,7 +13,7 @@ function nouvelleBase() {
   return {
     version: 1,
     compteurs: { patient: 0, rdv: 0, serie: 0, paiement: 0, reglement: 0 },
-    reglages: { taux: 0.37, vacancesPerso: [], reportes: {} },
+    reglages: { taux: 0.37, vacancesPerso: [] },
     patients: [], series: [], rdvs: [], paiements: []
   };
 }

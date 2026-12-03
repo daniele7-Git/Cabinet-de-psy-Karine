@@ -1,6 +1,6 @@
 import { h, s } from '../dom.js';
 import { get } from '../api.js';
-import { fenetre, toast } from '../ui.js';
+import { fenetre } from '../ui.js';
 import { euro } from '../dom.js';
 
 const ACTUALITES = [

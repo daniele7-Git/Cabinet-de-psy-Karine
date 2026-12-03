@@ -8,7 +8,6 @@ const M = require('./domain.js');
 const collateur = new Intl.Collator('fr', { sensitivity: 'base' });
 function periodes(db) { return C.periodesVacances(db.reglages.vacancesPerso); }
 function patientDe(db, id) { return db.patients.find(p => p.id === id); }
-function enDecimale(x) { return M.arrondi2(x); }
 
 // Séances visibles et non annulées d'une date.
 function rdvsDuJour(db, date) {

@@ -1,19 +1,10 @@
-// Fenêtres de rendez-vous : création, modification, annulation.
+// Fenêtre « Nouveau rendez-vous » (création d'une consultation).
 import { h } from './dom.js';
 import { get, post } from './api.js';
-import { fenetre, confirmer, toast } from './ui.js';
+import { fenetre, toast } from './ui.js';
 import { ouvrirFiche } from './fiche.js';
 
 const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
-export function creneauxDuJour(dateIso) {
-  const [y, m, d] = dateIso.split('-').map(Number);
-  const js = (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7;
-  if (js === 6) return [];
-  const fin = js === 5 ? 12 * 60 : 22 * 60;
-  const l = [];
-  for (let t = 7 * 60; t < fin; t += 20) l.push(String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'));
-  return l;
-}
 export function nomJour(dateIso) {
   const [y, m, d] = dateIso.split('-').map(Number);
   return JOURS[(new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7];

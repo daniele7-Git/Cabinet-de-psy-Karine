@@ -1,4 +1,4 @@
-import { h, s, euro, decimal2 } from '../dom.js';
+import { h, s, euro } from '../dom.js';
 import { get, post } from '../api.js';
 import { page, toast, imprimer } from '../ui.js';
 

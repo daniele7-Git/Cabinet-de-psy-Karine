@@ -1,6 +1,6 @@
 import { h, euro } from '../dom.js';
 import { get, post } from '../api.js';
-import { page, toast, imprimer, confirmer } from '../ui.js';
+import { page, toast, imprimer } from '../ui.js';
 import { ouvrirFiche } from '../fiche.js';
 
 let periode = 'semaine';

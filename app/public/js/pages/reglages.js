@@ -1,6 +1,6 @@
 import { h } from '../dom.js';
 import { get, post } from '../api.js';
-import { page, toast, fenetre, confirmer } from '../ui.js';
+import { page, toast, fenetre } from '../ui.js';
 
 function telecharger(nom, contenu) {
   const url = URL.createObjectURL(new Blob([contenu], { type: 'application/octet-stream' }));
@@ -8,11 +8,6 @@ function telecharger(nom, contenu) {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-// « cabinet-20261128-185447.enc » -> « 28/11/2026 à 18:54 »
-function dateSauvegarde(nom) {
-  const m = /^cabinet-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})/.exec(nom);
-  return m ? `${m[3]}/${m[2]}/${m[1]} à ${m[4]}:${m[5]}` : nom;
-}
 
 // Durées proposées : de 5 minutes à 1 heure, de 5 en 5 (30 minutes par défaut).
 const DUREES = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60];
