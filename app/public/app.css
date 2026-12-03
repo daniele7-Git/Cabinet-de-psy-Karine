@@ -907,3 +907,5 @@ table.consult th:nth-child(7), table.consult td:nth-child(7) { width: 1%; white-
 table.consult th:nth-child(2), table.consult td:nth-child(2) { width: auto; }
 /* Prénom un peu moins réduit (Danny, 03/12/2026) */
 table.consult th:nth-child(3), table.consult td:nth-child(3) { width: 140px; }
+/* Messages : « RDV » barré à la place de « Indisponible » (Danny, 03/12/2026) */
+.rdv-barre { text-decoration: line-through; text-decoration-thickness: 1.5px; }

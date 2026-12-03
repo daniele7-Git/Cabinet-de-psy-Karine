@@ -12,7 +12,8 @@ export async function rendre(ctx) {
   const texteSms = h('div', { class: 'sms-bloc', id: 'texte-sms', texte: SMS.message });
   const blocSms = h('section', { class: 'carte bloc-reglage' },
     h('h2', { texte: 'Message SMS' }),
-    h('p', { texte: 'Ci-dessous le contenu du message que vous enverrez au patient dès que vous cochez la case « Indisponible → SMS » de la page « Consultations du jour ».' }),
+    h('p', {}, 'Ci-dessous le contenu du message que vous enverrez au patient dès que vous cochez la case « ',
+      h('s', { class: 'rdv-barre', title: 'Indisponible', texte: 'RDV' }), ' → SMS » de la page « Consultations du jour ».'),
     h('p', { class: 'ligne-numero-envoi' }, 'Le message sera envoyé depuis le ', champNumero(), '.'),
     texteSms,
     h('div', { class: 'rang' }, h('button', { class: 'btn vert petit', type: 'button', texte: 'Modifier', on: { click: () => {

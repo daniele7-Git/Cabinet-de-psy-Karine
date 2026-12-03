@@ -916,3 +916,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Consultations du jour : colonne « Nom » agrandie (Danny, 03/12/2026)** : « Prénom » (et « Arrêt ») réduits à la largeur de leur contenu ; la colonne « Nom » prend toute la place restante.
 
 - **Consultations du jour : « Prénom » un peu élargi (Danny, 03/12/2026)** : 140 px au lieu de la largeur minimale ; « Nom » garde le reste de la place.
+
+- **Messages : « ~~RDV~~ » à la place de « Indisponible » (Danny, 03/12/2026)** : dans l'encart « Message SMS », la phrase dit « … dès que vous cochez la case « ~~RDV~~ → SMS » de la page « Consultations du jour ». », comme le titre de la colonne.
