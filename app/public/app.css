@@ -859,3 +859,6 @@ table.tab-patients th:nth-child(5), table.tab-patients td:nth-child(5) { border-
 /* Accueil : noms des trois revues centrés dans leur colonne (Danny, 03/12/2026) */
 .actualites .col h3 { text-align: center; }
 .actualites .col h3 .icone-revue { vertical-align: -3px; margin-right: 6px; }
+/* Accueil : noms des trois revues plus grands (Danny, 03/12/2026) */
+.actualites .col h3 { font-size: 18px; }
+.actualites .col h3 .icone-revue { width: 18px; height: 18px; }
