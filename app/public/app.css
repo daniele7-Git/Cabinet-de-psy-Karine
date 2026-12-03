@@ -899,3 +899,5 @@ table.consult th:nth-child(1), table.consult td:nth-child(1) { width: 1%; paddin
 
 /* Consultations du jour : titre « RDV barré → SMS » à la place de « Indisponible → SMS » (Danny, 03/12/2026) */
 table.consult th .rdv-barre { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+/* Consultations du jour : colonnes « Au cabinet » et « En distanciel » réduites à leur texte (Danny, 03/12/2026) */
+table.consult th:is(:nth-child(4), :nth-child(5), :nth-child(6)), table.consult td:is(:nth-child(4), :nth-child(5), :nth-child(6)) { width: 1%; padding-left: 8px; padding-right: 8px; white-space: nowrap; }

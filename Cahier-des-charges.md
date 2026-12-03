@@ -910,3 +910,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Astérisques : nouvelle règle (Danny, 03/12/2026)** : dans l'**Agenda**, chaque rendez-vous d'un patient affiche **autant d'astérisques rouges (✱) que ce patient a de consultations « En sus » non réglées** (plus de limite à 5 ; une consultation « En sus » couverte par un règlement en Comptabilité ne compte plus). Légende : « ✱ = 1 consultation « En sus » non réglée ». Dans **Consultations du jour**, les astérisques rouges sont supprimés. Cette règle remplace l'ancienne (consultations dues antérieures + report de la semaine précédente).
 
 - **Consultations du jour : titre « ~~RDV~~ → SMS » (Danny, 03/12/2026)** : le titre de la colonne « Indisponible → SMS » est remplacé par « RDV » barré suivi de « → SMS » (le libellé complet reste au survol et pour la lecture d'écran).
+
+- **Consultations du jour : colonnes « Au cabinet » et « En distanciel » réduites (Danny, 03/12/2026)** : largeur ramenée à celle de leur titre (de même pour « ~~RDV~~ → SMS »), marges de 8 px.
