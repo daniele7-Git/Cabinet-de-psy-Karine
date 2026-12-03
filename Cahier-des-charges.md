@@ -888,3 +888,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Accueil : articles alignés, « Lire l'article → » en vert (Danny, 03/12/2026)** : chaque article réserve toujours 2 lignes pour le titre et 2 lignes pour le texte, si bien que les traits de séparation et les articles du bas sont à la même hauteur dans les trois colonnes. « Lire l'article → » passe du noir au vert des titres (#345a28).
 
 - **Accueil : noms des revues centrés (Danny, 03/12/2026)** : « Revue française de psychanalyse », « Recherches en psychanalyse » et « World Psychiatry » sont centrés dans leur colonne ; le reste est inchangé.
+
+- **Accueil : icône « journal » devant les noms des revues (Danny, 03/12/2026)** : une petite icône de journal (vert des titres) est placée à gauche de « Revue française de psychanalyse », « Recherches en psychanalyse » et « World Psychiatry » ; seul le nom reste souligné.

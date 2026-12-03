@@ -1,4 +1,4 @@
-import { h } from '../dom.js';
+import { h, s } from '../dom.js';
 import { get } from '../api.js';
 import { fenetre, toast } from '../ui.js';
 import { euro } from '../dom.js';
@@ -53,7 +53,12 @@ export async function rendre(ctx) {
   });
   const lienSur = (u, defaut) => (typeof u === 'string' && /^https:\/\//.test(u) ? u : defaut);
   const colonne = (c) => h('div', { class: 'col' },
-    h('h3', { texte: `« ${c.revue} »`, style: { textDecoration: 'underline', textUnderlineOffset: '3px' } }),
+    h('h3', { title: c.revue },
+      // Icône « journal » à gauche du nom de la revue
+      s('svg', { class: 'icone-revue', viewBox: '0 0 24 24', width: 17, height: 17, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' },
+        s('path', { d: 'M4 5h13v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z' }), s('path', { d: 'M17 9h3v9a2 2 0 0 1-2 2' }),
+        s('path', { d: 'M7 9h7M7 12.5h7M7 16h4' })),
+      h('span', { texte: `« ${c.revue} »`, style: { textDecoration: 'underline', textUnderlineOffset: '3px' } })),
     c.articles.length ? null : h('p', { class: 'info-semaine', texte: 'Articles affichés dès la prochaine connexion à Internet.' }),
     c.articles.map(a => h('div', { class: 'article' }, h('h4', { texte: a.titre, title: a.titre }), a.resume ? h('p', { texte: a.resume }) : null,
       h('a', { class: 'lire', href: lienSur(a.lien, c.lien), target: '_blank', rel: 'noopener noreferrer', texte: 'Lire l\'article →' }))));
