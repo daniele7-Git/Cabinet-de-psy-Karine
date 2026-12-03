@@ -914,3 +914,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Consultations du jour : colonnes « Au cabinet » et « En distanciel » réduites (Danny, 03/12/2026)** : largeur ramenée à celle de leur titre (de même pour « ~~RDV~~ → SMS »), marges de 8 px.
 
 - **Consultations du jour : colonne « Nom » agrandie (Danny, 03/12/2026)** : « Prénom » (et « Arrêt ») réduits à la largeur de leur contenu ; la colonne « Nom » prend toute la place restante.
+
+- **Consultations du jour : « Prénom » un peu élargi (Danny, 03/12/2026)** : 140 px au lieu de la largeur minimale ; « Nom » garde le reste de la place.
