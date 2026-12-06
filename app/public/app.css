@@ -921,3 +921,6 @@ table.consult th:nth-child(3), table.consult td:nth-child(3) { width: 140px; }
 
 /* Ordonnance : les boutons « Imprimer / PDF » et « Fermer » se placent sous les cases (ils ne recouvrent plus la 2e « Autres ») (Danny, 06/12/2026) */
 .ordonnance-actions { position: static; transform: none; margin-top: 18px; }
+/* Ordonnance : encarts « Écrire ici… » fins pour que tout tienne à l'écran (Danny, 06/12/2026) */
+.ordonnance-cote .cb { margin: 0; }
+.ordonnance-cote .info-semaine { margin-bottom: 8px; }
