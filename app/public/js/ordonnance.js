@@ -39,14 +39,20 @@ export async function ouvrirOrdonnance(patientId, { selection } = {}) {
       h('span', { class: 'cb-texte' }, h('span', { class: 'cb-titre', texte: 'Autres' }), autresFiche ? h('span', { class: 'cb-nom', texte: autresFiche }) : null)),
     saisieAutres);
   // 2e « Autres » de la fiche (case à la place de l'ancien bouton « Imprimer Ordonnance »).
-  const autres2 = (p.autres || '').trim();
-  const caseAutres2 = h('input', { type: 'checkbox', checked: Boolean(autres2), disabled: !autres2, on: { change: maj } });
-  const blocAutres2 = h('label', { class: 'cb' }, caseAutres2,
-    h('span', { class: 'cb-texte' }, h('span', { class: 'cb-titre', texte: 'Autres' }), h('span', { class: 'cb-nom', texte: autres2 || '(vide)' })));
+  // Comme le 1er : s'il est vide dans la fiche, un encart « Écrire ici… » permet de l'écrire pour cette ordonnance (non enregistré dans la fiche).
+  const autres2Fiche = (p.autres || '').trim();
+  const saisieAutres2 = autres2Fiche ? null : h('textarea', { class: 'entree', rows: 2, placeholder: 'Écrire ici…', 'aria-label': 'Autres (2e) : texte libre pour cette ordonnance', style: { height: '56px', resize: 'vertical' } });
+  const caseAutres2 = h('input', { type: 'checkbox', checked: Boolean(autres2Fiche), disabled: !autres2Fiche, on: { change: maj } });
+  if (saisieAutres2) saisieAutres2.addEventListener('input', () => { const plein = saisieAutres2.value.trim() !== ''; caseAutres2.disabled = !plein; caseAutres2.checked = plein; maj(); });
+  const textAutres2 = () => autres2Fiche || (saisieAutres2 ? saisieAutres2.value.trim() : '');
+  const blocAutres2 = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
+    h('label', { class: 'cb' }, caseAutres2,
+      h('span', { class: 'cb-texte' }, h('span', { class: 'cb-titre', texte: 'Autres' }), autres2Fiche ? h('span', { class: 'cb-nom', texte: autres2Fiche }) : null)),
+    saisieAutres2);
   function lignes() {
     const l = textes.map((t, i) => (cases[i].querySelector('input').checked && t.trim() ? t.trim() : null)).filter(Boolean);
     if (caseAutres.checked && textAutres()) l.push(textAutres());
-    if (caseAutres2.checked && autres2) l.push(autres2);
+    if (caseAutres2.checked && textAutres2()) l.push(textAutres2());
     return l;
   }
   function page() { return construireOrdonnance({ date: etat.reference, nom: p.nom, prenom: p.prenom, lignes: lignes() }); }

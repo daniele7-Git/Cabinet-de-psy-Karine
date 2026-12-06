@@ -937,3 +937,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Ordonnance : 2e « Autres » de la fiche (Danny, 06/12/2026)** : la nouvelle case « Autres » de la fiche santé apparaît aussi dans la fenêtre de l'ordonnance, sous la première ; cochée d'office si elle est remplie (grisée si vide), elle s'imprime à la suite des traitements, précédée d'un rond noir.
 
 - **Ordonnance : boutons qui cachaient la 2e « Autres » (Danny, 06/12/2026)** : les boutons « Imprimer / PDF » et « Fermer » étaient fixés au milieu de la colonne et recouvraient la 2e case « Autres » (et pouvaient gêner le clic sur les cases voisines). Ils sont maintenant placés sous les cases : Traitements 1 à 4, « Autres », puis la 2e « Autres », puis les boutons.
+
+- **Ordonnance : encart « Écrire ici… » sous la 2e « Autres » (Danny, 06/12/2026)** : comme pour la 1re, si la 2e case « Autres » est vide dans la fiche, un encart « Écrire ici… » permet d'écrire un texte pour cette ordonnance ; dès qu'on écrit, la case se coche et la ligne s'ajoute à l'ordonnance (texte non enregistré dans la fiche).
