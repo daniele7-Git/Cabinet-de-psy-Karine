@@ -2,7 +2,6 @@
 import { h } from './dom.js';
 import { get, post, put } from './api.js';
 import { fenetre, confirmer, toast } from './ui.js';
-import { ouvrirOrdonnance } from './ordonnance.js';
 import { formaterTelephone, positionCurseur } from './format.js';
 
 const PATHOLOGIES = [
@@ -22,7 +21,7 @@ function champ(id, libelle, controle, extra = '') {
 }
 
 export async function ouvrirFiche({ id, surEnregistre }) {
-  let patient = { nom: '', prenom: '', tel: '', nss: '', mutuelle: '', email: '', jours: [], zoneC: false, tarif: 60, frequence: '1 semaine', pathologies: ['', '', ''], antecedents: '', traitements: ['', '', '', ''], notes: '', archive: false };
+  let patient = { nom: '', prenom: '', tel: '', nss: '', mutuelle: '', email: '', jours: [], zoneC: false, tarif: 60, frequence: '1 semaine', pathologies: ['', '', ''], antecedents: '', traitements: ['', '', '', ''], autres: '', notes: '', archive: false };
   let dernieres = [];
   let idCourant = id;
   if (id) { const r = await get('/api/patients/' + id); patient = r.patient; dernieres = r.dernieres; }
@@ -102,6 +101,8 @@ export async function ouvrirFiche({ id, surEnregistre }) {
   });
   const traitements = [0, 1, 2, 3].map(i => entree('trait' + i, patient.traitements[i]));
   const notes = entree('notes', patient.notes);
+  // Champ libre « Autres » à la place de l'ancien bouton « Imprimer Ordonnance » (l'ordonnance s'ouvre depuis Consultations du jour).
+  const autres = entree('autres', patient.autres);
   // --- Arrêts ---
   const arretDate = entree('arret-date', patient.arretDate, { type: 'date' });
   const arretFrequence = entree('arret-frequence', patient.arretFrequence, { type: 'number', min: 1, max: 365, step: 1, inputmode: 'numeric', placeholder: 'Jours' });
@@ -122,7 +123,7 @@ export async function ouvrirFiche({ id, surEnregistre }) {
       mutuelle: (radiosMutuelle.map(l => l.querySelector('input')).find(i => i.checked) || {}).value || '',
       email: email.value, jours: jours.map(l => l.querySelector('input')).filter(i => i.checked).map(i => i.value),
       zoneC: zoneC.querySelector('input').checked, tarif, frequence: selFreq.value, heure: selHeure.value, distanciel: selDist.value,
-      pathologies: pathos.map(p => p.value), traitements: traitements.map(t => t.value), notes: notes.value,
+      pathologies: pathos.map(p => p.value), traitements: traitements.map(t => t.value), notes: notes.value, autres: autres.value,
       arretDate: arretDate.value, arretFrequence: arretFrequence.value, arretFinDroits: arretFinDroits.value
     };
   };
@@ -181,11 +182,6 @@ export async function ouvrirFiche({ id, surEnregistre }) {
       champ('frequence', 'Fréquence *', selFreq),
       champ('heure', 'Heure', selHeure),
       champ('distanciel', 'En distanciel', selDist))));
-  const BTN_ORDO = h('div', { class: 'champ', style: { justifyContent: 'flex-end' } }, h('button', { class: 'btn vert petit', type: 'button', texte: 'Imprimer Ordonnance', on: { click: async () => {
-    if (modifie && !await enregistrer()) return;
-    if (!idCourant) { toast('Enregistrez d\'abord la fiche.', true); return; }
-    ouvrirOrdonnance(idCourant); // le choix des traitements se fait dans la fenêtre de l'ordonnance
-  } } }));
   const suivi = h('div', {},
     h('div', { class: 'bloc-titre', texte: 'Suivi thérapeutique' }),
     h('div', { class: 'bloc-corps' }, h('div', { class: 'grille-suivi' },
@@ -193,7 +189,7 @@ export async function ouvrirFiche({ id, surEnregistre }) {
       traitements.slice(0, 3).map((t, i) => champ('trait' + i, 'Traitement ' + (i + 1), t)),
       champ('trait3', 'Traitement 4', traitements[3]),
       h('div', { class: 'champ' }, h('label', { for: 'f-notes', texte: 'Autres' }), notes),
-      BTN_ORDO)));
+      h('div', { class: 'champ' }, h('label', { for: 'f-autres', texte: 'Autres' }), autres))));
   const arrets = h('div', {},
     h('div', { class: 'bloc-titre', texte: 'Arrêts' }),
     h('div', { class: 'bloc-corps' }, h('div', { class: 'grille-arrets' },

@@ -66,6 +66,7 @@ function validerPatient(d) {
     antecedents: texte(d.antecedents, 2000), // champ retiré de la fiche (01/12/2026) : l'existant est conservé
     traitements: [0, 1, 2, 3].map(i => texte((d.traitements || [])[i], 300)),
     notes: texte(d.notes, 4000),
+    autres: texte(d.autres, 300),
     arretDate: texte(d.arretDate, 10),
     arretFrequence: entierOuVide(d.arretFrequence),
     arretFinDroits: entierOuVide(d.arretFinDroits)
@@ -105,6 +106,7 @@ function modifierPatient(db, id, donnees) {
   const ancien = trouverPatient(db, id);
   const { erreurs, patient } = validerPatient(donnees);
   if (erreurs.length) throw Object.assign(ERREUR('VALIDATION', 'Fiche incomplète ou invalide'), { erreurs });
+  if (donnees.autres === undefined) patient.autres = ancien.autres || ''; // champ « Autres » (2e) absent d'une ancienne fiche : on garde la valeur
   if (donnees.antecedents === undefined) patient.antecedents = ancien.antecedents || ''; // la fiche n'a plus ce champ : on garde la valeur existante
   Object.assign(ancien, patient);
   // Le tarif de la fiche s'applique aussi aux séances déjà faites mais pas encore réglées (aucun règlement, même partiel) ;

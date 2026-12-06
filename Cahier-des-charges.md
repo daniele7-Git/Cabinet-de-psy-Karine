@@ -931,3 +931,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Ordonnance : bloc « N° AM » et cadre du cachet au même niveau que « N° RPPS » (Danny, 03/12/2026)** : la partie droite descend de 4 mm (bas à 38 mm du bord, comme la partie gauche) ; les numéros sous les codes-barres sont alignés.
 
 - **Ordonnance : plus de fond crème à l'impression (Danny, 03/12/2026)** : le fond clair des images de l'en-tête et des blocs « N° RPPS » / « N° AM » est rendu transparent ; seuls les textes, codes-barres et cadres bleus s'impriment.
+
+- **Fiche santé : « Imprimer Ordonnance » remplacé par un champ « Autres » (Danny, 06/12/2026)** : dans Suivi thérapeutique, le bouton est supprimé et remplacé par une case à remplir titrée « Autres » (texte libre, enregistré avec la fiche). La fiche compte donc deux cases « Autres ». L'ordonnance s'ouvre toujours depuis Consultations du jour (icône Prescription).
