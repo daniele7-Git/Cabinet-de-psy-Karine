@@ -347,3 +347,13 @@ test("pré-coche automatique : affichée dès aujourd'hui, comptée seulement un
   Dm.prolongerSeries(db, '2026-12-04'); // le lendemain
   assert.strictEqual(r.presence, 'cabinet');
 });
+
+test("déplacer un rendez-vous : la date d'arrêt est gardée si elle reste valable, retirée sinon", () => {
+  const db = base(); Dm.creerPatient(db, donnees());
+  const r = Dm.ajouterRdv(db, { patientId: 1, date: '2026-12-08', heure: '10:00', lieu: 'cabinet' }).rdv;
+  Dm.appliquerStatut(db, r.id, 'arret', '2026-12-20');
+  Dm.deplacerRdv(db, r.id, '2026-12-10', '10:00');
+  assert.strictEqual(r.arret, '2026-12-20'); // toujours entre le 10/12 et le 10/02
+  Dm.deplacerRdv(db, r.id, '2026-12-22', '10:00');
+  assert.strictEqual(r.arret, null); // le 20/12 est avant la nouvelle date : retiré
+});

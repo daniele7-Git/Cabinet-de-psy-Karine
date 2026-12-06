@@ -1,7 +1,6 @@
 /* Couleurs du projet : un seul endroit pour changer de thème (ex. installation de Mme LAMBOULEY). */
 :root {
   --nuit: #0f3556;
-  --nuit-2: #143a5c;
   --bleu-enregistrer: #4a7bab; /* bouton « Enregistrer » */
   --rouge-annuler: #d25a55; /* boutons « Annuler » */
   --sauge: #587a45;
@@ -9,7 +8,6 @@
   --dore: #b99a4e;
   --dore-icone: #d9a441;
   --creme: #f7f6f1;
-  --blanc: #ffffff;
   --texte: #13293d;
   --gris: #6b7076;
   --gris-clair: #8a8d90;

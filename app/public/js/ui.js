@@ -24,7 +24,7 @@ const TITRES = {
   liste: { vb: '0 0 24 24', traces: TRACES.liste }, agenda: { vb: '0 0 24 24', traces: TRACES.agenda },
   personne: { vb: '0 0 24 24', traces: TRACES.personne }, euro: { vb: '0 0 24 24', traces: TRACES.euro }, horloge: { vb: '0 0 24 24', traces: TRACES.horloge }
 };
-export function iconeTitre(nom) {
+function iconeTitre(nom) {
   const t = TITRES[nom];
   const svg = s('svg', { viewBox: t.vb, 'aria-hidden': 'true' });
   for (const [tag, attrs] of t.traces) svg.append(s(tag, attrs));

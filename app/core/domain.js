@@ -252,6 +252,8 @@ function deplacerRdv(db, id, date, heure) {
   verifierCreneau(date, heure);
   if (creneauPris(db, date, heure, r.id)) throw ERREUR('PRIS', 'Ce créneau est déjà pris');
   r.date = date; r.heure = heure;
+  // La date d'arrêt doit rester entre le jour de la consultation et 2 mois après : sinon elle est retirée.
+  if (r.arret && (r.arret < date || r.arret > D.ajouterMois(date, 2))) r.arret = null;
   return r;
 }
 

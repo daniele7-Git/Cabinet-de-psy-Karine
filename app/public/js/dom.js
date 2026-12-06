@@ -33,7 +33,7 @@ function ajouter(el, enfants) {
     el.append(e instanceof Node ? e : document.createTextNode(String(e)));
   }
 }
-export function vider(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+function vider(el) { while (el.firstChild) el.removeChild(el.firstChild); }
 export function monter(parent, ...enfants) { vider(parent); ajouter(parent, enfants); }
 
 // Montants au format français : « 2 130 € », « 788,10 € ».

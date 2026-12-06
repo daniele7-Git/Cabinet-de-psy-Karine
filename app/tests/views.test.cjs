@@ -129,8 +129,8 @@ test('comptabilité : les anciennes dettes restent visibles dans les semaines su
   assert.strictEqual(K.regles.total, 0);
 });
 test('comptabilité : périodes', () => {
-  assert.deepStrictEqual(V.plage('semaine', '2026-11-26'), { debut: '2026-11-23', fin: '2026-11-28', titre: 'Cette semaine' });
-  assert.deepStrictEqual(V.plage('semaine-derniere', '2026-11-26'), { debut: '2026-11-16', fin: '2026-11-21', titre: 'Semaine dernière' });
+  assert.deepStrictEqual(V.plage('semaine', '2026-11-26'), { debut: '2026-11-23', fin: '2026-11-29', titre: 'Cette semaine' });
+  assert.deepStrictEqual(V.plage('semaine-derniere', '2026-11-26'), { debut: '2026-11-16', fin: '2026-11-22', titre: 'Semaine dernière' });
   assert.strictEqual(V.plage('mois', '2026-11-26').fin, '2026-11-30');
   assert.deepStrictEqual(V.plage('2028-02', '2026-11-26'), { debut: '2028-02-01', fin: '2028-02-29', titre: 'Février 2028' });
 });
@@ -185,7 +185,7 @@ test('dimanche : la semaine de travail est celle qui commence le lendemain', () 
   const A = V.accueil(db, '2026-11-29');
   assert.strictEqual(A.semaine.debut, '2026-11-30');
   assert.strictEqual(A.dateDuJour.jourSemaine, 'Dimanche');
-  assert.deepStrictEqual(V.plage('semaine', '2026-11-29'), { debut: '2026-11-30', fin: '2026-12-05', titre: 'Cette semaine' });
+  assert.deepStrictEqual(V.plage('semaine', '2026-11-29'), { debut: '2026-11-30', fin: '2026-12-06', titre: 'Cette semaine' });
   assert.strictEqual(V.plage('semaine-derniere', '2026-11-29').debut, '2026-11-23');
 });
 
@@ -198,4 +198,25 @@ test("agenda : autant d'astérisques que de consultations « En sus » non régl
   const etiquette = V.agenda(db, '2026-11-23', '2026-11-26').jours.find(j => j.date === '2026-11-26').etiquettes['09:00'][0];
   assert.strictEqual(etiquette.etoiles, 2); // deux consultations « En sus » non réglées
   assert.strictEqual(V.consultationsDuJour(db, '2026-11-26').lignes[0].etoiles, undefined);
+});
+
+test("comptabilité : colonne Lieu = lieu réel de la consultation, sans doublon (présence non cochée)", () => {
+  const db = Dm.nouvelleBase();
+  const a = Dm.creerPatient(db, pat('MARTIN', 'Claire')).id;
+  const r1 = Dm.ajouterRdv(db, { patientId: a, date: '2026-11-23', heure: '09:00', lieu: 'cabinet' }).rdv.id;
+  const r2 = Dm.ajouterRdv(db, { patientId: a, date: '2026-11-24', heure: '09:00', lieu: 'cabinet' }).rdv.id;
+  Dm.appliquerStatut(db, r1, 'paiement', 'sus'); Dm.appliquerStatut(db, r2, 'paiement', 'sus'); // présence non cochée
+  const l = V.compta(db, 'semaine', '2026-11-25').attente.lignes[0];
+  assert.strictEqual(l.lieux, 'Au cabinet');
+});
+
+test("un règlement saisi un dimanche compte dans la semaine (Comptabilité et Rétrospective)", () => {
+  const db = Dm.nouvelleBase();
+  const a = Dm.creerPatient(db, pat('MARTIN', 'Claire')).id;
+  const r1 = Dm.ajouterRdv(db, { patientId: a, date: '2026-12-01', heure: '09:00', lieu: 'cabinet' }).rdv.id;
+  Dm.appliquerStatut(db, r1, 'presence', 'cabinet'); Dm.appliquerStatut(db, r1, 'paiement', 'sus');
+  Dm.enregistrerReglement(db, a, 60, '2026-12-06'); // dimanche
+  assert.strictEqual(V.compta(db, 'semaine-derniere', '2026-12-06').regles.total, 60);
+  assert.strictEqual(V.compta(db, 'semaine', '2026-12-05').regles.total, 60);
+  assert.ok(V.retrospective(db, '2026-11-30', '2026-12-06').sousTitre.includes('passée'));
 });

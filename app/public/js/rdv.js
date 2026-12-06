@@ -5,7 +5,7 @@ import { fenetre, toast } from './ui.js';
 import { ouvrirFiche } from './fiche.js';
 
 const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
-export function nomJour(dateIso) {
+function nomJour(dateIso) {
   const [y, m, d] = dateIso.split('-').map(Number);
   return JOURS[(new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7];
 }

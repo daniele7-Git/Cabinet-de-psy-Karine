@@ -25,7 +25,7 @@ function iconeCaducee() {
 function jourDeTravail(iso) { const [y, m, d] = iso.split('-').map(Number); return (new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 0) ? new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10) : iso; }
 
 // Le texte du SMS est celui des Réglages (« Message SMS »).
-export async function ouvrirSms(patient) {
+async function ouvrirSms(patient) {
   const numero = numeroInternational(patient.telephone);
   if (!numero) { toast('Numéro de téléphone manquant ou invalide : le SMS ne peut pas être préparé.', true); return; }
   let TEXTE_SMS;

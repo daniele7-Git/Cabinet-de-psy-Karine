@@ -137,12 +137,12 @@ function accueil(db, ref) {
 
 // ---------- Périodes (Comptabilité) ----------
 function plage(cle, ref) {
-  if (cle === 'semaine-derniere') { const l = D.ajouterJours(D.lundiDeTravail(ref), -7); return { debut: l, fin: D.ajouterJours(l, 5), titre: 'Semaine dernière' }; }
+  if (cle === 'semaine-derniere') { const l = D.ajouterJours(D.lundiDeTravail(ref), -7); return { debut: l, fin: D.ajouterJours(l, 6), titre: 'Semaine dernière' }; } // du lundi au dimanche : un règlement saisi le dimanche est compté
   if (cle === 'mois') { const { y, m } = D.parse(ref); return { debut: D.vers(y, m, 1), fin: D.vers(y, m, new Date(Date.UTC(y, m, 0)).getUTCDate()), titre: 'Mois en cours' }; }
   const mm = /^(\d{4})-(\d{2})$/.exec(cle || '');
   if (mm) { const y = Number(mm[1]), m = Number(mm[2]); if (m >= 1 && m <= 12) return { debut: D.vers(y, m, 1), fin: D.vers(y, m, new Date(Date.UTC(y, m, 0)).getUTCDate()), titre: `${D.majuscule(D.MOIS[m - 1])} ${y}` }; }
   const l = D.lundiDeTravail(ref);
-  return { debut: l, fin: D.ajouterJours(l, 5), titre: 'Cette semaine' };
+  return { debut: l, fin: D.ajouterJours(l, 6), titre: 'Cette semaine' };
 }
 function optionsPeriodes(ref, nbMois = 12) {
   const opts = [{ cle: 'semaine', libelle: 'Cette semaine' }, { cle: 'semaine-derniere', libelle: 'Semaine dernière' }, { cle: 'mois', libelle: 'Mois en cours' }];
@@ -160,24 +160,24 @@ function compta(db, cle, ref) {
     const du = M.dueDuRdv(db, r);
     if (du <= 0 || r.date > p.fin) continue;
     const e = attente.get(r.patientId) || { patientId: r.patientId, dates: [], lieux: new Set(), montant: 0, solde: 0 };
-    e.dates.push(r.date); e.lieux.add(r.presence); e.montant = M.arrondi2(e.montant + r.tarif); e.solde = M.arrondi2(e.solde + du);
+    e.dates.push(r.date); e.lieux.add(lieuEffectif(db, r)); e.montant = M.arrondi2(e.montant + r.tarif); e.solde = M.arrondi2(e.solde + du);
     attente.set(r.patientId, e);
   }
   const lignesAttente = [...attente.values()].map(e => {
     const pt = patientDe(db, e.patientId);
-    return { patientId: e.patientId, nom: pt.nom, prenom: pt.prenom, dates: e.dates.sort().map(D.jourMois), lieux: [...e.lieux].map(libelleLieu).join(' / '), montant: e.montant, solde: e.solde };
+    return { patientId: e.patientId, nom: pt.nom, prenom: pt.prenom, dates: e.dates.sort().map(D.jourMois), lieux: [...new Set([...e.lieux].map(libelleLieu))].join(' / '), montant: e.montant, solde: e.solde };
   }).sort((a, b) => collateur.compare(a.nom, b.nom) || collateur.compare(a.prenom, b.prenom));
   const regles = new Map();
   for (const x of db.paiements) {
     if (x.date < p.debut || x.date > p.fin) continue;
     const r = M.trouverRdv(db, x.rdvId);
     const e = regles.get(x.patientId) || { patientId: x.patientId, seances: new Map(), lieux: new Set(), montant: 0 };
-    e.seances.set(r.id, r.date); e.lieux.add(r.presence); e.montant = M.arrondi2(e.montant + x.montant);
+    e.seances.set(r.id, r.date); e.lieux.add(lieuEffectif(db, r)); e.montant = M.arrondi2(e.montant + x.montant);
     regles.set(x.patientId, e);
   }
   const lignesRegles = [...regles.values()].map(e => {
     const pt = patientDe(db, e.patientId);
-    return { patientId: e.patientId, nom: pt.nom, prenom: pt.prenom, dates: [...e.seances.values()].sort().map(D.jourMois), lieux: [...e.lieux].map(libelleLieu).join(' / '), montant: e.montant };
+    return { patientId: e.patientId, nom: pt.nom, prenom: pt.prenom, dates: [...e.seances.values()].sort().map(D.jourMois), lieux: [...new Set([...e.lieux].map(libelleLieu))].join(' / '), montant: e.montant };
   }).sort((a, b) => collateur.compare(a.nom, b.nom) || collateur.compare(a.prenom, b.prenom));
   return {
     periode: p, options: optionsPeriodes(ref), cle: cle || 'semaine',
@@ -191,8 +191,8 @@ function retrospective(db, lundi, aujourdhui) {
   const samedi = D.ajouterJours(lundi, 5);
   const jours = D.joursDeSemaine(lundi);
   const semaine = rdvsEntre(db, lundi, samedi);
-  const percu = M.arrondi2(db.paiements.filter(x => x.date >= lundi && x.date <= samedi).reduce((s, x) => s + x.montant, 0));
-  const rdvsPayes = new Set(db.paiements.filter(x => x.date >= lundi && x.date <= samedi).map(x => x.rdvId));
+  const percu = M.arrondi2(db.paiements.filter(x => x.date >= lundi && x.date <= D.ajouterJours(lundi, 6)).reduce((s, x) => s + x.montant, 0));
+  const rdvsPayes = new Set(db.paiements.filter(x => x.date >= lundi && x.date <= D.ajouterJours(lundi, 6)).map(x => x.rdvId));
   const traitees = semaine.filter(r => r.presence);
   const honorees = traitees.filter(M.honoree);
   const annulees = traitees.filter(r => r.presence === 'indisponible');
@@ -219,7 +219,7 @@ function retrospective(db, lundi, aujourdhui) {
   }
   return {
     lundi, titre: 'Rétrospective hebdomadaire',
-    sousTitre: `Synthèse de la semaine ${!aujourdhui || D.lundiDe(aujourdhui) === lundi ? "en cours" : (lundi < D.lundiDe(aujourdhui) ? "passée" : "à venir")} · du ${D.dateLongue(lundi)} au ${D.dateLongue(samedi)}`,
+    sousTitre: `Synthèse de la semaine ${!aujourdhui || D.lundiDeTravail(aujourdhui) === lundi ? "en cours" : (lundi < D.lundiDeTravail(aujourdhui) ? "passée" : "à venir")} · du ${D.dateLongue(lundi)} au ${D.dateLongue(samedi)}`,
     taux,
     cartes: {
       percu: { valeur: percu, pourcentage: pct(percu, percu + enSus) },

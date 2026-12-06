@@ -6,7 +6,7 @@ import { fenetre, imprimer, toast } from './ui.js';
 function dateOrdonnance(iso) { return `${iso.slice(8, 10)} / ${iso.slice(5, 7)} / ${iso.slice(0, 4)}`; }
 
 // Construit la page. `lignes` = textes des traitements cochés, dans l'ordre de leur numéro, sans chiffre devant.
-export function construireOrdonnance({ date, nom, prenom, lignes }) {
+function construireOrdonnance({ date, nom, prenom, lignes }) {
   return h('div', { class: 'ordonnance' },
     h('img', { class: 'o-entete', src: '/assets/ordo-entete.png', alt: 'En-tête du Dr Patrick LAMBOULEY' }),
     h('div', { class: 'o-date' }, h('div', { class: 'jour', texte: dateOrdonnance(date) }), h('div', {}, ' '), h('div', {}, ' '), h('div', {}, h('strong', { texte: nom }), ' ' + prenom)),
@@ -24,15 +24,15 @@ export async function ouvrirOrdonnance(patientId, { selection } = {}) {
 
   // Une ligne de l'ordonnance : une case à cocher + son texte. Si le texte est vide dans la fiche santé,
   // un encart « Écrire ici… » permet de l'écrire directement ; dès qu'on écrit, la case se coche.
-  function element(titre, texteFiche, cocheeAuDepart, ecriture = true) {
+  function element(titre, texteFiche, cocheeAuDepart) {
     const valeurFiche = (texteFiche || '').trim();
-    const saisie = valeurFiche || !ecriture ? null : h('textarea', { class: 'entree', rows: 1, placeholder: 'Écrire ici…', 'aria-label': `${titre} : texte pour cette ordonnance`, style: { height: '34px', minHeight: '34px', padding: '6px 10px', resize: 'vertical' } });
+    const saisie = valeurFiche ? null : h('textarea', { class: 'entree', rows: 1, placeholder: 'Écrire ici…', 'aria-label': `${titre} : texte pour cette ordonnance`, style: { height: '34px', minHeight: '34px', padding: '6px 10px', resize: 'vertical' } });
     const caseACocher = h('input', { type: 'checkbox', checked: Boolean(valeurFiche) && cocheeAuDepart, disabled: !valeurFiche, on: { change: maj } });
     if (saisie) saisie.addEventListener('input', () => { const plein = saisie.value.trim() !== ''; caseACocher.disabled = !plein; caseACocher.checked = plein; maj(); });
     const texte = () => valeurFiche || (saisie ? saisie.value.trim() : '');
     const bloc = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
       h('label', { class: 'cb' }, caseACocher,
-        h('span', { class: 'cb-texte' }, h('span', { class: 'cb-titre', texte: titre }), valeurFiche || !ecriture ? h('span', { class: 'cb-nom', texte: valeurFiche || '(vide)' }) : null)),
+        h('span', { class: 'cb-texte' }, h('span', { class: 'cb-titre', texte: titre }), valeurFiche ? h('span', { class: 'cb-nom', texte: valeurFiche }) : null)),
       saisie);
     return { bloc, texte, cochee: () => caseACocher.checked && texte() !== '', ecritIci: () => (saisie ? saisie.value.trim() : '') };
   }
