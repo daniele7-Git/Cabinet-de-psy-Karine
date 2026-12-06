@@ -24,21 +24,21 @@ export async function ouvrirOrdonnance(patientId, { selection } = {}) {
 
   // Une ligne de l'ordonnance : une case à cocher + son texte. Si le texte est vide dans la fiche santé,
   // un encart « Écrire ici… » permet de l'écrire directement ; dès qu'on écrit, la case se coche.
-  function element(titre, texteFiche, cocheeAuDepart) {
+  function element(titre, texteFiche, cocheeAuDepart, ecriture = true) {
     const valeurFiche = (texteFiche || '').trim();
-    const saisie = valeurFiche ? null : h('textarea', { class: 'entree', rows: 1, placeholder: 'Écrire ici…', 'aria-label': `${titre} : texte pour cette ordonnance`, style: { height: '34px', minHeight: '34px', padding: '6px 10px', resize: 'vertical' } });
+    const saisie = valeurFiche || !ecriture ? null : h('textarea', { class: 'entree', rows: 1, placeholder: 'Écrire ici…', 'aria-label': `${titre} : texte pour cette ordonnance`, style: { height: '34px', minHeight: '34px', padding: '6px 10px', resize: 'vertical' } });
     const caseACocher = h('input', { type: 'checkbox', checked: Boolean(valeurFiche) && cocheeAuDepart, disabled: !valeurFiche, on: { change: maj } });
     if (saisie) saisie.addEventListener('input', () => { const plein = saisie.value.trim() !== ''; caseACocher.disabled = !plein; caseACocher.checked = plein; maj(); });
     const texte = () => valeurFiche || (saisie ? saisie.value.trim() : '');
     const bloc = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
       h('label', { class: 'cb' }, caseACocher,
-        h('span', { class: 'cb-texte' }, h('span', { class: 'cb-titre', texte: titre }), valeurFiche ? h('span', { class: 'cb-nom', texte: valeurFiche }) : null)),
+        h('span', { class: 'cb-texte' }, h('span', { class: 'cb-titre', texte: titre }), valeurFiche || !ecriture ? h('span', { class: 'cb-nom', texte: valeurFiche || '(vide)' }) : null)),
       saisie);
     return { bloc, texte, cochee: () => caseACocher.checked && texte() !== '', ecritIci: () => (saisie ? saisie.value.trim() : '') };
   }
   const textes = p.traitements || [];
   const coches = new Set(selection || [0, 1, 2, 3]);
-  const traitements = [0, 1, 2, 3].map(i => element(`Traitement n°${i + 1}`, textes[i], coches.has(i)));
+  const traitements = [0, 1, 2, 3].map(i => element(`Traitement n°${i + 1}`, textes[i], coches.has(i), false)); // pas d'encart « Écrire ici… » sous les traitements (Danny, 06/12/2026)
   const autres1 = element('Autres', p.notes, true);   // 1re case « Autres » de la fiche
   const autres2 = element('Autres', p.autres, true);  // 2e case « Autres » de la fiche
   const elements = [...traitements, autres1, autres2];
@@ -75,7 +75,7 @@ export async function ouvrirOrdonnance(patientId, { selection } = {}) {
     onFermer: () => { enregistrerAutres(); },
     corps: h('div', { class: 'ordonnance-zone' }, apercu,
       h('div', { class: 'ordonnance-cote' },
-        h('p', { class: 'info-semaine', texte: 'Cochez les lignes à imprimer ; une case vide peut être écrite ici. Ce qui est écrit ici est aussi enregistré dans la fiche santé. La signature se fait à la main.' }),
+        h('p', { class: 'info-semaine', texte: 'Cochez les lignes à imprimer. Les « Autres » vides peuvent être écrits ici ; ils sont aussi enregistrés dans la fiche santé. La signature se fait à la main.' }),
         h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } }, elements.map(e => e.bloc)),
         actions))
   });
