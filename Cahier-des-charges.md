@@ -935,3 +935,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Fiche santé : « Imprimer Ordonnance » remplacé par un champ « Autres » (Danny, 06/12/2026)** : dans Suivi thérapeutique, le bouton est supprimé et remplacé par une case à remplir titrée « Autres » (texte libre, enregistré avec la fiche). La fiche compte donc deux cases « Autres ». L'ordonnance s'ouvre toujours depuis Consultations du jour (icône Prescription).
 
 - **Ordonnance : 2e « Autres » de la fiche (Danny, 06/12/2026)** : la nouvelle case « Autres » de la fiche santé apparaît aussi dans la fenêtre de l'ordonnance, sous la première ; cochée d'office si elle est remplie (grisée si vide), elle s'imprime à la suite des traitements, précédée d'un rond noir.
+
+- **Ordonnance : boutons qui cachaient la 2e « Autres » (Danny, 06/12/2026)** : les boutons « Imprimer / PDF » et « Fermer » étaient fixés au milieu de la colonne et recouvraient la 2e case « Autres » (et pouvaient gêner le clic sur les cases voisines). Ils sont maintenant placés sous les cases : Traitements 1 à 4, « Autres », puis la 2e « Autres », puis les boutons.

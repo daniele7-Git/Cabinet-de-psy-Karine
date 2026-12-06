@@ -918,3 +918,6 @@ table.consult th:nth-child(3), table.consult td:nth-child(3) { width: 140px; }
 
 /* Ordonnance : images sans fond (transparent) ; aucune teinte ne reste à l'impression (Danny, 03/12/2026) */
 .ordonnance .o-entete, .ordonnance .o-rpps, .ordonnance .o-am { background: transparent; mix-blend-mode: multiply; }
+
+/* Ordonnance : les boutons « Imprimer / PDF » et « Fermer » se placent sous les cases (ils ne recouvrent plus la 2e « Autres ») (Danny, 06/12/2026) */
+.ordonnance-actions { position: static; transform: none; margin-top: 18px; }
