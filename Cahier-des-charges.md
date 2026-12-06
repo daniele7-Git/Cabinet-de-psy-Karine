@@ -933,3 +933,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Ordonnance : plus de fond crème à l'impression (Danny, 03/12/2026)** : le fond clair des images de l'en-tête et des blocs « N° RPPS » / « N° AM » est rendu transparent ; seuls les textes, codes-barres et cadres bleus s'impriment.
 
 - **Fiche santé : « Imprimer Ordonnance » remplacé par un champ « Autres » (Danny, 06/12/2026)** : dans Suivi thérapeutique, le bouton est supprimé et remplacé par une case à remplir titrée « Autres » (texte libre, enregistré avec la fiche). La fiche compte donc deux cases « Autres ». L'ordonnance s'ouvre toujours depuis Consultations du jour (icône Prescription).
+
+- **Ordonnance : 2e « Autres » de la fiche (Danny, 06/12/2026)** : la nouvelle case « Autres » de la fiche santé apparaît aussi dans la fenêtre de l'ordonnance, sous la première ; cochée d'office si elle est remplie (grisée si vide), elle s'imprime à la suite des traitements, précédée d'un rond noir.

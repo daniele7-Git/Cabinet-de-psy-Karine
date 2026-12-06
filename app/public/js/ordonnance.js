@@ -38,9 +38,15 @@ export async function ouvrirOrdonnance(patientId, { selection } = {}) {
     h('label', { class: 'cb' }, caseAutres,
       h('span', { class: 'cb-texte' }, h('span', { class: 'cb-titre', texte: 'Autres' }), autresFiche ? h('span', { class: 'cb-nom', texte: autresFiche }) : null)),
     saisieAutres);
+  // 2e « Autres » de la fiche (case à la place de l'ancien bouton « Imprimer Ordonnance »).
+  const autres2 = (p.autres || '').trim();
+  const caseAutres2 = h('input', { type: 'checkbox', checked: Boolean(autres2), disabled: !autres2, on: { change: maj } });
+  const blocAutres2 = h('label', { class: 'cb' }, caseAutres2,
+    h('span', { class: 'cb-texte' }, h('span', { class: 'cb-titre', texte: 'Autres' }), h('span', { class: 'cb-nom', texte: autres2 || '(vide)' })));
   function lignes() {
     const l = textes.map((t, i) => (cases[i].querySelector('input').checked && t.trim() ? t.trim() : null)).filter(Boolean);
     if (caseAutres.checked && textAutres()) l.push(textAutres());
+    if (caseAutres2.checked && autres2) l.push(autres2);
     return l;
   }
   function page() { return construireOrdonnance({ date: etat.reference, nom: p.nom, prenom: p.prenom, lignes: lignes() }); }
@@ -56,7 +62,7 @@ export async function ouvrirOrdonnance(patientId, { selection } = {}) {
     corps: h('div', { class: 'ordonnance-zone' }, apercu,
       h('div', { class: 'ordonnance-cote' },
         h('p', { class: 'info-semaine', texte: 'Cochez les traitements et « Autres » à imprimer. Ils sont écrits dans l\'ordre, précédés d\'un rond noir. La signature se fait à la main.' }),
-        h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } }, cases, blocAutres),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } }, cases, blocAutres, blocAutres2),
         actions))
   });
 }
