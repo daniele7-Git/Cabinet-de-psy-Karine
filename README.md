@@ -2,7 +2,7 @@
 
 Site web **local** : il tourne sur l'ordinateur du cabinet, s'ouvre dans le navigateur à l'adresse `http://127.0.0.1:4317`, et **aucune donnée ne quitte l'ordinateur**.
 
-Le cahier des charges complet est dans [Cahier-des-charges.md](Cahier-des-charges.md). Le dossier `prototype/` est l'ancienne maquette, gardée seulement comme référence.
+Le cahier des charges complet est dans [Cahier-des-charges.md](Cahier-des-charges.md).
 
 ## Ce qu'il faut sur l'ordinateur
 

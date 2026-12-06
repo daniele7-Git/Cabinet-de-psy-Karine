@@ -1,8 +1,0 @@
-{
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "codex-guardian",
-  "version": "1.0.4",
-  "description": "Audits, corrects, rewrites affected code when necessary, implements Codex tasks end-to-end, and verifies results.",
-  "author": { "name": "Patrick Lambouley" },
-  "extensions": { "com.openai": { "interface": { "displayName": "CODEX GUARDIAN", "shortDescription": "Fiabilité et vérification", "longDescription": "Cadre de fiabilité pour réaliser les demandes de bout en bout et vérifier les résultats.", "developerName": "Patrick Lambouley", "category": "Productivity", "capabilities": ["Interactive"], "defaultPrompt": "Termine la demande initiale, vérifie le résultat et corrige les erreurs nécessaires avant de répondre." }, "brandColor": "#14213D" } }
-}
