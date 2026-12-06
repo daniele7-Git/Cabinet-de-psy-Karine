@@ -36,9 +36,27 @@ export async function ouvrirOrdonnance(patientId, { selection } = {}) {
       saisie);
     return { bloc, texte, cochee: () => caseACocher.checked && texte() !== '', ecritIci: () => (saisie ? saisie.value.trim() : '') };
   }
+  // Traitement n°1 à 4 : une case à remplir, pré-remplie avec le nom du traitement de la fiche, que le docteur peut modifier ici.
+  function traitementModifiable(titre, texteFiche, cocheeAuDepart) {
+    const valeurFiche = (texteFiche || '').trim();
+    const champ = h('input', { class: 'entree', type: 'text', value: valeurFiche, placeholder: 'Nom du traitement', maxlength: 300, 'aria-label': `${titre} : nom du traitement`, style: { height: '32px', padding: '4px 10px' } });
+    const caseACocher = h('input', { type: 'checkbox', checked: Boolean(valeurFiche) && cocheeAuDepart, disabled: !valeurFiche, on: { change: maj } });
+    let avant = valeurFiche;
+    champ.addEventListener('input', () => {
+      const v = champ.value.trim();
+      caseACocher.disabled = !v;
+      if (!v) caseACocher.checked = false; else if (!avant) caseACocher.checked = true; // un traitement écrit dans une case vide se coche
+      avant = v; maj();
+    });
+    const texte = () => champ.value.trim();
+    const bloc = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
+      h('label', { class: 'cb' }, caseACocher, h('span', { class: 'cb-texte' }, h('span', { class: 'cb-titre', texte: titre }))),
+      champ);
+    return { bloc, texte, cochee: () => caseACocher.checked && texte() !== '', modifie: () => texte() !== valeurFiche };
+  }
   const textes = p.traitements || [];
   const coches = new Set(selection || [0, 1, 2, 3]);
-  const traitements = [0, 1, 2, 3].map(i => element(`Traitement n°${i + 1}`, textes[i], coches.has(i), false)); // pas d'encart « Écrire ici… » sous les traitements (Danny, 06/12/2026)
+  const traitements = [0, 1, 2, 3].map(i => traitementModifiable(`Traitement n°${i + 1}`, textes[i], coches.has(i)));
   const autres1 = element('Autres', p.notes, true);   // 1re case « Autres » de la fiche
   const autres2 = element('Autres', p.autres, true);  // 2e case « Autres » de la fiche
   const elements = [...traitements, autres1, autres2];
@@ -48,16 +66,18 @@ export async function ouvrirOrdonnance(patientId, { selection } = {}) {
   function maj() { apercu.replaceChildren(page()); }
   maj();
 
-  // Tout ce qui est écrit ici (traitements et « Autres ») est aussi enregistré dans la fiche santé (à l'impression ou à la fermeture),
-  // seulement dans les cases encore vides de la fiche : un texte déjà présent n'est jamais écrasé.
+  // Enregistré dans la fiche santé (à l'impression ou à la fermeture) :
+  //  - les traitements modifiés ici remplacent ceux de la fiche (le docteur les a changés volontairement) ;
+  //  - les « Autres » écrits ici remplissent seulement les cases encore vides de la fiche.
   let enregistre = false;
   async function enregistrerAutres() {
-    const ecrits = traitements.map(t => t.ecritIci()), n1 = autres1.ecritIci(), n2 = autres2.ecritIci();
-    if (enregistre || (!n1 && !n2 && !ecrits.some(Boolean))) return;
+    const n1 = autres1.ecritIci(), n2 = autres2.ecritIci();
+    const changes = traitements.map(t => t.modifie());
+    if (enregistre || (!n1 && !n2 && !changes.some(Boolean))) return;
     try {
-      const { patient } = await get('/api/patients/' + patientId); // fiche à jour, pour ne rien écraser
+      const { patient } = await get('/api/patients/' + patientId); // fiche à jour
       const donnees = { ...patient, traitements: [0, 1, 2, 3].map(i => (patient.traitements || [])[i] || '') };
-      ecrits.forEach((t, i) => { if (t && !donnees.traitements[i].trim()) donnees.traitements[i] = t; });
+      traitements.forEach((t, i) => { if (changes[i]) donnees.traitements[i] = t.texte(); });
       if (n1 && !(patient.notes || '').trim()) donnees.notes = n1;
       if (n2 && !(patient.autres || '').trim()) donnees.autres = n2;
       await put("/api/patients/" + patientId, donnees);
@@ -75,7 +95,7 @@ export async function ouvrirOrdonnance(patientId, { selection } = {}) {
     onFermer: () => { enregistrerAutres(); },
     corps: h('div', { class: 'ordonnance-zone' }, apercu,
       h('div', { class: 'ordonnance-cote' },
-        h('p', { class: 'info-semaine', texte: 'Cochez les lignes à imprimer. Les « Autres » vides peuvent être écrits ici ; ils sont aussi enregistrés dans la fiche santé. La signature se fait à la main.' }),
+        h('p', { class: 'info-semaine', texte: 'Cochez les lignes à imprimer. Les traitements peuvent être modifiés ici et les « Autres » vides écrits ici : tout est aussi enregistré dans la fiche santé. La signature se fait à la main.' }),
         h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } }, elements.map(e => e.bloc)),
         actions))
   });
