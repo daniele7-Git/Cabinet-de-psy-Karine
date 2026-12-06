@@ -48,20 +48,22 @@ export async function ouvrirOrdonnance(patientId, { selection } = {}) {
   function maj() { apercu.replaceChildren(page()); }
   maj();
 
-  // Les « Autres » écrits ici sont aussi enregistrés dans la fiche santé (à l'impression ou à la fermeture).
+  // Tout ce qui est écrit ici (traitements et « Autres ») est aussi enregistré dans la fiche santé (à l'impression ou à la fermeture),
+  // seulement dans les cases encore vides de la fiche : un texte déjà présent n'est jamais écrasé.
   let enregistre = false;
   async function enregistrerAutres() {
-    const n1 = autres1.ecritIci(), n2 = autres2.ecritIci();
-    if (enregistre || (!n1 && !n2)) return;
+    const ecrits = traitements.map(t => t.ecritIci()), n1 = autres1.ecritIci(), n2 = autres2.ecritIci();
+    if (enregistre || (!n1 && !n2 && !ecrits.some(Boolean))) return;
     try {
       const { patient } = await get('/api/patients/' + patientId); // fiche à jour, pour ne rien écraser
-      const donnees = { ...patient };
+      const donnees = { ...patient, traitements: [0, 1, 2, 3].map(i => (patient.traitements || [])[i] || '') };
+      ecrits.forEach((t, i) => { if (t && !donnees.traitements[i].trim()) donnees.traitements[i] = t; });
       if (n1 && !(patient.notes || '').trim()) donnees.notes = n1;
       if (n2 && !(patient.autres || '').trim()) donnees.autres = n2;
       await put("/api/patients/" + patientId, donnees);
       enregistre = true;
-      toast('« Autres » enregistré dans la fiche santé');
-    } catch (e) { toast('« Autres » non enregistré dans la fiche : ' + e.message, true); }
+      toast('Enregistré dans la fiche santé');
+    } catch (e) { toast('Non enregistré dans la fiche santé : ' + e.message, true); }
   }
 
   let f = null;
@@ -73,7 +75,7 @@ export async function ouvrirOrdonnance(patientId, { selection } = {}) {
     onFermer: () => { enregistrerAutres(); },
     corps: h('div', { class: 'ordonnance-zone' }, apercu,
       h('div', { class: 'ordonnance-cote' },
-        h('p', { class: 'info-semaine', texte: 'Cochez les lignes à imprimer ; une case vide peut être écrite ici. Les « Autres » écrits ici sont aussi enregistrés dans la fiche santé. La signature se fait à la main.' }),
+        h('p', { class: 'info-semaine', texte: 'Cochez les lignes à imprimer ; une case vide peut être écrite ici. Ce qui est écrit ici est aussi enregistré dans la fiche santé. La signature se fait à la main.' }),
         h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } }, elements.map(e => e.bloc)),
         actions))
   });
