@@ -7,6 +7,7 @@ Le cahier des charges complet est dans [Cahier-des-charges.md](Cahier-des-charge
 ## Ce qu'il faut sur l'ordinateur
 
 - **Node.js** (version 20 ou plus récente) : https://nodejs.org . Rien d'autre à installer.
+  - Sur le **Mac du docteur (macOS Monterey)**, prendre la version **22 LTS** : la 24 ne fonctionne plus sur Monterey. Guide pas à pas : **Installation-Mac.md**.
 
 ## Lancer le site
 
@@ -33,11 +34,11 @@ Quand le site a été mis à jour pendant qu'il tourne, une fenêtre « Mise à 
 
 - **Données** (chiffrées) : `%LOCALAPPDATA%\CabinetPsy` sous Windows, `~/Library/Application Support/CabinetPsy` sur Mac.
 - **Sauvegardes** (chiffrées, toutes les 30 minutes) : dossier `Documents\Cabinet-Sauvegardes`. On garde tout pendant 7 jours, puis une sauvegarde par jour pendant 2 ans.
-- Le bouton « Sauvegarder maintenant » se trouve dans **Réglages**.
+- Le dossier des sauvegardes se choisit dans **Paramètres**.
 
 ## Passer de Windows au Mac
 
-1. Sur le premier ordinateur : **Réglages → Exporter mes données**. Choisissez un mot de passe d'export et notez-le.
+1. Sur le premier ordinateur : **Paramètres → Exporter mes données**. Choisissez un mot de passe d'export et notez-le.
 2. Copiez le fichier `.cabinet` obtenu sur l'autre ordinateur (clé USB, par exemple).
 3. Sur l'autre ordinateur, lancez le site : à la première ouverture, choisissez **Importer une sauvegarde**, puis créez l'identifiant et le mot de passe de cet ordinateur.
 
@@ -47,7 +48,7 @@ L'import ne remplace jamais des données déjà présentes.
 
 - Le site n'écoute que sur `127.0.0.1` : il est invisible depuis le réseau.
 - Données chiffrées (AES-256) ; la clé est protégée par le mot de passe et par la clé de secours.
-- Verrouillage automatique après **30 minutes** sans activité par défaut, réglable de 5 minutes à 1 heure dans **Réglages**.
+- Verrouillage automatique après **30 minutes** sans activité par défaut, réglable de 5 minutes à 1 heure dans **Paramètres**.
 - Cinq erreurs de mot de passe de suite : attente avant de réessayer.
 
 ## Pour les développeurs
