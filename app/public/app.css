@@ -922,3 +922,7 @@ table.consult th:nth-child(3), table.consult td:nth-child(3) { width: 140px; }
 /* Ordonnance : encarts « Écrire ici… » fins pour que tout tienne à l'écran (Danny, 06/12/2026) */
 .ordonnance-cote .cb { margin: 0; }
 .ordonnance-cote .info-semaine { margin-bottom: 8px; }
+
+/* Accueil : logo (illustration) du haut à droite agrandi, sans déplacer l'encart « Cette semaine » : l'image déborde vers le bas, derrière l'encart (Danny, 07/12/2026) */
+.accueil-bandeau img { height: 150px; right: 24px; z-index: 0; pointer-events: none; }
+.contenu-accueil { position: relative; z-index: 1; }
