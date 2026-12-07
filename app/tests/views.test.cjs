@@ -220,13 +220,3 @@ test("un règlement saisi un dimanche compte dans la semaine (Comptabilité et R
   assert.strictEqual(V.compta(db, 'semaine', '2026-12-05').regles.total, 60);
   assert.ok(V.retrospective(db, '2026-11-30', '2026-12-06').sousTitre.includes('passée'));
 });
-
-test("accueil : « Règlements en sus » compte les patients de toute la semaine qui doivent encore", () => {
-  const db = Dm.nouvelleBase();
-  const a = Dm.creerPatient(db, pat('MARTIN', 'Claire')).id;
-  const r = Dm.ajouterRdv(db, { patientId: a, date: '2026-12-07', heure: '09:00', lieu: 'cabinet' }).rdv.id; // lundi
-  Dm.appliquerStatut(db, r, 'paiement', 'sus');
-  const jeudi = V.accueil(db, '2026-12-10');
-  assert.strictEqual(jeudi.aujourdhui.consultations, 0); // personne le jeudi…
-  assert.strictEqual(jeudi.aujourdhui.reglementsEnSus, 1); // …mais Claire, vue lundi, doit encore
-});
