@@ -110,7 +110,8 @@ function accueil(db, ref) {
   const duJour = rdvsDuJour(db, ref);
   const dettes = [];
   const vus = new Set();
-  for (const r of duJour) {
+  // « Règlements en sus » : patients vus cette semaine (lundi → samedi) qui ont encore une somme due (Danny, 07/12/2026).
+  for (const r of semaine) {
     if (vus.has(r.patientId)) continue;
     const du = M.soldePatientEuros(db, r.patientId);
     if (du > 0) { vus.add(r.patientId); const p = patientDe(db, r.patientId); dettes.push({ patientId: p.id, nom: p.nom, prenom: p.prenom, du }); }
