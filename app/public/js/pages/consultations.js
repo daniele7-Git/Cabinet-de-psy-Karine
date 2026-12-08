@@ -45,6 +45,21 @@ async function ouvrirSms(patient) {
   });
 }
 
+// Rappel affiché quand on coche « Réglé » (Danny, 08/12/2026) ; « Ne plus afficher ce message » est mémorisé sur cet ordinateur.
+const CLE_RAPPEL_PERCU = 'cabinet.rappelPercu.masque';
+function rappelPercu() {
+  try { if (localStorage.getItem(CLE_RAPPEL_PERCU) === '1') return; } catch { /* stockage indisponible */ }
+  const caseMasquer = h('input', { type: 'checkbox', on: { change: (e) => { try { if (e.target.checked) localStorage.setItem(CLE_RAPPEL_PERCU, '1'); else localStorage.removeItem(CLE_RAPPEL_PERCU); } catch { /* stockage indisponible */ } } } });
+  fenetre({
+    croix: true, classe: 'rappel-percu',
+    titre: 'Somme perçue',
+    corps: [
+      h('p', { class: 'rappel-percu-texte', texte: 'Veuillez notifier la somme perçue dans la colonne « Perçu € ».' }),
+      h('label', { class: 'rappel-percu-masquer' }, caseMasquer, ' Ne plus afficher ce message')
+    ]
+  });
+}
+
 export async function rendre(ctx) {
   const ref = ctx.etat.reference;
   if (!jourAffiche) jourAffiche = jourDeTravail(ref);
@@ -59,6 +74,7 @@ export async function rendre(ctx) {
       await post('/api/statut', { rdvId: ligne.rdvId, champ: paiement ? 'paiement' : champ, valeur: nouveau });
       await ctx.rafraichir();
       if (champ === 'presence' && nouveau === 'indisponible') ouvrirSms(ligne);
+      if (champ === 'regle' && nouveau === 'regle') rappelPercu();
     } catch (e) { toast(e.message, true); ctx.rafraichir(); }
   }
   const rond = (ligne, champ, valeur, libelle, desactive) => h('input', {
