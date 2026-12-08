@@ -301,10 +301,25 @@ function soldePatientEuros(db, patientId) {
   return arrondi2(db.rdvs.filter(r => r.patientId === patientId).reduce((s, r) => s + dueDuRdv(db, r), 0));
 }
 // Solde exprimé en séances (euros ÷ tarif), 2 décimales ; 0 si rien n'est dû.
-function soldeEnSeances(db, patientId) {
+// Dette « En sus » exprimée en séances (sert aux tests et aux calculs internes ; ne fait plus le Solde affiché).
+function detteEnSusEnSeances(db, patientId) {
   const p = db.patients.find(x => x.id === patientId);
   if (!p || !p.tarif) return 0;
   return arrondi2(soldePatientEuros(db, patientId) / p.tarif);
+}
+// Solde affiché dans Consultations du jour (Danny, 08/12/2026) : il ne dépend que des sommes saisies dans « Perçu € ».
+// Chaque consultation où une somme est saisie compte (tarif − perçu) ÷ tarif séance(s) : 60 € pour 60 € → 0 ; 30 € → +0,5 ;
+// 0 € → +1 ; 120 € → −1 (rattrapage). Une case « Perçu € » vide ne change rien. Les cases « Réglé » / « En sus » n'interviennent plus.
+function soldeEnSeances(db, patientId) {
+  const p = db.patients.find(x => x.id === patientId);
+  if (!p) return 0;
+  let s = 0;
+  for (const r of db.rdvs) {
+    if (r.patientId !== patientId || r.annule || r.percu == null) continue;
+    const tarif = r.tarif || p.tarif;
+    if (tarif > 0) s += (tarif - r.percu) / tarif;
+  }
+  return arrondi2(s);
 }
 // Nombre de consultations « En sus » encore non réglées du patient (une astérisque par consultation dans l'Agenda).
 function consultationsSusNonReglees(db, patientId) {
@@ -348,6 +363,15 @@ function appliquerStatut(db, rdvId, champ, valeur) {
     r.arret = valeur;
     return r;
   }
+  // « Perçu € » : somme reçue pour cette consultation (vide = rien de saisi).
+  if (champ === 'percu') {
+    if (valeur === null || valeur === '') { r.percu = null; return r; }
+    const m = arrondi2(Number(String(valeur).replace(',', '.').replace(/\s|€/g, '')));
+    if (!Number.isFinite(m) || m < 0 || m > 10000) throw ERREUR('MONTANT', 'Somme perçue invalide');
+    r.percu = m;
+    if (!r.tarif) r.tarif = p.tarif;
+    return r;
+  }
   if (champ === 'paiement') {
     if (![null, 'regle', 'sus'].includes(valeur)) throw ERREUR('VALEUR', 'Statut de paiement inconnu');
     if (valeur === paiementAffiche(db, r)) return r;
@@ -384,6 +408,6 @@ module.exports = {
   CODES_JOURS, FREQUENCES, DUREE_SEANCE, nouvelleBase, arrondi2, codeJour, comparerPatients,
   cleSecuValide, telephoneNormalise, validerPatient, trouverPatient, creerPatient, modifierPatient, archiverPatient,
   trouverRdv, ajouterRdv, prolongerSeries, synchroniserJours, presenceParDefaut, serieAuto, annulerRdv, annulerSerie, deplacerRdv, visibleAgenda, lieuAffiche,
-  paiementsDuRdv, payeDuRdv, couvertDuRdv, dueDuRdv, paiementAffiche, paiementsAffiches, soldePatientEuros, soldeEnSeances, consultationsSusNonReglees, honoree,
+  paiementsDuRdv, payeDuRdv, couvertDuRdv, dueDuRdv, paiementAffiche, paiementsAffiches, soldePatientEuros, soldeEnSeances, detteEnSusEnSeances, consultationsSusNonReglees, honoree,
   appliquerStatut, enregistrerReglement, ERREUR
 };

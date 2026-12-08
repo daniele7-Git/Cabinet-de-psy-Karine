@@ -78,16 +78,24 @@ test('consultations du jour : cases, solde en séances et astérisques', () => {
   assert.strictEqual(J.boutonsJours.filter(b => b.actif).length, 1);
   const dupont = J.lignes.find(l => l.nom === 'DUPONT');
   assert.strictEqual(dupont.paiement, 'sus');
-  assert.strictEqual(dupont.solde, 1); // 50 € ÷ tarif 50 €
+  assert.strictEqual(dupont.solde, null); // « En sus » ne fait plus le solde : seul « Perçu € » compte
   assert.strictEqual(J.lignes.find(l => l.nom === 'MARTIN').solde, null);
   assert.deepStrictEqual(J.lignes.map(l => l.heure), ['09:00', '09:20']);
 });
-test('solde en séances : 30 € de solde avec un tarif de 60 € = 0,5', () => {
+test('solde en séances selon « Perçu € » : 30 € perçus pour un tarif de 60 € = 0,5 ; 120 € = rattrapage', () => {
   const { db, a } = scenario();
   const r6 = Dm.ajouterRdv(db, { patientId: a, date: '2026-11-26', heure: '10:00', lieu: 'cabinet' }).rdv.id;
-  Dm.appliquerStatut(db, r6, 'presence', 'cabinet'); Dm.appliquerStatut(db, r6, 'paiement', 'sus');
-  Dm.enregistrerReglement(db, a, 30, '2026-11-26');
+  Dm.appliquerStatut(db, r6, 'percu', '30');
   assert.strictEqual(V.consultationsDuJour(db, '2026-11-26').lignes[0].solde, 0.5);
+  assert.strictEqual(V.consultationsDuJour(db, '2026-11-26').lignes[0].percu, 30);
+  const r7 = Dm.ajouterRdv(db, { patientId: a, date: '2026-11-27', heure: '10:00', lieu: 'cabinet' }).rdv.id;
+  Dm.appliquerStatut(db, r7, 'percu', '90,00 €');
+  assert.strictEqual(V.consultationsDuJour(db, '2026-11-27').lignes[0].solde, null); // 0,5 + (60 − 90) / 60 = 0
+  Dm.appliquerStatut(db, r6, 'paiement', 'sus'); Dm.appliquerStatut(db, r6, 'paiement', 'regle');
+  assert.strictEqual(V.consultationsDuJour(db, '2026-11-27').lignes[0].solde, null); // Réglé / En sus ne changent pas le solde
+  Dm.appliquerStatut(db, r6, 'percu', null);
+  assert.strictEqual(V.consultationsDuJour(db, '2026-11-27').lignes[0].solde, -0.5); // case vidée : seule la 2e compte
+  assert.throws(() => Dm.appliquerStatut(db, r6, 'percu', '-5'), (e) => e.code === 'MONTANT');
 });
 test('accueil : tuiles de la semaine, saint du jour, vacances', () => {
   const { db } = scenario();

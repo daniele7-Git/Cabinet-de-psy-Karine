@@ -61,7 +61,8 @@ function consultationsDuJour(db, date) {
       presence: r.presence || M.presenceParDefaut(db, r, periodes(db)), paiement: M.paiementAffiche(db, r), regle: M.paiementsAffiches(db, r).regle, sus: M.paiementsAffiches(db, r).sus,
       lieuPrevu: M.lieuAffiche(db, r, periodes(db)),
       arret: r.arret || null, arretMax: D.ajouterMois(r.date, 2),
-      solde: seances > 0 ? seances : null,
+      percu: r.percu == null ? null : r.percu,
+      solde: seances !== 0 ? seances : null,
       telephone: p.tel
     };
   });
