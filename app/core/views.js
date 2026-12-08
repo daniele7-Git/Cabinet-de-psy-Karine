@@ -154,31 +154,34 @@ function optionsPeriodes(ref, nbMois = 12) {
 
 // ---------- Comptabilité ----------
 function libelleLieu(l) { return l === 'cabinet' ? 'Au cabinet' : 'En distanciel'; }
+// Comptabilité : dates (JJ/MM) et lieux avec l'indication « distanciel » pour l'affichage en italique (Danny, 08/12/2026).
+function detailSeances(liste) { return liste.slice().sort((a, b) => a.date.localeCompare(b.date)).map(s => ({ date: D.jourMois(s.date), distanciel: s.lieu === 'distanciel' })); }
+function listeLieux(lieux) { return [...new Set([...lieux].map(libelleLieu))].map(l => ({ libelle: l, distanciel: l === 'En distanciel' })); }
 function compta(db, cle, ref) {
   const p = plage(cle, ref);
   const attente = new Map();
   for (const r of db.rdvs) {
     const du = M.dueDuRdv(db, r);
     if (du <= 0 || r.date > p.fin) continue;
-    const e = attente.get(r.patientId) || { patientId: r.patientId, dates: [], lieux: new Set(), montant: 0, solde: 0 };
-    e.dates.push(r.date); e.lieux.add(lieuEffectif(db, r)); e.montant = M.arrondi2(e.montant + r.tarif); e.solde = M.arrondi2(e.solde + du);
+    const e = attente.get(r.patientId) || { patientId: r.patientId, dates: [], detail: [], lieux: new Set(), montant: 0, solde: 0 };
+    e.dates.push(r.date); e.detail.push({ date: r.date, lieu: lieuEffectif(db, r) }); e.lieux.add(lieuEffectif(db, r)); e.montant = M.arrondi2(e.montant + r.tarif); e.solde = M.arrondi2(e.solde + du);
     attente.set(r.patientId, e);
   }
   const lignesAttente = [...attente.values()].map(e => {
     const pt = patientDe(db, e.patientId);
-    return { patientId: e.patientId, nom: pt.nom, prenom: pt.prenom, dates: e.dates.sort().map(D.jourMois), lieux: [...new Set([...e.lieux].map(libelleLieu))].join(' / '), montant: e.montant, solde: e.solde };
+    return { patientId: e.patientId, nom: pt.nom, prenom: pt.prenom, dates: e.dates.sort().map(D.jourMois), seances: detailSeances(e.detail), lieux: [...new Set([...e.lieux].map(libelleLieu))].join(' / '), lieuxListe: listeLieux(e.lieux), montant: e.montant, solde: e.solde };
   }).sort((a, b) => collateur.compare(a.nom, b.nom) || collateur.compare(a.prenom, b.prenom));
   const regles = new Map();
   for (const x of db.paiements) {
     if (x.date < p.debut || x.date > p.fin) continue;
     const r = M.trouverRdv(db, x.rdvId);
     const e = regles.get(x.patientId) || { patientId: x.patientId, seances: new Map(), lieux: new Set(), montant: 0 };
-    e.seances.set(r.id, r.date); e.lieux.add(lieuEffectif(db, r)); e.montant = M.arrondi2(e.montant + x.montant);
+    e.seances.set(r.id, { date: r.date, lieu: lieuEffectif(db, r) }); e.lieux.add(lieuEffectif(db, r)); e.montant = M.arrondi2(e.montant + x.montant);
     regles.set(x.patientId, e);
   }
   const lignesRegles = [...regles.values()].map(e => {
     const pt = patientDe(db, e.patientId);
-    return { patientId: e.patientId, nom: pt.nom, prenom: pt.prenom, dates: [...e.seances.values()].sort().map(D.jourMois), lieux: [...new Set([...e.lieux].map(libelleLieu))].join(' / '), montant: e.montant };
+    return { patientId: e.patientId, nom: pt.nom, prenom: pt.prenom, dates: [...e.seances.values()].map(s => s.date).sort().map(D.jourMois), seances: detailSeances([...e.seances.values()]), lieux: [...new Set([...e.lieux].map(libelleLieu))].join(' / '), lieuxListe: listeLieux(e.lieux), montant: e.montant };
   }).sort((a, b) => collateur.compare(a.nom, b.nom) || collateur.compare(a.prenom, b.prenom));
   return {
     periode: p, options: optionsPeriodes(ref), cle: cle || 'semaine',

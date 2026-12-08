@@ -128,6 +128,10 @@ test('comptabilité : règlement en attente et consultations réglées', () => {
   assert.strictEqual(K.regles.lignes.length, 1);
   assert.deepStrictEqual(K.regles.lignes[0].dates, ['23/11', '24/11']);
   assert.strictEqual(K.regles.lignes[0].lieux, 'Au cabinet / En distanciel');
+  // Distanciel en italique : chaque date et chaque lieu savent s'ils sont « en distanciel ».
+  assert.deepStrictEqual(K.regles.lignes[0].seances, [{ date: '23/11', distanciel: false }, { date: '24/11', distanciel: true }]);
+  assert.deepStrictEqual(K.regles.lignes[0].lieuxListe, [{ libelle: 'Au cabinet', distanciel: false }, { libelle: 'En distanciel', distanciel: true }]);
+  assert.deepStrictEqual(K.attente.lignes[0].seances, [{ date: '23/11', distanciel: false }]);
   assert.ok(K.options.length >= 15);
 });
 test('comptabilité : les anciennes dettes restent visibles dans les semaines suivantes', () => {
