@@ -78,7 +78,7 @@ test('consultations du jour : cases, solde en séances et astérisques', () => {
   assert.strictEqual(J.boutonsJours.filter(b => b.actif).length, 1);
   const dupont = J.lignes.find(l => l.nom === 'DUPONT');
   assert.strictEqual(dupont.paiement, 'sus');
-  assert.strictEqual(dupont.solde, null); // « En sus » ne fait plus le solde : seul « Perçu € » compte
+  assert.strictEqual(dupont.solde, 1); // une séance « En sus » due = +1 au solde
   assert.strictEqual(J.lignes.find(l => l.nom === 'MARTIN').solde, null);
   assert.deepStrictEqual(J.lignes.map(l => l.heure), ['09:00', '09:20']);
 });
@@ -227,4 +227,17 @@ test("un règlement saisi un dimanche compte dans la semaine (Comptabilité et R
   assert.strictEqual(V.compta(db, 'semaine-derniere', '2026-12-06').regles.total, 60);
   assert.strictEqual(V.compta(db, 'semaine', '2026-12-05').regles.total, 60);
   assert.ok(V.retrospective(db, '2026-11-30', '2026-12-06').sousTitre.includes('passée'));
+});
+
+test("solde : les séances « En sus » dues comptent (+1 chacune) en plus des sommes « Perçu € »", () => {
+  const db = Dm.nouvelleBase();
+  const a = Dm.creerPatient(db, pat('MARTIN', 'Claire')).id; // tarif 60
+  const r = (d) => Dm.ajouterRdv(db, { patientId: a, date: d, heure: '09:00', lieu: 'cabinet' }).rdv.id;
+  const r1 = r('2026-11-23'), r2 = r('2026-11-24'), r3 = r('2026-11-25');
+  const solde = () => V.consultationsDuJour(db, '2026-11-25').lignes[0].solde;
+  Dm.appliquerStatut(db, r1, 'paiement', 'sus'); assert.strictEqual(solde(), 1);      // clic sur « En sus » : +1
+  Dm.appliquerStatut(db, r2, 'percu', '30'); assert.strictEqual(solde(), 1.5);       // 30 € sur 60 € : +0,5
+  Dm.enregistrerReglement(db, a, 30, '2026-11-25'); assert.strictEqual(solde(), 1);  // moitié de la séance en sus réglée en Comptabilité
+  Dm.appliquerStatut(db, r3, 'percu', '120'); assert.strictEqual(solde(), null);     // 120 € : rattrape une séance → 0
+  Dm.appliquerStatut(db, r1, 'percu', '60'); assert.strictEqual(solde(), -0.5);      // une somme saisie remplace le calcul « En sus » de la séance
 });

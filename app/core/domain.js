@@ -307,17 +307,20 @@ function detteEnSusEnSeances(db, patientId) {
   if (!p || !p.tarif) return 0;
   return arrondi2(soldePatientEuros(db, patientId) / p.tarif);
 }
-// Solde affiché dans Consultations du jour (Danny, 08/12/2026) : il ne dépend que des sommes saisies dans « Perçu € ».
-// Chaque consultation où une somme est saisie compte (tarif − perçu) ÷ tarif séance(s) : 60 € pour 60 € → 0 ; 30 € → +0,5 ;
-// 0 € → +1 ; 120 € → −1 (rattrapage). Une case « Perçu € » vide ne change rien. Les cases « Réglé » / « En sus » n'interviennent plus.
+// Solde affiché dans Consultations du jour, en séances avec 2 décimales (Danny, 08/12/2026) :
+//  - consultation avec une somme dans « Perçu € » : (tarif − perçu) ÷ tarif (60 € pour 60 € → 0 ; 30 € → +0,5 ; 0 € → +1 ; 120 € → −1) ;
+//  - sinon, consultation « En sus » encore due : + (somme due ÷ tarif), soit +1 dès que « En sus » est coché ;
+//  - « Réglé » n'agit pas sur le solde.
 function soldeEnSeances(db, patientId) {
   const p = db.patients.find(x => x.id === patientId);
   if (!p) return 0;
   let s = 0;
   for (const r of db.rdvs) {
-    if (r.patientId !== patientId || r.annule || r.percu == null) continue;
+    if (r.patientId !== patientId || r.annule) continue;
     const tarif = r.tarif || p.tarif;
-    if (tarif > 0) s += (tarif - r.percu) / tarif;
+    if (!(tarif > 0)) continue;
+    if (r.percu != null) s += (tarif - r.percu) / tarif;        // somme saisie dans « Perçu € »
+    else s += dueDuRdv(db, r) / tarif;                          // sinon : séance « En sus » encore due (+1, ou moins si réglée en partie en Comptabilité)
   }
   return arrondi2(s);
 }
