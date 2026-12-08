@@ -100,7 +100,7 @@ export async function rendre(ctx) {
     return h('tr', {},
       h('td', { class: 'nom-gras', texte: l.heure }),
       h('td', {}, h('span', { class: 'nom-gras', texte: l.nom })),
-      h('td', { texte: l.prenom }),
+      h('td', { texte: l.prenom, title: l.prenom }),
       h('td', { class: 'c' }, rond(l, 'presence', 'cabinet', 'Au cabinet', indispo)),
       h('td', { class: 'c' }, rond(l, 'presence', 'distanciel', 'En distanciel', indispo)),
       h('td', { class: 'c' }, rond(l, 'presence', 'indisponible', 'Indisponible → SMS', false)),

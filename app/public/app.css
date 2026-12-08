@@ -942,3 +942,8 @@ table.consult input.percu { width: 72px; height: 30px; padding: 0 6px; text-alig
   table.consult select.arret-date { width: 64px; }
   table.consult input.percu { width: 60px; }
 }
+
+/* Consultations du jour : colonne « Prénom » réduite, la colonne « Nom » prend la place ; autres colonnes inchangées (Danny, 08/12/2026) */
+@media (min-width: 1501px) {
+  table.consult th:nth-child(3), table.consult td:nth-child(3) { width: 90px !important; min-width: 90px; max-width: 90px; overflow: hidden; text-overflow: ellipsis; }
+}
