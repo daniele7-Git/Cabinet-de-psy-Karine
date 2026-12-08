@@ -320,7 +320,7 @@ function soldeEnSeances(db, patientId) {
     const tarif = r.tarif || p.tarif;
     if (!(tarif > 0)) continue;
     if (r.percu != null) s += (tarif - r.percu) / tarif;        // somme saisie dans « Perçu € »
-    else s += dueDuRdv(db, r) / tarif;                          // sinon : séance « En sus » encore due (+1, ou moins si réglée en partie en Comptabilité)
+    s += dueDuRdv(db, r) / tarif;                               // et, en plus, séance « En sus » encore due : +1 dès que la case est cochée (moins si réglée en partie en Comptabilité) (Danny, 08/12/2026)
   }
   return arrondi2(s);
 }

@@ -141,7 +141,7 @@ test('parcours complet : patient, rendez-vous, cases, règlement, comptabilité,
     assert.strictEqual(k.json.attente.total, 30);
     assert.strictEqual((await client.appel('POST', '/api/statut', { rdvId, champ: 'percu', valeur: '30' })).statut, 200);
     j = await client.appel('GET', '/api/consultations?date=2026-11-23');
-    assert.strictEqual(j.json.lignes[0].solde, 0.5); // 30 € perçus sur 60 €
+    assert.strictEqual(j.json.lignes[0].solde, 1); // 30 € perçus sur 60 € (+0,5) et « En sus » encore dû pour moitié (+0,5)
     r = await client.appel('POST', '/api/reglements', { patientId: pid, montant: '31' }); assert.strictEqual(r.statut, 400);
     r = await client.appel('POST', '/api/reglements', { patientId: pid, montant: '30' }); assert.strictEqual(r.statut, 200);
     const retro = await client.appel('GET', '/api/retrospective?lundi=2026-11-23');

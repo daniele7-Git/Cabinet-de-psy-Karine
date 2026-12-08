@@ -243,5 +243,9 @@ test("solde : les séances « En sus » dues comptent (+1 chacune) en plus des s
   Dm.appliquerStatut(db, r2, 'percu', '30'); assert.strictEqual(solde(), 1.5);       // 30 € sur 60 € : +0,5
   Dm.enregistrerReglement(db, a, 30, '2026-11-25'); assert.strictEqual(solde(), 1);  // moitié de la séance en sus réglée en Comptabilité
   Dm.appliquerStatut(db, r3, 'percu', '120'); assert.strictEqual(solde(), null);     // 120 € : rattrape une séance → 0
-  Dm.appliquerStatut(db, r1, 'percu', '60'); assert.strictEqual(solde(), -0.5);      // une somme saisie remplace le calcul « En sus » de la séance
+  Dm.appliquerStatut(db, r1, 'percu', '60'); assert.strictEqual(solde(), null);      // 60 € perçus (0) + « En sus » encore dû pour moitié (+0,5) + 0,5 − 1 = 0
+  // « En sus » ajoute +1 même quand une somme est saisie dans « Perçu € » (Danny, 08/12/2026)
+  Dm.appliquerStatut(db, r3, 'percu', '60'); assert.strictEqual(solde(), 1);         // 0,5 + 0,5 + 0
+  Dm.appliquerStatut(db, r3, 'paiement', 'sus'); assert.strictEqual(solde(), 2);     // clic sur « En sus » : +1
+  Dm.appliquerStatut(db, r3, 'paiement', null); assert.strictEqual(solde(), 1);      // décoché : −1
 });
