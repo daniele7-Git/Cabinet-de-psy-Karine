@@ -20,7 +20,6 @@ function vers(y, m, d) { return `${pad(y, 4)}-${pad(m)}-${pad(d)}`; }
 function utc(s) { const { y, m, d } = parse(s); return Date.UTC(y, m - 1, d); }
 function depuisUtc(t) { const x = new Date(t); return vers(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate()); }
 function ajouterJours(s, n) { return depuisUtc(utc(s) + n * 86400000); }
-function ecartJours(a, b) { return Math.round((utc(b) - utc(a)) / 86400000); }
 // 0 = lundi … 6 = dimanche
 function jourSemaine(s) { return (new Date(utc(s)).getUTCDay() + 6) % 7; }
 function lundiDe(s) { return ajouterJours(s, -jourSemaine(s)); }
@@ -55,7 +54,6 @@ function dateSansJour(s) { const { y, m, d } = parse(s); return `${d === 1 ? '1e
 
 // Heures « HH:MM »
 function estHeure(h) { return typeof h === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(h); }
-function enMinutes(h) { const [a, b] = h.split(':').map(Number); return a * 60 + b; }
 function depuisMinutes(n) { return `${pad(Math.floor(n / 60))}:${pad(n % 60)}`; }
 // Créneaux de 20 minutes : lundi-vendredi 07:00→21:40, samedi 07:00→11:40.
 function creneaux(jourSem) {
@@ -66,7 +64,7 @@ function creneaux(jourSem) {
 }
 
 module.exports = {
-  MOIS, JOURS, JOURS_COURTS, estDate, parse, vers, ajouterJours, ecartJours, jourSemaine, lundiDe, lundiDeTravail, jourDeTravail,
+  MOIS, JOURS, JOURS_COURTS, estDate, parse, vers, ajouterJours, jourSemaine, lundiDe, lundiDeTravail, jourDeTravail,
   joursDeSemaine, aujourdhui, ajouterMois, dateLongue, jourMois, dateCourte, dateSansJour,
-  estHeure, enMinutes, depuisMinutes, creneaux, pad, majuscule
+  estHeure, depuisMinutes, creneaux, pad, majuscule
 };

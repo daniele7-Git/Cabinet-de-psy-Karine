@@ -174,13 +174,13 @@ function compta(db, cle, ref) {
   for (const r of db.rdvs) {
     const du = M.dueDuRdv(db, r);
     if (du <= 0 || r.date > p.fin) continue;
-    const e = attente.get(r.patientId) || { patientId: r.patientId, dates: [], detail: [], lieux: new Set(), montant: 0, solde: 0 };
-    e.dates.push(r.date); e.detail.push({ date: r.date, lieu: lieuEffectif(db, r) }); e.lieux.add(lieuEffectif(db, r)); e.montant = M.arrondi2(e.montant + r.tarif); e.solde = M.arrondi2(e.solde + du);
+    const e = attente.get(r.patientId) || { patientId: r.patientId, detail: [], lieux: new Set(), montant: 0, solde: 0 };
+    e.detail.push({ date: r.date, lieu: lieuEffectif(db, r) }); e.lieux.add(lieuEffectif(db, r)); e.montant = M.arrondi2(e.montant + r.tarif); e.solde = M.arrondi2(e.solde + du);
     attente.set(r.patientId, e);
   }
   const lignesAttente = [...attente.values()].map(e => {
     const pt = patientDe(db, e.patientId);
-    return { patientId: e.patientId, nom: pt.nom, prenom: pt.prenom, dates: e.dates.sort().map(D.jourMois), seances: detailSeances(e.detail), lieux: [...new Set([...e.lieux].map(libelleLieu))].join(' / '), lieuxListe: listeLieux(e.lieux), montant: e.montant, solde: e.solde };
+    return { patientId: e.patientId, nom: pt.nom, prenom: pt.prenom, seances: detailSeances(e.detail), lieuxListe: listeLieux(e.lieux), montant: e.montant, solde: e.solde };
   }).sort((a, b) => collateur.compare(a.nom, b.nom) || collateur.compare(a.prenom, b.prenom));
   const regles = new Map();
   for (const x of db.paiements) {
@@ -197,7 +197,7 @@ function compta(db, cle, ref) {
   }
   const lignesRegles = [...regles.values()].map(e => {
     const pt = patientDe(db, e.patientId);
-    return { patientId: e.patientId, nom: pt.nom, prenom: pt.prenom, dates: [...e.seances.values()].map(s => s.date).sort().map(D.jourMois), seances: detailSeances([...e.seances.values()]), lieux: [...new Set([...e.lieux].map(libelleLieu))].join(' / '), lieuxListe: listeLieux(e.lieux), montant: e.montant, paiements: detailPaiements(e.versements) };
+    return { patientId: e.patientId, nom: pt.nom, prenom: pt.prenom, seances: detailSeances([...e.seances.values()]), lieuxListe: listeLieux(e.lieux), montant: e.montant, paiements: detailPaiements(e.versements) };
   }).sort((a, b) => collateur.compare(a.nom, b.nom) || collateur.compare(a.prenom, b.prenom));
   return {
     periode: p, options: optionsPeriodes(ref), cle: cle || 'semaine',
@@ -226,8 +226,9 @@ function retrospective(db, lundi, aujourdhui) {
     // Séance du jour : la somme de « Perçu € » si elle est saisie, sinon la case « Réglé » ; plus les règlements saisis ce jour-là en Comptabilité.
     const h = { cabinet: 0, distanciel: 0 };
     const lieu = (r) => (lieuEffectif(db, r) === 'distanciel' ? 'distanciel' : 'cabinet');
-    for (const r of j) {
-      if (r.annule) continue;
+    // Toutes les séances du jour, même masquées dans l'Agenda (vacances) : une somme encaissée compte toujours.
+    for (const r of db.rdvs) {
+      if (r.annule || r.date !== date) continue;
       const m = r.percu != null ? r.percu : db.paiements.filter(x => x.rdvId === r.id && x.source === 'regle').reduce((t, x) => t + x.montant, 0);
       if (m > 0) h[lieu(r)] += m;
     }
@@ -237,7 +238,7 @@ function retrospective(db, lundi, aujourdhui) {
       if (r) h[lieu(r)] += x.montant;
     }
     return { date, libelle: `${D.JOURS_COURTS[D.jourSemaine(date)]} ${D.jourMois(date)}`, cabinet: cab, distanciel: dis,
-      honorairesCabinet: M.arrondi2(h.cabinet), honorairesDistanciel: M.arrondi2(h.distanciel), honoraires: M.arrondi2(h.cabinet + h.distanciel) };
+      honorairesCabinet: M.arrondi2(h.cabinet), honorairesDistanciel: M.arrondi2(h.distanciel) };
   });
   const enSusParPatient = new Map();
   for (const r of semaine) {

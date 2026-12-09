@@ -65,12 +65,7 @@ function vacancesDuJour(dateIso, periodes) {
 function prochaineVacance(dateIso, periodes) {
   return periodes.find(p => p.fin >= dateIso) || null;
 }
-// Les réglages des vacances ne portent que sur 2 années civiles : l'année en cours et la suivante.
-function fenetreVacances(dateIso) {
-  const y = Number(dateIso.slice(0, 4));
-  return { debut: D.vers(y, 1, 1), fin: D.vers(y + 1, 12, 31) };
-}
-// Avertit quand l'hiver ou le printemps manque, sur ces 2 années seulement.
+// Avertit quand l'hiver ou le printemps manque, sur l'année en cours et la suivante.
 function avertissementsVacances(dateIso, periodes) {
   const y = Number(dateIso.slice(0, 4));
   const manquantes = [];
@@ -82,4 +77,4 @@ function avertissementsVacances(dateIso, periodes) {
   return manquantes;
 }
 
-module.exports = { paques, joursFeries, nomJourFerie, VACANCES_PAR_DEFAUT, periodesVacances, vacancesDuJour, prochaineVacance, avertissementsVacances, fenetreVacances };
+module.exports = { paques, joursFeries, nomJourFerie, VACANCES_PAR_DEFAUT, periodesVacances, vacancesDuJour, prochaineVacance, avertissementsVacances };

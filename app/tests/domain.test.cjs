@@ -1,6 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const Dm = require('../core/domain.js');
+// Dette « En sus » en séances (sommes dues ÷ tarif du patient).
+const detteSeances = (db, id) => Dm.arrondi2(Dm.soldePatientEuros(db, id) / db.patients.find(p => p.id === id).tarif);
 const C = require('../core/calendars.js');
 
 // Fabrique un numéro de Sécurité sociale valide à partir de 13 chiffres.
@@ -164,7 +166,7 @@ test('changement de tarif : suivi pour les séances non réglées, gardé pour l
   assert.strictEqual(sus.tarif, 60);     // règlement partiel : garde son tarif
   assert.strictEqual(partiel.tarif, 70); // en sus sans règlement : suit le tarif de la fiche
   assert.strictEqual(sansStatut.tarif, 70);
-  assert.strictEqual(Dm.detteEnSusEnSeances(db, 1), Dm.arrondi2((50 + 70) / 70));
+  assert.strictEqual(detteSeances(db, 1), Dm.arrondi2((50 + 70) / 70));
 });
 test('règlement : plus ancienne séance d’abord, paiement partiel, solde en séances', () => {
   const db = base(); Dm.creerPatient(db, donnees());
@@ -172,13 +174,13 @@ test('règlement : plus ancienne séance d’abord, paiement partiel, solde en s
   Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-26', heure: '10:00', lieu: 'cabinet' });
   for (const id of [1, 2]) { Dm.appliquerStatut(db, id, 'presence', 'cabinet'); Dm.appliquerStatut(db, id, 'paiement', 'sus'); }
   assert.strictEqual(Dm.soldePatientEuros(db, 1), 120);
-  assert.strictEqual(Dm.detteEnSusEnSeances(db, 1), 2);
+  assert.strictEqual(detteSeances(db, 1), 2);
   Dm.enregistrerReglement(db, 1, 90, '2026-11-27');
   assert.strictEqual(Dm.dueDuRdv(db, db.rdvs[0]), 0);
   assert.strictEqual(Dm.dueDuRdv(db, db.rdvs[1]), 30);
   assert.strictEqual(Dm.paiementAffiche(db, db.rdvs[0]), 'regle');
   assert.strictEqual(Dm.paiementAffiche(db, db.rdvs[1]), 'sus');
-  assert.strictEqual(Dm.detteEnSusEnSeances(db, 1), 0.5);
+  assert.strictEqual(detteSeances(db, 1), 0.5);
   assert.strictEqual(Dm.consultationsSusNonReglees(db, 1), 1);
   assert.throws(() => Dm.enregistrerReglement(db, 1, 31, '2026-11-27'), (e) => e.code === 'TROP');
   Dm.enregistrerReglement(db, 1, 30, '2026-11-28');
@@ -231,20 +233,20 @@ test('Réglé / En sus : deux cases exclusives, disponibles quelle que soit la d
   const b = Dm.ajouterRdv(db, { patientId: 1, date: '2027-03-02', heure: '10:00', lieu: 'cabinet' }).rdv;  // dans le futur
   // Règle 3 : « En sus » ajoute +1 au solde.
   Dm.appliquerStatut(db, a.id, 'sus', true);
-  assert.strictEqual(Dm.detteEnSusEnSeances(db, 1), 1);
+  assert.strictEqual(detteSeances(db, 1), 1);
   Dm.appliquerStatut(db, b.id, 'sus', true);
-  assert.strictEqual(Dm.detteEnSusEnSeances(db, 1), 2);
+  assert.strictEqual(detteSeances(db, 1), 2);
   // Règle 1 : « Réglé » et « En sus » s'excluent : l'une cochée, l'autre n'est pas cochable.
   assert.throws(() => Dm.appliquerStatut(db, a.id, 'regle', true), (e) => e.code === 'EXCLUSIF');
   Dm.appliquerStatut(db, a.id, 'sus', false);
   Dm.appliquerStatut(db, a.id, 'regle', true);
   assert.strictEqual(a.paiement, 'regle');
   assert.throws(() => Dm.appliquerStatut(db, a.id, 'sus', true), (e) => e.code === 'EXCLUSIF');
-  assert.strictEqual(Dm.detteEnSusEnSeances(db, 1), 1);
+  assert.strictEqual(detteSeances(db, 1), 1);
   Dm.appliquerStatut(db, a.id, 'regle', false);
   Dm.appliquerStatut(db, a.id, 'sus', true);
   assert.strictEqual(a.paiement, 'sus');
-  assert.strictEqual(Dm.detteEnSusEnSeances(db, 1), 2);
+  assert.strictEqual(detteSeances(db, 1), 2);
   assert.strictEqual(db.paiements.filter(x => x.rdvId === a.id).length, 0);
   assert.throws(() => Dm.appliquerStatut(db, a.id, 'sus', 'oui'), (e) => e.code === 'VALEUR');
 });
@@ -284,12 +286,12 @@ test('Réglé / En sus : même règle que Au cabinet / En distanciel (bascule di
   const db = base(); Dm.creerPatient(db, donnees());
   const a = Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-23', heure: '10:00', lieu: 'cabinet' }).rdv;
   Dm.appliquerStatut(db, a.id, 'paiement', 'regle');
-  assert.strictEqual(a.paiement, 'regle'); assert.strictEqual(Dm.detteEnSusEnSeances(db, 1), 0);
+  assert.strictEqual(a.paiement, 'regle'); assert.strictEqual(detteSeances(db, 1), 0);
   Dm.appliquerStatut(db, a.id, 'paiement', 'sus'); // bascule directe vers En sus
-  assert.strictEqual(a.paiement, 'sus'); assert.strictEqual(Dm.detteEnSusEnSeances(db, 1), 1);
+  assert.strictEqual(a.paiement, 'sus'); assert.strictEqual(detteSeances(db, 1), 1);
   assert.strictEqual(db.paiements.filter(x => x.rdvId === a.id).length, 0);
   Dm.appliquerStatut(db, a.id, 'paiement', 'regle'); // bascule directe vers Réglé
-  assert.strictEqual(a.paiement, 'regle'); assert.strictEqual(Dm.detteEnSusEnSeances(db, 1), 0);
+  assert.strictEqual(a.paiement, 'regle'); assert.strictEqual(detteSeances(db, 1), 0);
   Dm.appliquerStatut(db, a.id, 'paiement', null); // recliquer décoche
   assert.strictEqual(a.paiement, null);
 });

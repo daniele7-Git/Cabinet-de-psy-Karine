@@ -301,12 +301,6 @@ function soldePatientEuros(db, patientId) {
   return arrondi2(db.rdvs.filter(r => r.patientId === patientId).reduce((s, r) => s + dueDuRdv(db, r), 0));
 }
 // Solde exprimé en séances (euros ÷ tarif), 2 décimales ; 0 si rien n'est dû.
-// Dette « En sus » exprimée en séances (sert aux tests et aux calculs internes ; ne fait plus le Solde affiché).
-function detteEnSusEnSeances(db, patientId) {
-  const p = db.patients.find(x => x.id === patientId);
-  if (!p || !p.tarif) return 0;
-  return arrondi2(soldePatientEuros(db, patientId) / p.tarif);
-}
 // Solde affiché dans Consultations du jour, en séances avec 2 décimales (Danny, 08/12/2026) :
 //  - consultation avec une somme dans « Perçu € » : (tarif − perçu) ÷ tarif (60 € pour 60 € → 0 ; 30 € → +0,5 ; 0 € → +1 ; 120 € → −1) ;
 //  - sinon, consultation « En sus » encore due : + (somme due ÷ tarif), soit +1 dès que « En sus » est coché ;
@@ -411,6 +405,6 @@ module.exports = {
   CODES_JOURS, FREQUENCES, DUREE_SEANCE, nouvelleBase, arrondi2, codeJour, comparerPatients,
   cleSecuValide, telephoneNormalise, validerPatient, trouverPatient, creerPatient, modifierPatient, archiverPatient,
   trouverRdv, ajouterRdv, prolongerSeries, synchroniserJours, presenceParDefaut, serieAuto, annulerRdv, annulerSerie, deplacerRdv, visibleAgenda, lieuAffiche,
-  paiementsDuRdv, payeDuRdv, couvertDuRdv, dueDuRdv, paiementAffiche, paiementsAffiches, soldePatientEuros, soldeEnSeances, detteEnSusEnSeances, consultationsSusNonReglees, honoree,
+  paiementsDuRdv, payeDuRdv, couvertDuRdv, dueDuRdv, paiementAffiche, paiementsAffiches, soldePatientEuros, soldeEnSeances, consultationsSusNonReglees, honoree,
   appliquerStatut, enregistrerReglement, ERREUR
 };

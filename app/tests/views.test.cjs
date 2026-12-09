@@ -52,10 +52,10 @@ test('rétrospective : répartition par jour et honoraires bruts', () => {
   assert.deepStrictEqual([lun.cabinet, lun.distanciel], [2, 0]);
   assert.deepStrictEqual([mar.cabinet, mar.distanciel], [0, 1]);
   // Lundi : 60 € (Réglé, au cabinet) ; la séance « En sus » n'est pas encaissée
-  assert.deepStrictEqual([lun.honorairesCabinet, lun.honorairesDistanciel, lun.honoraires], [60, 0, 60]);
+  assert.deepStrictEqual([lun.honorairesCabinet, lun.honorairesDistanciel], [60, 0]);
   // Mardi : séance en distanciel réglée 60 €
   assert.deepStrictEqual([mar.honorairesCabinet, mar.honorairesDistanciel], [0, 60]);
-  assert.strictEqual(mer.honoraires, 0);
+  assert.deepStrictEqual([mer.honorairesCabinet, mer.honorairesDistanciel], [0, 0]);
 });
 test('honoraires bruts : « Perçu € » remplace « Réglé », un règlement de Comptabilité compte le jour où il est reçu', () => {
   const { db, b } = scenario();
@@ -65,7 +65,7 @@ test('honoraires bruts : « Perçu € » remplace « Réglé », un règlement 
   assert.strictEqual(lun().honorairesCabinet, 45); // 45 € saisis dans « Perçu € » (et non 60 € de « Réglé »)
   Dm.enregistrerReglement(db, b, 50, '2026-11-27');
   assert.strictEqual(lun().honorairesCabinet, 45);
-  assert.strictEqual(V.retrospective(db, '2026-11-23').jours[4].honoraires, 50); // vendredi 27 : règlement reçu
+  assert.strictEqual(V.retrospective(db, '2026-11-23').jours[4].honorairesCabinet, 50); // vendredi 27 : règlement reçu
   // il compte aussi dans les honoraires perçus de la semaine du paiement
   assert.strictEqual(V.retrospective(db, '2026-11-23').cartes.enSus.valeur, 0);
 });
@@ -122,12 +122,11 @@ test('comptabilité : règlement en attente et consultations réglées', () => {
   const K = V.compta(db, 'semaine', '2026-11-25');
   assert.strictEqual(K.attente.total, 50);
   assert.strictEqual(K.attente.lignes[0].nom, 'DUPONT');
-  assert.deepStrictEqual(K.attente.lignes[0].dates, ['23/11']);
-  assert.strictEqual(K.attente.lignes[0].lieux, 'Au cabinet');
+  assert.deepStrictEqual(K.attente.lignes[0].seances.map(s => s.date), ['23/11']);
+  assert.deepStrictEqual(K.attente.lignes[0].lieuxListe.map(x => x.libelle), ['Au cabinet']);
   assert.strictEqual(K.regles.total, 120);
   assert.strictEqual(K.regles.lignes.length, 1);
-  assert.deepStrictEqual(K.regles.lignes[0].dates, ['23/11', '24/11']);
-  assert.strictEqual(K.regles.lignes[0].lieux, 'Au cabinet / En distanciel');
+  assert.deepStrictEqual(K.regles.lignes[0].seances.map(s => s.date), ['23/11', '24/11']);
   // Distanciel en italique : chaque date et chaque lieu savent s'ils sont « en distanciel ».
   assert.deepStrictEqual(K.regles.lignes[0].seances, [{ date: '23/11', distanciel: false }, { date: '24/11', distanciel: true }]);
   assert.deepStrictEqual(K.regles.lignes[0].lieuxListe, [{ libelle: 'Au cabinet', distanciel: false }, { libelle: 'En distanciel', distanciel: true }]);
@@ -224,7 +223,7 @@ test("comptabilité : colonne Lieu = lieu réel de la consultation, sans doublon
   const r2 = Dm.ajouterRdv(db, { patientId: a, date: '2026-11-24', heure: '09:00', lieu: 'cabinet' }).rdv.id;
   Dm.appliquerStatut(db, r1, 'paiement', 'sus'); Dm.appliquerStatut(db, r2, 'paiement', 'sus'); // présence non cochée
   const l = V.compta(db, 'semaine', '2026-11-25').attente.lignes[0];
-  assert.strictEqual(l.lieux, 'Au cabinet');
+  assert.deepStrictEqual(l.lieuxListe, [{ libelle: 'Au cabinet', distanciel: false }]); // un seul lieu, sans doublon
 });
 
 test("un règlement saisi un dimanche compte dans la semaine (Comptabilité et Rétrospective)", () => {

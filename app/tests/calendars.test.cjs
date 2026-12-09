@@ -32,7 +32,6 @@ test("avertissement quand l'année scolaire à venir manque", () => {
   const p = C.periodesVacances([]);
   // En novembre 2026 : 2027 est complet et 2028 est hors de la fenêtre de 2 ans (2026-2027).
   assert.deepStrictEqual(C.avertissementsVacances('2026-11-26', p), []);
-  assert.deepStrictEqual(C.fenetreVacances('2026-11-26'), { debut: '2026-01-01', fin: '2027-12-31' });
   // Une fois 2027 bien entamé, la fenêtre passe à 2027-2028 et 2028 manque.
   const w = C.avertissementsVacances('2027-03-01', p);
   assert.ok(w.includes("Vacances d'hiver 2028"));
