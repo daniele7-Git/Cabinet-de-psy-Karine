@@ -20,6 +20,26 @@ function champ(id, libelle, controle, extra = '') {
   return h('div', { class: 'champ ' + extra, 'data-champ': id }, h('label', { for: 'f-' + id, texte: libelle }), controle, h('div', { class: 'msg-erreur', 'data-msg': id }));
 }
 
+// Tableau n° n (0, 1, 2) de l'encart « Dernières consultations » : 3 consultations chacun.
+function tableDernieres(dernieres, n) {
+  const lignes = [0, 1, 2].map(k => dernieres[n * 3 + k]);
+  return h('table', {}, h('thead', {}, h('tr', {}, ['DATE', 'LIEU', 'STATUT'].map(t => h('th', { texte: t })))),
+    h('tbody', {}, lignes.map(l => l ? h('tr', {}, h('td', { class: 'nom-gras', texte: `${l.date.slice(8)}/${l.date.slice(5, 7)}/${l.date.slice(0, 4)}` }), h('td', { texte: LIBELLE_STATUT[l.lieu] || l.lieu }), h('td', { class: l.statut === 'Réglé' ? 'statut-regle' : (l.statut === 'En sus' ? 'statut-sus' : ''), texte: l.statut || '–' }))
+      : h('tr', {}, h('td', { class: 'nom-gras', texte: '[JJ/MM/AAAA]' }), h('td', { class: 'tiret', texte: '–' }), h('td', { class: 'tiret', texte: '–' })))));
+}
+
+// Comptabilité : clic sur le nom du patient → uniquement l'encart « Dernières consultations » de sa fiche santé (Danny, 09/12/2026).
+export async function ouvrirDernieresConsultations(id) {
+  const r = await get('/api/patients/' + id);
+  const p = r.patient;
+  return fenetre({
+    croix: true, classe: 'dernieres-seules', titre: `${p.nom} ${p.prenom}`,
+    corps: h('div', {},
+      h('div', { class: 'bloc-titre', texte: 'Dernières consultations' }),
+      h('div', { class: 'bloc-corps' }, h('div', { class: 'dernieres' }, [0, 1, 2].map(n => tableDernieres(r.dernieres || [], n)))))
+  });
+}
+
 export async function ouvrirFiche({ id, surEnregistre }) {
   let patient = { nom: '', prenom: '', tel: '', nss: '', mutuelle: '', email: '', jours: [], zoneC: false, tarif: 60, frequence: '1 semaine', pathologies: ['', '', ''], antecedents: '', traitements: ['', '', '', ''], autres: '', notes: '', archive: false };
   let dernieres = [];
@@ -109,12 +129,7 @@ export async function ouvrirFiche({ id, surEnregistre }) {
   const arretFinDroits = entree('arret-fin', patient.arretFinDroits, { type: 'number', min: 0, max: 120, step: 1, inputmode: 'numeric', placeholder: 'Mois' });
 
   // --- Dernières consultations ---
-  const blocDernieres = (n) => {
-    const lignes = [0, 1, 2].map(k => dernieres[n * 3 + k]);
-    return h('table', {}, h('thead', {}, h('tr', {}, ['DATE', 'LIEU', 'STATUT'].map(t => h('th', { texte: t })))),
-      h('tbody', {}, lignes.map(l => l ? h('tr', {}, h('td', { class: 'nom-gras', texte: `${l.date.slice(8)}/${l.date.slice(5, 7)}/${l.date.slice(0, 4)}` }), h('td', { texte: LIBELLE_STATUT[l.lieu] || l.lieu }), h('td', { class: l.statut === 'Réglé' ? 'statut-regle' : (l.statut === 'En sus' ? 'statut-sus' : ''), texte: l.statut || '–' }))
-        : h('tr', {}, h('td', { class: 'nom-gras', texte: '[JJ/MM/AAAA]' }), h('td', { class: 'tiret', texte: '–' }), h('td', { class: 'tiret', texte: '–' })))));
-  };
+  const blocDernieres = (n) => tableDernieres(dernieres, n);
 
   const valeurs = () => {
     const tarif = selTarif.value === 'autre' ? Number(autreTarif.value.replace(',', '.')) : Number(selTarif.value);

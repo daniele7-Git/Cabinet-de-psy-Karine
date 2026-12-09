@@ -1,7 +1,7 @@
 import { h, euro } from '../dom.js';
 import { get } from '../api.js';
-import { page, imprimer } from '../ui.js';
-import { ouvrirFiche } from '../fiche.js';
+import { page, toast, imprimer } from '../ui.js';
+import { ouvrirDernieresConsultations } from '../fiche.js';
 
 let periode = 'semaine';
 
@@ -26,7 +26,7 @@ export async function rendre(ctx) {
 
   // Règlements en attente : colonnes « Règlement » et « Solde » retirées (Danny, 09/12/2026).
   const attente = K.attente.lignes.map(l => h('tr', {},
-    h('td', {}, h('button', { class: 'lien-patient', type: 'button', texte: `${l.nom} ${l.prenom}`, on: { click: () => ouvrirFiche({ id: l.patientId, surEnregistre: ctx.rafraichir }) } })),
+    h('td', {}, h('button', { class: 'lien-patient', type: 'button', texte: `${l.nom} ${l.prenom}`, on: { click: () => ouvrirDernieresConsultations(l.patientId).catch(e => toast(e.message, true)) } })),
     h('td', {}, datesAffichees(l)), h('td', { class: 'c' }, lieuxAffiches(l)),
     h('td', { class: 'n montant-du', texte: euro(l.montant) })));
   const tabAttente = h('table', { class: 'tab tab-attente' },

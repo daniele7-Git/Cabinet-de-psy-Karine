@@ -950,3 +950,8 @@ table.consult input.percu { width: 72px; height: 30px; padding: 0 6px; text-alig
 .fenetre.rappel-percu { max-width: 460px; }
 .rappel-percu-texte { font-size: 17px; margin: 6px 0 16px; }
 .rappel-percu-masquer { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--texte-doux, #6b6b6b); cursor: pointer; }
+
+/* Comptabilité : encart « Dernières consultations » seul (Danny, 09/12/2026) */
+.fenetre.dernieres-seules { width: min(1000px, 94vw); max-width: none; }
+.fenetre.dernieres-seules .bloc-titre { font-size: 19px; padding: 5px 20px; letter-spacing: -0.5px; }
+@media (max-width: 900px) { .fenetre.dernieres-seules .dernieres { grid-template-columns: 1fr; gap: 10px; } }
