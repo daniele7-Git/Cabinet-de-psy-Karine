@@ -379,32 +379,10 @@ function appliquerStatut(db, rdvId, champ, valeur) {
   throw ERREUR('CHAMP', 'Champ inconnu');
 }
 
-// Règlement saisi en Comptabilité : réglé d'abord la séance impayée la plus ancienne.
-function enregistrerReglement(db, patientId, montant, dateJour) {
-  const m = arrondi2(Number(String(montant).replace(',', '.')));
-  if (!Number.isFinite(m) || m <= 0) throw ERREUR('MONTANT', 'Montant invalide');
-  if (!D.estDate(dateJour)) throw ERREUR('DATE', 'Date invalide');
-  trouverPatient(db, patientId);
-  const dues = db.rdvs.filter(r => r.patientId === Number(patientId) && dueDuRdv(db, r) > 0)
-    .sort((a, b) => a.date.localeCompare(b.date) || a.heure.localeCompare(b.heure));
-  const total = arrondi2(dues.reduce((s, r) => s + dueDuRdv(db, r), 0));
-  if (!dues.length) throw ERREUR('RIEN_DU', 'Ce patient ne doit rien');
-  if (m > total) throw ERREUR('TROP', `Le montant dépasse la somme due (${total.toFixed(2).replace('.', ',')} €)`);
-  const reglementId = prochainId(db, 'reglement');
-  let reste = m;
-  for (const r of dues) {
-    if (reste <= 0) break;
-    const part = Math.min(reste, dueDuRdv(db, r));
-    db.paiements.push({ id: prochainId(db, 'paiement'), reglementId, rdvId: r.id, patientId: r.patientId, date: dateJour, montant: arrondi2(part), source: 'comptabilite' });
-    reste = arrondi2(reste - part);
-  }
-  return { reglementId, montant: m };
-}
-
 module.exports = {
   CODES_JOURS, FREQUENCES, DUREE_SEANCE, nouvelleBase, arrondi2, codeJour, comparerPatients,
   cleSecuValide, telephoneNormalise, validerPatient, trouverPatient, creerPatient, modifierPatient, archiverPatient,
   trouverRdv, ajouterRdv, prolongerSeries, synchroniserJours, presenceParDefaut, serieAuto, annulerRdv, annulerSerie, deplacerRdv, visibleAgenda, lieuAffiche,
   paiementsDuRdv, payeDuRdv, couvertDuRdv, dueDuRdv, paiementAffiche, paiementsAffiches, soldePatientEuros, soldeEnSeances, consultationsSusNonReglees, honoree,
-  appliquerStatut, enregistrerReglement, ERREUR
+  appliquerStatut, ERREUR
 };

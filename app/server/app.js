@@ -253,7 +253,6 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
   route('POST', '/api/statut', false, ecrire(null, (st, c) => { M.appliquerStatut(st.db, num(c.rdvId), c.champ, c.valeur === undefined ? null : c.valeur); return { ok: true }; }));
 
   route('GET', '/api/compta', false, lire(null, (st, c, u) => V.compta(st.db, u.searchParams.get('periode') || 'semaine', etat.session.reference)));
-  route('POST', '/api/reglements', false, ecrire(null, (st, c) => M.enregistrerReglement(st.db, num(c.patientId), c.montant, etat.session.reference)));
 
   route('GET', '/api/retrospective', false, lire(null, (st, c, u) => V.retrospective(st.db, lundiOuRef(u.searchParams.get('lundi')), etat.session.reference)));
   route('POST', '/api/reglages/taux', false, ecrire(null, (st, c) => {
@@ -375,7 +374,7 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
       envoyerJson(res, 200, out);
     } catch (e) {
       if (e instanceof ErreurHttp) return envoyerJson(res, e.statut, { erreur: e.message, ...e.extra });
-      if (e && e.code && e.message && (e.erreurs || ['INCONNU', 'DATE', 'HEURE', 'PRIS', 'LIEU', 'STATUT', 'PRESENCE', 'REGLEMENT', 'MONTANT', 'TROP', 'RIEN_DU', 'VALEUR', 'CHAMP', 'ANNULE', 'EXCLUSIF'].includes(e.code))) {
+      if (e && e.code && e.message && (e.erreurs || ['INCONNU', 'DATE', 'HEURE', 'PRIS', 'LIEU', 'STATUT', 'PRESENCE', 'REGLEMENT', 'MONTANT', 'VALEUR', 'CHAMP', 'ANNULE', 'EXCLUSIF'].includes(e.code))) {
         return envoyerJson(res, e.code === 'INCONNU' ? 404 : 400, { erreur: e.message, code: e.code, erreurs: e.erreurs || [] });
       }
       console.error(e);

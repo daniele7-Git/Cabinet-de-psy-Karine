@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const Dm = require('../core/domain.js');
+const { ancienReglement } = require('./outils-tests.cjs');
 // Dette « En sus » en séances (sommes dues ÷ tarif du patient).
 const detteSeances = (db, id) => Dm.arrondi2(Dm.soldePatientEuros(db, id) / db.patients.find(p => p.id === id).tarif);
 const C = require('../core/calendars.js');
@@ -159,7 +160,7 @@ test('changement de tarif : suivi pour les séances non réglées, gardé pour l
   const db = base(); Dm.creerPatient(db, donnees());
   const faire = (date, pay) => { const r = Dm.ajouterRdv(db, { patientId: 1, date, heure: '10:00', lieu: 'cabinet' }).rdv; Dm.appliquerStatut(db, r.id, 'presence', 'cabinet'); r.verrouSus = false; if (pay) Dm.appliquerStatut(db, r.id, 'paiement', pay); return r; };
   const sus = faire('2026-11-23', 'sus'), regle = faire('2026-11-24', 'regle'), partiel = faire('2026-11-25', 'sus'), sansStatut = faire('2026-11-26', null);
-  Dm.enregistrerReglement(db, 1, 10, '2026-11-26'); // règlement partiel sur la plus ancienne (sus, 23/11)
+  ancienReglement(db, 1, 10, '2026-11-26'); // règlement partiel sur la plus ancienne (sus, 23/11)
   assert.strictEqual(sus.tarif, 60);
   Dm.modifierPatient(db, 1, donnees({ tarif: 70 }));
   assert.strictEqual(regle.tarif, 60);   // réglée : garde son tarif
@@ -175,23 +176,21 @@ test('règlement : plus ancienne séance d’abord, paiement partiel, solde en s
   for (const id of [1, 2]) { Dm.appliquerStatut(db, id, 'presence', 'cabinet'); Dm.appliquerStatut(db, id, 'paiement', 'sus'); }
   assert.strictEqual(Dm.soldePatientEuros(db, 1), 120);
   assert.strictEqual(detteSeances(db, 1), 2);
-  Dm.enregistrerReglement(db, 1, 90, '2026-11-27');
+  ancienReglement(db, 1, 90, '2026-11-27');
   assert.strictEqual(Dm.dueDuRdv(db, db.rdvs[0]), 0);
   assert.strictEqual(Dm.dueDuRdv(db, db.rdvs[1]), 30);
   assert.strictEqual(Dm.paiementAffiche(db, db.rdvs[0]), 'regle');
   assert.strictEqual(Dm.paiementAffiche(db, db.rdvs[1]), 'sus');
   assert.strictEqual(detteSeances(db, 1), 0.5);
   assert.strictEqual(Dm.consultationsSusNonReglees(db, 1), 1);
-  assert.throws(() => Dm.enregistrerReglement(db, 1, 31, '2026-11-27'), (e) => e.code === 'TROP');
-  Dm.enregistrerReglement(db, 1, 30, '2026-11-28');
+  ancienReglement(db, 1, 30, '2026-11-28');
   assert.strictEqual(Dm.soldePatientEuros(db, 1), 0);
-  assert.throws(() => Dm.enregistrerReglement(db, 1, 10, '2026-11-28'), (e) => e.code === 'RIEN_DU');
 });
 test('règlement saisi en Comptabilité : protégé contre une modification des cases', () => {
   const db = base(); Dm.creerPatient(db, donnees());
   Dm.ajouterRdv(db, { patientId: 1, date: '2026-11-23', heure: '10:00', lieu: 'cabinet' });
   Dm.appliquerStatut(db, 1, 'presence', 'cabinet'); Dm.appliquerStatut(db, 1, 'paiement', 'sus');
-  Dm.enregistrerReglement(db, 1, 60, '2026-11-27');
+  ancienReglement(db, 1, 60, '2026-11-27');
   assert.strictEqual(Dm.paiementAffiche(db, db.rdvs[0]), 'regle');
   Dm.appliquerStatut(db, 1, 'paiement', 'regle');
   assert.throws(() => Dm.appliquerStatut(db, 1, 'paiement', null), (e) => e.code === 'REGLEMENT');
@@ -205,7 +204,7 @@ test('arrondis monétaires : pas de dérive flottante', () => {
     Dm.appliquerStatut(db, i + 1, 'presence', 'cabinet'); Dm.appliquerStatut(db, i + 1, 'paiement', 'sus');
   }
   assert.strictEqual(Dm.soldePatientEuros(db, 1), 99.99);
-  Dm.enregistrerReglement(db, 1, 0.1, '2026-11-27'); Dm.enregistrerReglement(db, 1, 0.2, '2026-11-27');
+  ancienReglement(db, 1, 0.1, '2026-11-27'); ancienReglement(db, 1, 0.2, '2026-11-27');
   assert.strictEqual(Dm.soldePatientEuros(db, 1), 99.69);
 });
 

@@ -136,14 +136,14 @@ test('parcours complet : patient, rendez-vous, cases, règlement, comptabilité,
     assert.strictEqual(j.json.lignes[0].solde, 1); // « En sus » : +1 au solde
     let k = await client.appel('GET', '/api/compta?periode=semaine');
     assert.strictEqual(k.json.attente.total, 60);
-    r = await client.appel('POST', '/api/reglements', { patientId: pid, montant: '30' }); assert.strictEqual(r.statut, 200);
-    k = await client.appel('GET', '/api/compta?periode=semaine');
-    assert.strictEqual(k.json.attente.total, 30);
+    // La saisie d'un règlement en Comptabilité n'existe plus (Danny, 09/12/2026)
+    r = await client.appel('POST', '/api/reglements', { patientId: pid, montant: '30' }); assert.strictEqual(r.statut, 404);
     assert.strictEqual((await client.appel('POST', '/api/statut', { rdvId, champ: 'percu', valeur: '30' })).statut, 200);
     j = await client.appel('GET', '/api/consultations?date=2026-11-23');
-    assert.strictEqual(j.json.lignes[0].solde, 1); // 30 € perçus sur 60 € (+0,5) et « En sus » encore dû pour moitié (+0,5)
-    r = await client.appel('POST', '/api/reglements', { patientId: pid, montant: '31' }); assert.strictEqual(r.statut, 400);
-    r = await client.appel('POST', '/api/reglements', { patientId: pid, montant: '30' }); assert.strictEqual(r.statut, 200);
+    assert.strictEqual(j.json.lignes[0].solde, 1.5); // 30 € perçus sur 60 € (+0,5) et « En sus » (+1)
+    assert.strictEqual((await client.appel('POST', '/api/statut', { rdvId, champ: 'paiement', valeur: 'regle' })).statut, 200);
+    k = await client.appel('GET', '/api/compta?periode=semaine');
+    assert.strictEqual(k.json.attente.total, 0);
     const retro = await client.appel('GET', '/api/retrospective?lundi=2026-11-23');
     assert.strictEqual(retro.json.cartes.percu.valeur, 60);
     assert.strictEqual(retro.json.cartes.net, 22.2);

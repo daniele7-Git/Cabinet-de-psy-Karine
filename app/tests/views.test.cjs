@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const Dm = require('../core/domain.js');
+const { ancienReglement } = require('./outils-tests.cjs');
 const V = require('../core/views.js');
 
 function nss(base13) { return base13 + String(97 - Number(BigInt(base13) % 97n)).padStart(2, '0'); }
@@ -63,7 +64,7 @@ test('honoraires bruts : « Perçu € » remplace « Réglé », un règlement 
   const r1 = db.rdvs.find(r => r.date === '2026-11-23' && r.heure === '09:00').id;
   Dm.appliquerStatut(db, r1, 'percu', '45');
   assert.strictEqual(lun().honorairesCabinet, 45); // 45 € saisis dans « Perçu € » (et non 60 € de « Réglé »)
-  Dm.enregistrerReglement(db, b, 50, '2026-11-27');
+  ancienReglement(db, b, 50, '2026-11-27');
   assert.strictEqual(lun().honorairesCabinet, 45);
   assert.strictEqual(V.retrospective(db, '2026-11-23').jours[4].honorairesCabinet, 50); // vendredi 27 : règlement reçu
   // il compte aussi dans les honoraires perçus de la semaine du paiement
@@ -231,7 +232,7 @@ test("un règlement saisi un dimanche compte dans la semaine (Comptabilité et R
   const a = Dm.creerPatient(db, pat('MARTIN', 'Claire')).id;
   const r1 = Dm.ajouterRdv(db, { patientId: a, date: '2026-12-01', heure: '09:00', lieu: 'cabinet' }).rdv.id;
   Dm.appliquerStatut(db, r1, 'presence', 'cabinet'); Dm.appliquerStatut(db, r1, 'paiement', 'sus');
-  Dm.enregistrerReglement(db, a, 60, '2026-12-06'); // dimanche
+  ancienReglement(db, a, 60, '2026-12-06'); // dimanche
   assert.strictEqual(V.compta(db, 'semaine-derniere', '2026-12-06').regles.total, 60);
   assert.strictEqual(V.compta(db, 'semaine', '2026-12-05').regles.total, 60);
   assert.ok(V.retrospective(db, '2026-11-30', '2026-12-06').sousTitre.includes('passée'));
@@ -245,7 +246,7 @@ test("solde : les séances « En sus » dues comptent (+1 chacune) en plus des s
   const solde = () => V.consultationsDuJour(db, '2026-11-25').lignes[0].solde;
   Dm.appliquerStatut(db, r1, 'paiement', 'sus'); assert.strictEqual(solde(), 1);      // clic sur « En sus » : +1
   Dm.appliquerStatut(db, r2, 'percu', '30'); assert.strictEqual(solde(), 1.5);       // 30 € sur 60 € : +0,5
-  Dm.enregistrerReglement(db, a, 30, '2026-11-25'); assert.strictEqual(solde(), 1);  // moitié de la séance en sus réglée en Comptabilité
+  ancienReglement(db, a, 30, '2026-11-25'); assert.strictEqual(solde(), 1);  // moitié de la séance en sus réglée en Comptabilité
   Dm.appliquerStatut(db, r3, 'percu', '120'); assert.strictEqual(solde(), null);     // 120 € : rattrape une séance → 0
   Dm.appliquerStatut(db, r1, 'percu', '60'); assert.strictEqual(solde(), null);      // 60 € perçus (0) + « En sus » encore dû pour moitié (+0,5) + 0,5 − 1 = 0
   // « En sus » ajoute +1 même quand une somme est saisie dans « Perçu € » (Danny, 08/12/2026)
@@ -258,7 +259,7 @@ test("comptabilité : détail d'un paiement reçu, les créances les plus ancien
   const db = Dm.nouvelleBase();
   const a = Dm.creerPatient(db, pat('MARTIN', 'Claire')).id; // tarif 60
   for (const d of ['2026-12-01', '2026-12-02']) { const id = Dm.ajouterRdv(db, { patientId: a, date: d, heure: '09:00', lieu: 'cabinet' }).rdv.id; Dm.appliquerStatut(db, id, 'paiement', 'sus'); }
-  Dm.enregistrerReglement(db, a, 90, '2026-12-03');
+  ancienReglement(db, a, 90, '2026-12-03');
   const P = V.compta(db, 'semaine', '2026-12-03').regles.lignes[0].paiements;
   assert.deepStrictEqual(P, [{ date: '03/12/2026', montant: 90, source: 'comptabilite', seances: [
     { date: '01/12/2026', montant: 60, distanciel: false }, { date: '02/12/2026', montant: 30, distanciel: false }] }]);
