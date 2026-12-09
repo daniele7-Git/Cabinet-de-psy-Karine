@@ -223,7 +223,6 @@ table.consult th, table.consult td { padding-left: 12px; padding-right: 12px; }
 .compta-carte .cadre-tableau { border-radius: 10px; }
 .compta-carte .total { text-align: right; font: bold 17px var(--sans); margin-top: 10px; flex: none; }
 .compta-corps { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
-input.reglement { width: 110px; height: 36px; text-align: right; padding: 0 10px; border: 1px solid #ddd6cc; border-radius: 7px; background: #fff; }
 .lien-patient { color: #345a28; font-weight: bold; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; font-size: 15px; }
 
 /* ---------- Rétrospective ---------- */
@@ -402,7 +401,6 @@ table.tab-patients td:is(:nth-child(1), :nth-child(2), :nth-child(3), :nth-child
 
 /* Comptabilité : lignes des patients à 44 px dans « Règlement en attente » ; cartes jusqu'au trait doré du bas (Danny, 30/11/2026) */
 .tab-attente tbody td { height: 44px; padding-top: 0; padding-bottom: 0; box-sizing: border-box; }
-.tab-attente tbody td .reglement { height: 32px; }
 .tab-attente tbody tr { height: 44px; }
 
 /* Patients : largeur des colonnes (Danny, 30/11/2026) */
