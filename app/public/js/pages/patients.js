@@ -44,6 +44,7 @@ export async function rendre(ctx) {
       h('div', { style: { display: 'flex', justifyContent: 'flex-end' } }, h('button', { class: 'btn vert petit', type: 'button', texte: '+ Nouveau patient', on: { click: () => ouvrirFiche({ id: null, surEnregistre: ctx.rafraichir }) } })),
       champ, filtre, h('div', { class: 'cadre-tableau' }, tableau)
     ],
-    bas: h('div', { class: 'total-bas', texte: `${P.total} patient${P.total > 1 ? 's' : ''}` })
+    // Aide à gauche, total à droite (Danny, 09/12/2026).
+    bas: h('div', { class: 'total-bas avec-aide' }, h('span', { class: 'aide-total', texte: 'Cliquez sur l’icône « Dossier » pour voir la fiche santé du patient.' }), h('span', { texte: `${P.total} patient${P.total > 1 ? 's' : ''}` }))
   });
 }

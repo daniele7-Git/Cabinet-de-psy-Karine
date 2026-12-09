@@ -143,6 +143,9 @@ export async function rendre(ctx) {
   return page({
     titre: C.titre, icone: 'liste', sousTitre: C.sousTitre,
     contenu: [boutons, h('div', { class: 'cadre-tableau' }, tableau)],
-    bas: h('p', { texte: 'Les cases d\'une même colonne de statut sont exclusives. Cocher « Indisponible → SMS » bloque les autres cases de la ligne jusqu\'à ce qu\'elle soit décochée.' })
+    // Légende de la colonne « Solde » (Danny, 09/12/2026).
+    bas: h('div', {},
+      h('p', { class: 'aide-solde', texte: '« Solde » : nombre de consultations que le patient doit à ce jour.' }),
+      h('p', { class: 'aide-solde' }, '« ', h('s', { class: 'rdv-barre', texte: 'RDV' }), ' → SMS » : case cochée = envoi d’un SMS au patient absent au RDV.'))
   });
 }

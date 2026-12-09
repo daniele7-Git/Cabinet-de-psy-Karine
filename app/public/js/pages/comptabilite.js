@@ -1,6 +1,6 @@
 import { h, euro } from '../dom.js';
 import { get } from '../api.js';
-import { page, toast, imprimer } from '../ui.js';
+import { page, toast, imprimer, fenetre } from '../ui.js';
 import { ouvrirDernieresConsultations } from '../fiche.js';
 
 let periode = 'semaine';
@@ -33,8 +33,27 @@ export async function rendre(ctx) {
     h('thead', {}, h('tr', {}, h('th', { texte: 'Patient' }), h('th', { texte: 'Consultations' }), h('th', { class: 'c', texte: 'Lieu' }), h('th', { class: 'n', texte: 'Montant' }))),
     h('tbody', {}, attente.length ? attente : h('tr', {}, h('td', { colspan: 4, class: 'vide-message', texte: 'Aucun règlement en attente.' }))));
 
+  // Consultations réglées : clic sur le nom → paiements reçus (date, montant, séances réglées, les plus anciennes d'abord) (Danny, 09/12/2026).
+  const ouvrirPaiements = (l) => {
+    const seance = (x) => h('li', {}, 'Séance du ', x.distanciel ? h('em', { texte: x.date }) : x.date, x.distanciel ? ' (en distanciel)' : '', ' : ', h('strong', { texte: euro(x.montant) }));
+    const bloc = (p) => p.source === 'comptabilite'
+      ? h('div', { class: 'paiement-recu' },
+        h('p', {}, h('strong', { texte: `Le ${p.date}` }), ' : paiement reçu de ', h('strong', { class: 'montant-regle', texte: euro(p.montant) }), '.'),
+        h('p', { class: 'paiement-note', texte: p.seances.length > 1 ? 'Ce montant a d’abord réglé les créances les plus anciennes :' : 'Ce montant a réglé la créance la plus ancienne :' }),
+        h('ul', {}, p.seances.map(seance)))
+      : h('div', { class: 'paiement-recu' },
+        h('p', {}, h('strong', { texte: `Le ${p.date}` }), ' : paiement reçu de ', h('strong', { class: 'montant-regle', texte: euro(p.montant) }), ' (case « Réglé » cochée), pour la séance du jour.'));
+    fenetre({
+      croix: true, classe: 'paiements-patient', titre: `${l.nom} ${l.prenom} — Règlements reçus`,
+      corps: [
+        h('p', { class: 'paiement-periode', texte: K.periode.titre }),
+        (l.paiements || []).map(bloc),
+        h('p', { class: 'total-bas', texte: `Total reçu : ${euro(l.montant)}` })
+      ]
+    });
+  };
   const regles = K.regles.lignes.map(l => h('tr', {},
-    h('td', {}, h('span', { class: 'nom-gras', texte: l.nom }), ' ' + l.prenom), h('td', {}, datesAffichees(l)), h('td', {}, lieuxAffiches(l)), h('td', { class: 'n montant-regle', texte: euro(l.montant) })));
+    h('td', {}, h('button', { class: 'lien-patient', type: 'button', texte: `${l.nom} ${l.prenom}`, on: { click: () => ouvrirPaiements(l) } })), h('td', {}, datesAffichees(l)), h('td', {}, lieuxAffiches(l)), h('td', { class: 'n montant-regle', texte: euro(l.montant) })));
   const tabRegles = h('table', { class: 'tab' },
     h('thead', {}, h('tr', {}, h('th', { texte: 'Patient' }), h('th', { texte: 'Consultations' }), h('th', { texte: 'Lieu' }), h('th', { class: 'n', texte: 'Montant' }))),
     h('tbody', {}, regles.length ? regles : h('tr', {}, h('td', { colspan: 4, class: 'vide-message', texte: 'Aucune consultation réglée sur cette période.' }))));
@@ -57,7 +76,7 @@ export async function rendre(ctx) {
   return page({
     titre: 'Comptabilité', icone: 'euro', sousTitre: 'Règlements reçus et sommes restant à percevoir',
     actions: selection,
-    contenu: h('div', { class: 'compta-corps' }, carte('Règlement en attente', tabAttente, `Total : ${euro(K.attente.total)}`, impAttente, 'Cliquez sur le nom d’un patient pour voir ses dernières consultations.'), carte('Consultations réglées', tabRegles, `Total perçu : ${euro(K.regles.total)}`, impRegles)),
+    contenu: h('div', { class: 'compta-corps' }, carte('Règlement en attente', tabAttente, `Total : ${euro(K.attente.total)}`, impAttente, 'Cliquez sur le nom du patient pour voir ses dernières consultations.'), carte('Consultations réglées', tabRegles, `Total perçu : ${euro(K.regles.total)}`, impRegles, 'Cliquez sur le nom du patient pour voir le détail de ses paiements.')),
     bas: null
   });
 }

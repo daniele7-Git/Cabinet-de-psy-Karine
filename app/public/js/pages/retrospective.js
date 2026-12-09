@@ -91,11 +91,12 @@ export async function rendre(ctx) {
     zoneGraphique((largeur, hauteur) => histogramme({ largeur, hauteur, jours: R.jours, series: [{ cle: 'cabinet', couleur: '#0d6bb8', libelle: 'Au cabinet' }, { cle: 'distanciel', couleur: '#f5922c', libelle: 'En distanciel' }],
       axeTitre: 'Nombre de consultations', graduations: (m) => Math.max(4, Math.ceil(m)), pas: (m) => (m > 16 ? Math.ceil(m / 8) : 1), formater: { axe: (v) => String(v), valeur: (v) => String(v) } })),
     legende([{ couleur: '#0d6bb8', libelle: 'Au cabinet' }, { couleur: '#f5922c', libelle: 'En distanciel' }]));
-  const g2 = h('section', { class: 'carte graphique', 'aria-label': 'Rendement et revenu par jour' },
-    h('h2', { texte: 'Rendement et revenu par jour' }),
-    zoneGraphique((largeur, hauteur) => histogramme({ largeur, hauteur, jours: R.jours, series: [{ cle: 'rendement', couleur: '#10a083', libelle: 'Rendement horaire (€/h)', unite: ' €/h' }, { cle: 'revenuMoyen', couleur: '#cdaa45', libelle: 'Revenu moyen par séance (€)', unite: ' €' }],
-      axeTitre: 'Euros', graduations: (m) => Math.max(10, Math.ceil(m / 10) * 10), pas: (m) => (m > 100 ? Math.ceil(m / 80) * 10 : 10), formater: { axe: (v) => v + ' €', valeur: (v, sr) => Math.round(v) + (sr.unite || '') } })),
-    legende([{ couleur: '#10a083', libelle: 'Rendement horaire (€/h)' }, { couleur: '#cdaa45', libelle: 'Revenu moyen par séance (€)' }]));
+  // Répartition des honoraires bruts par jour : sommes encaissées, Au cabinet / En distanciel (Danny, 09/12/2026).
+  const g2 = h('section', { class: 'carte graphique', 'aria-label': 'Répartition des Honoraires bruts par jour' },
+    h('h2', { texte: 'Répartition des Honoraires bruts par jour' }),
+    zoneGraphique((largeur, hauteur) => histogramme({ largeur, hauteur, jours: R.jours, series: [{ cle: 'honorairesCabinet', couleur: '#0d6bb8', libelle: 'Au cabinet', unite: ' €' }, { cle: 'honorairesDistanciel', couleur: '#f5922c', libelle: 'En distanciel', unite: ' €' }],
+      axeTitre: 'Euros', graduations: (m) => Math.max(60, Math.ceil(m / 60) * 60), pas: (m) => (m > 480 ? Math.ceil(m / 480) * 60 : (m > 240 ? 60 : 30)), formater: { axe: (v) => v + ' €', valeur: (v, sr) => Math.round(v) + (sr.unite || '') } })),
+    legende([{ couleur: '#0d6bb8', libelle: 'Au cabinet' }, { couleur: '#f5922c', libelle: 'En distanciel' }]));
 
   const nav = [
     h('button', { class: 'pastille', type: 'button', texte: '‹', 'aria-label': 'Semaine précédente', on: { click: () => { lundiAffiche = decaler(R.lundi, -7); ctx.rafraichir(); } } }),

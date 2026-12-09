@@ -45,29 +45,28 @@ test('rétrospective : le taux est modifiable', () => {
   db.reglages.taux = 0.33;
   assert.strictEqual(V.retrospective(db, '2026-11-23').cartes.net, 39.6);
 });
-test('rétrospective : répartition par jour et rendement', () => {
+test('rétrospective : répartition par jour et honoraires bruts', () => {
   const { db } = scenario();
   const R = V.retrospective(db, '2026-11-23');
   const lun = R.jours[0], mar = R.jours[1], mer = R.jours[2];
   assert.deepStrictEqual([lun.cabinet, lun.distanciel], [2, 0]);
   assert.deepStrictEqual([mar.cabinet, mar.distanciel], [0, 1]);
-  // Lundi : séances 09:00 et 09:20 → amplitude 09:00 → 09:40 = 2/3 h ; revenu 60 (Réglé) + 50 (En sus) = 110
-  assert.strictEqual(lun.revenu, 110);
-  assert.strictEqual(lun.revenuMoyen, 55);
-  assert.strictEqual(lun.rendement, 165);
-  // Mardi : 1 séance de 20 min, revenu 60 → 180 €/h
-  assert.strictEqual(mar.rendement, 180);
-  // Mercredi : aucune séance réalisée → protection contre la division par zéro
-  assert.strictEqual(mer.rendement, null);
-  assert.strictEqual(mer.revenuMoyen, null);
+  // Lundi : 60 € (Réglé, au cabinet) ; la séance « En sus » n'est pas encaissée
+  assert.deepStrictEqual([lun.honorairesCabinet, lun.honorairesDistanciel, lun.honoraires], [60, 0, 60]);
+  // Mardi : séance en distanciel réglée 60 €
+  assert.deepStrictEqual([mar.honorairesCabinet, mar.honorairesDistanciel], [0, 60]);
+  assert.strictEqual(mer.honoraires, 0);
 });
-test('rendement : un règlement de Comptabilité ne compte pas dans le jour', () => {
+test('honoraires bruts : « Perçu € » remplace « Réglé », un règlement de Comptabilité compte le jour où il est reçu', () => {
   const { db, b } = scenario();
-  const avant = V.retrospective(db, '2026-11-23').jours[0].revenu;
+  const lun = () => V.retrospective(db, '2026-11-23').jours[0];
+  const r1 = db.rdvs.find(r => r.date === '2026-11-23' && r.heure === '09:00').id;
+  Dm.appliquerStatut(db, r1, 'percu', '45');
+  assert.strictEqual(lun().honorairesCabinet, 45); // 45 € saisis dans « Perçu € » (et non 60 € de « Réglé »)
   Dm.enregistrerReglement(db, b, 50, '2026-11-27');
-  assert.strictEqual(V.retrospective(db, '2026-11-23').jours[0].revenu, avant);
-  // mais il compte dans les honoraires perçus de la semaine du paiement
-  assert.strictEqual(V.retrospective(db, '2026-11-23').cartes.percu.valeur, 170);
+  assert.strictEqual(lun().honorairesCabinet, 45);
+  assert.strictEqual(V.retrospective(db, '2026-11-23').jours[4].honoraires, 50); // vendredi 27 : règlement reçu
+  // il compte aussi dans les honoraires perçus de la semaine du paiement
   assert.strictEqual(V.retrospective(db, '2026-11-23').cartes.enSus.valeur, 0);
 });
 test('consultations du jour : cases, solde en séances et astérisques', () => {
@@ -133,6 +132,11 @@ test('comptabilité : règlement en attente et consultations réglées', () => {
   assert.deepStrictEqual(K.regles.lignes[0].seances, [{ date: '23/11', distanciel: false }, { date: '24/11', distanciel: true }]);
   assert.deepStrictEqual(K.regles.lignes[0].lieuxListe, [{ libelle: 'Au cabinet', distanciel: false }, { libelle: 'En distanciel', distanciel: true }]);
   assert.deepStrictEqual(K.attente.lignes[0].seances, [{ date: '23/11', distanciel: false }]);
+  // Détail des paiements reçus (fenêtre ouverte en cliquant sur le nom)
+  const P = K.regles.lignes[0].paiements;
+  assert.ok(P.length >= 1);
+  assert.strictEqual(Dm.arrondi2(P.reduce((s, p) => s + p.montant, 0)), K.regles.lignes[0].montant);
+  for (const p of P) { assert.match(p.date, /^\d\d\/\d\d\/\d{4}$/); assert.ok(['regle', 'comptabilite'].includes(p.source)); assert.ok(p.seances.length >= 1); }
   assert.ok(K.options.length >= 15);
 });
 test('comptabilité : les anciennes dettes restent visibles dans les semaines suivantes', () => {
@@ -249,4 +253,14 @@ test("solde : les séances « En sus » dues comptent (+1 chacune) en plus des s
   Dm.appliquerStatut(db, r3, 'percu', '60'); assert.strictEqual(solde(), 1);         // 0,5 + 0,5 + 0
   Dm.appliquerStatut(db, r3, 'paiement', 'sus'); assert.strictEqual(solde(), 2);     // clic sur « En sus » : +1
   Dm.appliquerStatut(db, r3, 'paiement', null); assert.strictEqual(solde(), 1);      // décoché : −1
+});
+
+test("comptabilité : détail d'un paiement reçu, les créances les plus anciennes réglées d'abord", () => {
+  const db = Dm.nouvelleBase();
+  const a = Dm.creerPatient(db, pat('MARTIN', 'Claire')).id; // tarif 60
+  for (const d of ['2026-12-01', '2026-12-02']) { const id = Dm.ajouterRdv(db, { patientId: a, date: d, heure: '09:00', lieu: 'cabinet' }).rdv.id; Dm.appliquerStatut(db, id, 'paiement', 'sus'); }
+  Dm.enregistrerReglement(db, a, 90, '2026-12-03');
+  const P = V.compta(db, 'semaine', '2026-12-03').regles.lignes[0].paiements;
+  assert.deepStrictEqual(P, [{ date: '03/12/2026', montant: 90, source: 'comptabilite', seances: [
+    { date: '01/12/2026', montant: 60, distanciel: false }, { date: '02/12/2026', montant: 30, distanciel: false }] }]);
 });

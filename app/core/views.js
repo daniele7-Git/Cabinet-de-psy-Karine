@@ -162,6 +162,12 @@ function libelleLieu(l) { return l === 'cabinet' ? 'Au cabinet' : 'En distanciel
 // Comptabilité : dates (JJ/MM) et lieux avec l'indication « distanciel » pour l'affichage en italique (Danny, 08/12/2026).
 function detailSeances(liste) { return liste.slice().sort((a, b) => a.date.localeCompare(b.date)).map(s => ({ date: D.jourMois(s.date), distanciel: s.lieu === 'distanciel' })); }
 function listeLieux(lieux) { return [...new Set([...lieux].map(libelleLieu))].map(l => ({ libelle: l, distanciel: l === 'En distanciel' })); }
+// Paiements reçus par un patient sur la période (Danny, 09/12/2026) : date, montant, origine (case « Réglé » ou règlement en Comptabilité) et séances réglées.
+function detailPaiements(versements) {
+  return [...versements.values()].sort((a, b) => a.date.localeCompare(b.date))
+    .map(v => ({ date: D.dateCourte(v.date), montant: v.montant, source: v.source,
+      seances: v.seances.sort((a, b) => a.iso.localeCompare(b.iso)).map(x => ({ date: D.dateCourte(x.iso), montant: x.montant, distanciel: x.distanciel })) }));
+}
 function compta(db, cle, ref) {
   const p = plage(cle, ref);
   const attente = new Map();
@@ -180,13 +186,18 @@ function compta(db, cle, ref) {
   for (const x of db.paiements) {
     if (x.date < p.debut || x.date > p.fin) continue;
     const r = M.trouverRdv(db, x.rdvId);
-    const e = regles.get(x.patientId) || { patientId: x.patientId, seances: new Map(), lieux: new Set(), montant: 0 };
+    const e = regles.get(x.patientId) || { patientId: x.patientId, seances: new Map(), lieux: new Set(), montant: 0, versements: new Map() };
     e.seances.set(r.id, { date: r.date, lieu: lieuEffectif(db, r) }); e.lieux.add(lieuEffectif(db, r)); e.montant = M.arrondi2(e.montant + x.montant);
+    // Détail des paiements reçus : un règlement saisi en Comptabilité (reglementId) regroupe les séances qu'il a réglées, les plus anciennes d'abord.
+    const cleV = x.reglementId ? 'c' + x.reglementId : 'r' + x.id;
+    const v = e.versements.get(cleV) || { date: x.date, montant: 0, source: x.source, seances: [] };
+    v.montant = M.arrondi2(v.montant + x.montant); v.seances.push({ iso: r.date, montant: x.montant, distanciel: lieuEffectif(db, r) === 'distanciel' });
+    e.versements.set(cleV, v);
     regles.set(x.patientId, e);
   }
   const lignesRegles = [...regles.values()].map(e => {
     const pt = patientDe(db, e.patientId);
-    return { patientId: e.patientId, nom: pt.nom, prenom: pt.prenom, dates: [...e.seances.values()].map(s => s.date).sort().map(D.jourMois), seances: detailSeances([...e.seances.values()]), lieux: [...new Set([...e.lieux].map(libelleLieu))].join(' / '), lieuxListe: listeLieux(e.lieux), montant: e.montant };
+    return { patientId: e.patientId, nom: pt.nom, prenom: pt.prenom, dates: [...e.seances.values()].map(s => s.date).sort().map(D.jourMois), seances: detailSeances([...e.seances.values()]), lieux: [...new Set([...e.lieux].map(libelleLieu))].join(' / '), lieuxListe: listeLieux(e.lieux), montant: e.montant, paiements: detailPaiements(e.versements) };
   }).sort((a, b) => collateur.compare(a.nom, b.nom) || collateur.compare(a.prenom, b.prenom));
   return {
     periode: p, options: optionsPeriodes(ref), cle: cle || 'semaine',
@@ -211,15 +222,22 @@ function retrospective(db, lundi, aujourdhui) {
   const parJour = jours.map(date => {
     const j = semaine.filter(r => r.date === date);
     const cab = j.filter(r => r.presence === 'cabinet').length, dis = j.filter(r => r.presence === 'distanciel').length;
-    const realisees = j.filter(M.honoree).sort((a, b) => a.heure.localeCompare(b.heure));
-    const revenu = M.arrondi2(realisees.filter(r => r.paiement).reduce((s, r) => s + (r.tarif || 0), 0));
-    let rendement = null, moyen = null;
-    if (realisees.length) {
-      const amplitude = (D.enMinutes(realisees[realisees.length - 1].heure) + M.DUREE_SEANCE - D.enMinutes(realisees[0].heure)) / 60;
-      if (amplitude > 0) rendement = M.arrondi2(revenu / amplitude);
-      moyen = M.arrondi2(revenu / realisees.length);
+    // Honoraires bruts du jour (Danny, 09/12/2026) : sommes encaissées ce jour-là, réparties selon le lieu de la séance concernée.
+    // Séance du jour : la somme de « Perçu € » si elle est saisie, sinon la case « Réglé » ; plus les règlements saisis ce jour-là en Comptabilité.
+    const h = { cabinet: 0, distanciel: 0 };
+    const lieu = (r) => (lieuEffectif(db, r) === 'distanciel' ? 'distanciel' : 'cabinet');
+    for (const r of j) {
+      if (r.annule) continue;
+      const m = r.percu != null ? r.percu : db.paiements.filter(x => x.rdvId === r.id && x.source === 'regle').reduce((t, x) => t + x.montant, 0);
+      if (m > 0) h[lieu(r)] += m;
     }
-    return { date, libelle: `${D.JOURS_COURTS[D.jourSemaine(date)]} ${D.jourMois(date)}`, cabinet: cab, distanciel: dis, realisees: realisees.length, revenu, rendement, revenuMoyen: moyen };
+    for (const x of db.paiements) {
+      if (x.source !== 'comptabilite' || x.date !== date) continue;
+      const r = db.rdvs.find(y => y.id === x.rdvId);
+      if (r) h[lieu(r)] += x.montant;
+    }
+    return { date, libelle: `${D.JOURS_COURTS[D.jourSemaine(date)]} ${D.jourMois(date)}`, cabinet: cab, distanciel: dis,
+      honorairesCabinet: M.arrondi2(h.cabinet), honorairesDistanciel: M.arrondi2(h.distanciel), honoraires: M.arrondi2(h.cabinet + h.distanciel) };
   });
   const enSusParPatient = new Map();
   for (const r of semaine) {
