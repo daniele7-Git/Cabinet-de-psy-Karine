@@ -955,3 +955,6 @@ table.consult input.percu { width: 72px; height: 30px; padding: 0 6px; text-alig
 .fenetre.dernieres-seules { width: min(1000px, 94vw); max-width: none; }
 .fenetre.dernieres-seules .bloc-titre { font-size: 19px; padding: 5px 20px; letter-spacing: -0.5px; }
 @media (max-width: 900px) { .fenetre.dernieres-seules .dernieres { grid-template-columns: 1fr; gap: 10px; } }
+/* « Réglé » en vert, « En sus » en rouge, comme dans la fiche santé (Danny, 09/12/2026) */
+.dernieres-seules .statut-regle { color: #2f7d32; font-weight: bold; }
+.dernieres-seules .statut-sus { color: #d32f2f; font-weight: bold; }

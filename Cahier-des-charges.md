@@ -971,3 +971,5 @@ Le bouton « Annuler la série » est **supprimé** de cette fenêtre. Une consu
 - **Comptabilité : « Règlement en attente » sans colonnes « Règlement » et « Solde » (Danny, 09/12/2026)** : le tableau (et son PDF) ne garde que Patient, Consultations, Lieu et Montant, avec le total en bas. La saisie d'un règlement dans ce tableau n'existe plus : les sommes reçues se notent dans la colonne « Perçu € » de Consultations du jour.
 
 - **Comptabilité : clic sur le nom du patient → « Dernières consultations » seules (Danny, 09/12/2026)** : dans « Règlement en attente », cliquer sur le nom d'un patient ouvre une petite fenêtre avec uniquement l'encart « Dernières consultations » de sa fiche santé (Date, Lieu, Statut ; 3 tableaux côte à côte, l'un sous l'autre sur petit écran), titrée du nom du patient et fermée par la croix ou Échap. La fiche santé complète ne s'ouvre plus depuis la Comptabilité.
+
+- **Comptabilité, fenêtre « Dernières consultations » : couleurs (Danny, 09/12/2026)** : dans la colonne Statut, « En sus » est écrit en rouge et « Réglé » en vert (gras), comme dans la fiche santé.
