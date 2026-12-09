@@ -45,6 +45,6 @@ export async function rendre(ctx) {
       champ, filtre, h('div', { class: 'cadre-tableau' }, tableau)
     ],
     // Aide à gauche, total à droite (Danny, 09/12/2026).
-    bas: h('div', { class: 'total-bas avec-aide' }, h('span', { class: 'aide-total', texte: 'Cliquez sur l’icône « Dossier » pour voir la fiche santé du patient.' }), h('span', { texte: `${P.total} patient${P.total > 1 ? 's' : ''}` }))
+    bas: h('div', { class: 'total-bas avec-aide' }, h('span', { class: 'aide-total', texte: 'Cliquez sur l’icône « Dossier » pour accéder à la fiche santé du patient.' }), h('span', { texte: `${P.total} patient${P.total > 1 ? 's' : ''}` }))
   });
 }
