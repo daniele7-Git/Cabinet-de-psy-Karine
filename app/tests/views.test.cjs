@@ -102,7 +102,8 @@ test('accueil : tuiles de la semaine, saint du jour, vacances', () => {
   const A = V.accueil(db, '2026-11-26');
   assert.strictEqual(A.semaine.consultations, 5);
   assert.strictEqual(A.semaine.distanciel, 1);
-  assert.strictEqual(A.semaine.heures, 1); // 3 honorées × 20 min = 60 min
+  assert.strictEqual(A.semaine.heures, 1.33); // 4 consultations prévues (hors « Indisponible ») × 20 min = 80 min
+  assert.strictEqual(A.semaine.heuresTexte, '1 h 20');
   assert.strictEqual(A.dateDuJour.saint, 'Sainte Delphine');
   assert.strictEqual(A.dateDuJour.numero, 26);
   assert.strictEqual(A.dateDuJour.moisAnnee, 'novembre 2026');

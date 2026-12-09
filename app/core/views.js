@@ -100,7 +100,6 @@ function patientFiche(db, id, aujourdhui) {
 function accueil(db, ref) {
   const lundi = D.lundiDeTravail(ref), samedi = D.ajouterJours(lundi, 5);
   const semaine = rdvsEntre(db, lundi, samedi);
-  const traitees = semaine.filter(M.honoree);
   const per = periodes(db);
   const proch = C.prochaineVacance(ref, per);
   let vacances = null;
@@ -124,7 +123,8 @@ function accueil(db, ref) {
     semaine: { debut: lundi, fin: samedi, titre: `du ${D.dateLongue(lundi)} au ${D.dateLongue(samedi)}`,
       consultations: semaine.length,
       distanciel: semaine.filter(r => !(r.presence === 'indisponible') && lieuEffectif(db, r) === 'distanciel').length,
-      heures: Math.round((traitees.length * M.DUREE_SEANCE) / 60) },
+      // Heures de consultation : toutes les consultations prévues de la semaine (20 min chacune), sauf « Indisponible » (Danny, 09/12/2026).
+      ...dureeSemaine(semaine.filter(r => r.presence !== 'indisponible').length * M.DUREE_SEANCE) },
     dateDuJour: { jourSemaine: D.majuscule(D.JOURS[D.jourSemaine(ref)]), numero: jj, moisAnnee: `${D.MOIS[mm - 1]} ${y}`, saint: S.saintDuJourAffiche(ref) },
     vacances, feries, vacancesSemaine: vacSemaine ? vacSemaine.nom : null,
     avertissements: C.avertissementsVacances(ref, per),
@@ -153,6 +153,11 @@ function optionsPeriodes(ref, nbMois = 12) {
 }
 
 // ---------- Comptabilité ----------
+// Durée affichée dans la tuile : « 1 » (heure), « 1 h 20 », « 40 min ».
+function dureeSemaine(minutes) {
+  const hh = Math.floor(minutes / 60), mm = minutes % 60;
+  return { heures: Math.round((minutes / 60) * 100) / 100, heuresTexte: mm ? (hh ? `${hh} h ${String(mm).padStart(2, '0')}` : `${mm} min`) : String(hh) };
+}
 function libelleLieu(l) { return l === 'cabinet' ? 'Au cabinet' : 'En distanciel'; }
 // Comptabilité : dates (JJ/MM) et lieux avec l'indication « distanciel » pour l'affichage en italique (Danny, 08/12/2026).
 function detailSeances(liste) { return liste.slice().sort((a, b) => a.date.localeCompare(b.date)).map(s => ({ date: D.jourMois(s.date), distanciel: s.lieu === 'distanciel' })); }
