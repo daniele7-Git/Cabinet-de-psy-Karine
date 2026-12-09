@@ -958,3 +958,6 @@ table.consult input.percu { width: 72px; height: 30px; padding: 0 6px; text-alig
 /* « Réglé » en vert, « En sus » en rouge, comme dans la fiche santé (Danny, 09/12/2026) */
 .dernieres-seules .statut-regle { color: #2f7d32; font-weight: bold; }
 .dernieres-seules .statut-sus { color: #d32f2f; font-weight: bold; }
+/* Ligne Total de « Règlement en attente » : invitation à cliquer à gauche, total à droite (Danny, 09/12/2026) */
+.compta-carte .total.avec-aide { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.compta-carte .aide-total { font: italic normal 14px var(--sans); color: #6b6b6b; text-align: left; }

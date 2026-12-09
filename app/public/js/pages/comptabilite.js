@@ -48,14 +48,16 @@ export async function rendre(ctx) {
       { lib: 'Patient', nom: true, val: l => `${l.nom} ${l.prenom}` }, { lib: 'Consultations', noeud: datesAffichees }, { lib: 'Lieu', noeud: lieuxAffiches }, { lib: 'Montant', val: l => euro(l.montant) }], K.regles.lignes, `Total perçu : ${euro(K.regles.total)}`, true));
   };
 
-  const carte = (titre, tableau, total, imp) => h('section', { class: 'carte compta-carte', 'aria-label': titre },
+  // aide : petit texte à gauche de la ligne Total (Danny, 09/12/2026).
+  const carte = (titre, tableau, total, imp, aide) => h('section', { class: 'carte compta-carte', 'aria-label': titre },
     h('div', { class: 'haut' }, h('h2', { texte: titre }), h('button', { class: 'btn vert petit', type: 'button', texte: 'Imprimer / Export PDF', on: { click: imp } })),
-    h('div', { class: 'cadre-tableau' }, tableau), h('div', { class: 'total', texte: total }));
+    h('div', { class: 'cadre-tableau' }, tableau),
+    h('div', { class: 'total' + (aide ? ' avec-aide' : '') }, aide ? h('span', { class: 'aide-total', texte: aide }) : null, h('span', { texte: total })));
 
   return page({
     titre: 'Comptabilité', icone: 'euro', sousTitre: 'Règlements reçus et sommes restant à percevoir',
     actions: selection,
-    contenu: h('div', { class: 'compta-corps' }, carte('Règlement en attente', tabAttente, `Total : ${euro(K.attente.total)}`, impAttente), carte('Consultations réglées', tabRegles, `Total perçu : ${euro(K.regles.total)}`, impRegles)),
+    contenu: h('div', { class: 'compta-corps' }, carte('Règlement en attente', tabAttente, `Total : ${euro(K.attente.total)}`, impAttente, 'Cliquez sur le nom d’un patient pour voir ses dernières consultations.'), carte('Consultations réglées', tabRegles, `Total perçu : ${euro(K.regles.total)}`, impRegles)),
     bas: null
   });
 }
