@@ -172,3 +172,28 @@ body { background: linear-gradient(135deg, #ffeedf 0%, #fff1e7 45%, #fff5ea 100%
 .menu-citation { color: #fff; }
 .menu nav a.actif { background: #6f9c89; box-shadow: inset 0 0 0 1px #8fbba7; border-radius: 10px; font-family: var(--sans); font-weight: bold; }
 @media (max-width: 820px) { .menu::before { display: none; } }
+
+/* ---------- Menu de gauche, copie de la maquette (2) : tige de plante, icônes pleines, bas du menu ---------- */
+@media (min-width: 821px) {
+  .menu { --bas-menu: 84px; }                       /* hauteur du bas du menu (trait doré → bas de l'écran) */
+  .menu .trait-bas { bottom: var(--bas-menu); }
+  .menu-bas { height: calc(var(--bas-menu) - 2px); justify-content: center; gap: 8px; font-size: 14px; }
+  .menu-bas .proto { color: #fff; }
+  .menu-liens { flex-direction: row-reverse; justify-content: space-between; }
+  .menu-bas a, .menu-bas button { color: #f2e84a; }
+  .menu-messages { bottom: calc(var(--bas-menu) + 10px); }
+  .menu::before { bottom: var(--bas-menu); aspect-ratio: 191 / 192; background-image: url(/assets/menu-decor.png);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%); mask-image: linear-gradient(180deg, transparent 0%, #000 22%); }
+  /* Tige de plante qui descend derrière Patients et Comptabilité */
+  .menu::after { content: ""; position: absolute; right: 0; top: 277px; width: 109px; height: 188px; z-index: 0; pointer-events: none;
+    background: url(/assets/menu-tige.png) center / 100% 100% no-repeat;
+    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 55% 50%, #000 25%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 55% 50%, #000 25%, transparent 100%); }
+}
+/* Icônes pleines comme sur la maquette : Consultations, Patients, Rétrospective */
+.menu nav a:nth-child(3) svg rect, .menu nav a:nth-child(4) svg circle, .menu nav a:nth-child(4) svg path, .menu nav a:nth-child(6) svg circle { fill: currentColor; }
+.menu nav a:nth-child(3) svg path, .menu nav a:nth-child(6) svg path { stroke: #01676f; }
+.menu nav a.actif:nth-child(3) svg path, .menu nav a.actif:nth-child(6) svg path { stroke: #6f9c89; }
+@media (min-width: 821px) {
+  .menu-haut img { left: 20px; top: 20px; width: 64px; height: 72px; object-fit: cover; }
+  .menu-citation { left: 98px; top: 22px; width: 130px; font-size: 17px; line-height: 21px; }
+}
