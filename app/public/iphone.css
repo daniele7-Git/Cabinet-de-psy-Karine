@@ -208,3 +208,6 @@ body { background: linear-gradient(135deg, #ffeedf 0%, #fff1e7 45%, #fff5ea 100%
 :root { --creme: #F3F0E8; }
 body { background: #F3F0E8; }
 .coque { background: none; }
+
+/* ---------- Citation du menu : police San Francisco (Apple), 13,5 px ---------- */
+.menu-citation, .menu .menu-citation { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", Arial, sans-serif; font-size: 13.5px; line-height: 16px; }
