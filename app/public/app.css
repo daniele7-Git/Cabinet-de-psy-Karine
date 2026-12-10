@@ -978,3 +978,8 @@ table.consult input.percu { width: 72px; height: 30px; padding: 0 6px; text-alig
 .total-bas .aide-total { font: italic normal 14px var(--sans); color: #6b6b6b; text-align: left; }
 /* Consultations : légende du Solde en italique (Danny, 09/12/2026) */
 .aide-solde { font-style: italic; color: #6b6b6b; font-size: 14px; margin: 0; }
+
+/* Accueil : « dont » au-dessus du nombre de séances à distance, et à gauche du nombre « En distanciel » (Danny, 10/12/2026) */
+.tuile .dont { font-style: normal; font-size: 14px; line-height: 1; margin-bottom: -4px; }
+.mini .dont-mini { font-style: normal; }
+.mini b.apres-dont { min-width: 0; } /* même espace (12 px) de part et d’autre du chiffre */

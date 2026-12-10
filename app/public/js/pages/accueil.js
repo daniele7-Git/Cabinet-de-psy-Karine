@@ -27,7 +27,7 @@ export async function rendre(ctx) {
   const v = A.vacances;
   const tuiles = h('div', { class: 'tuiles' },
     tuile('', h('div', { class: 'grand', texte: String(A.semaine.consultations) }), h('div', { texte: 'Consultations' })),
-    tuile('', h('div', { class: 'grand', texte: String(A.semaine.distanciel) }), h('div', { texte: 'Séances à distance' })),
+    tuile('', h('div', { class: 'dont', texte: 'dont' }), h('div', { class: 'grand', texte: String(A.semaine.distanciel) }), h('div', { texte: 'Séances à distance' })),
     tuile('', h('div', { class: 'grand', texte: A.semaine.heuresTexte ?? String(A.semaine.heures) }), h('div', { texte: 'Heures de consultation' })),
     tuile('nuit', h('div', { texte: A.dateDuJour.jourSemaine }), h('div', { class: 'grand', texte: String(A.dateDuJour.numero) }), h('div', { class: 'gras', texte: A.dateDuJour.moisAnnee }), h('div', { class: 'petit', style: { color: '#fff' }, texte: A.dateDuJour.saint })),
     tuile('peche',
@@ -75,7 +75,7 @@ export async function rendre(ctx) {
   const carteAuj = h('section', { class: 'carte aujourdhui', 'aria-label': 'Aujourd\'hui' },
     h('h2', { texte: 'Aujourd\'hui ·' }), h('div', { class: 'jour', texte: aj.titre }),
     h('div', { class: 'mini' }, h('b', { texte: String(aj.consultations) }), 'Consultations'),
-    h('div', { class: 'mini' }, h('b', { texte: String(aj.distanciel) }), 'En distanciel'),
+    h('div', { class: 'mini' }, h('span', { class: 'dont-mini', texte: 'dont' }), h('b', { class: 'apres-dont', texte: String(aj.distanciel) }), 'En distanciel'),
     h('button', { class: 'mini peche', type: 'button', on: { click: ouvrirDettes } }, h('b', { texte: String(aj.reglementsEnSus) }), 'Règlements en sus'),
     h('button', { class: 'lien-carte', type: 'button', texte: 'Voir les consultations du jour →', on: { click: () => { ctx.aller('#/consultations'); } } }));
 
