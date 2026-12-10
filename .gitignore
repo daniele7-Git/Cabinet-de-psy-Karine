@@ -4,3 +4,4 @@ app/data/
 *.enc.prev
 *.enc.tmp
 dist-iphone/
+captures-iphone/
