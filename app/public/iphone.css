@@ -126,3 +126,37 @@
 .ordonnance .o-am.o-numero { width: auto; }
 .o-a-completer { color: #c4262e; font-style: italic; }
 @media print { .o-a-completer { visibility: hidden; } }
+
+/* ---------- Fond et couleurs de la maquette de madame (toutes les pages sauf la connexion) ---------- */
+:root {
+  --sarcelle-menu: #005f68;
+  --sarcelle-menu-bas: #005260;
+  --dore: #e7c35a;           /* traits dorés du menu */
+  --filet: #ffbb17;          /* filet sous le titre de bienvenue */
+  --tuile: #e3f1e7;          /* tuiles menthe */
+  --peche: #fef1e2;          /* tuiles pêche */
+  --bord-fin: #eee8e1;       /* contour des cartes */
+  --creme: #fff1e7;
+}
+body { background: linear-gradient(135deg, #ffeedf 0%, #fff1e7 45%, #fff5ea 100%) fixed; }
+.coque { background: radial-gradient(ellipse 60% 45% at 55% 0%, rgba(255, 252, 245, .85), transparent 70%); }
+
+/* Menu sarcelle */
+.menu { background: linear-gradient(180deg, var(--sarcelle-menu) 0%, var(--sarcelle-menu-bas) 100%); }
+.menu nav a.actif { background: rgba(255, 255, 255, .36); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); border-radius: 12px; }
+.menu-bas a, .menu-bas button { color: #e8ef8f; }
+
+/* Cartes blanches, tuiles menthe / sarcelle / pêche */
+.carte { background: #fff; border-color: var(--bord-fin); border-radius: 16px; box-shadow: 0 4px 18px rgba(170, 120, 70, .10); }
+.tuile.nuit { background: #005f64; }
+.accueil-bandeau .filet-dore { background: var(--filet); }
+
+/* Textes colorés de l'accueil */
+.carte-semaine .t span { color: #2140b5; }
+.lien-carte { color: #17691a; }
+.actualites .col h3, .actualites .article h4, .actualites .article h4::before { color: #156913; }
+.actualites .article p { color: #2b4aa0; }
+
+/* Bandeau d'accueil : illustration de la maquette, fondue dans le fond à gauche */
+.accueil-bandeau img { right: 0; top: 0; height: 160px; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22%); mask-image: linear-gradient(90deg, transparent 0%, #000 22%); }
+.accueil-bandeau > :not(img) { position: relative; z-index: 1; }
