@@ -9,6 +9,7 @@ const PRATICIEN = {
   cabinet: 'Cabinet de Psychiatrie & Psychanalyse',
   devise: 'Écouter • Explorer • Mettre en sens • Transformer',
   slogan: 'Un espace pour penser, se comprendre et évoluer',
+  citation: 'Aux maux, les mots de la guérison.',   // citation en haut du menu
   ordonnance: {
     entete: 'Docteur Karine LAMBOULEY',
     mention: '',                       // ex. « Ancienne interne des Hôpitaux de Paris »
