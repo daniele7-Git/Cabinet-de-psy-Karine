@@ -203,3 +203,8 @@ body { background: linear-gradient(135deg, #ffeedf 0%, #fff1e7 45%, #fff5ea 100%
 @media (max-width: 820px) {
   .accueil-bandeau img { display: block; position: static; width: 100%; max-height: none; margin: 10px 0 0; border-radius: 10px; }
 }
+
+/* ---------- Fond de la partie droite : ivoire naturel (demande de madame) ---------- */
+:root { --creme: #F3F0E8; }
+body { background: #F3F0E8; }
+.coque { background: none; }
