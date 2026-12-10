@@ -1,4 +1,4 @@
-// Ordonnance A4 : en-tête du docteur, date, patient, traitements cochés.
+// Ordonnance A4 : en-tête de la praticienne (core/praticien.js), date, patient, traitements cochés.
 import { h } from './dom.js';
 import { get, put } from './api.js';
 import { fenetre, imprimer, toast } from './ui.js';
@@ -6,14 +6,29 @@ import { fenetre, imprimer, toast } from './ui.js';
 function dateOrdonnance(iso) { return `${iso.slice(8, 10)} / ${iso.slice(5, 7)} / ${iso.slice(0, 4)}`; }
 
 // Construit la page. `lignes` = textes des traitements cochés, dans l'ordre de leur numéro, sans chiffre devant.
-function construireOrdonnance({ date, nom, prenom, lignes }) {
+// Un champ encore vide dans core/praticien.js apparaît « à compléter » (en rouge à l'écran, jamais imprimé).
+const aCompleter = (v, libelle) => (v ? h('span', { texte: v }) : h('span', { class: 'o-a-completer', texte: libelle + ' à compléter' }));
+function entete(o) {
+  const adresse = (o.adresse || []).filter(Boolean);
+  return h('div', { class: 'o-entete o-entete-texte' },
+    h('div', { class: 'o-nom', texte: o.entete }),
+    o.mention ? h('div', { class: 'o-mention', texte: o.mention }) : null,
+    h('div', { class: 'o-specialite', texte: o.specialite }),
+    h('div', { class: 'o-trait' }),
+    adresse.length ? adresse.map(l => h('div', { texte: l })) : h('div', {}, aCompleter('', 'Adresse')),
+    h('div', { class: 'o-trait' }),
+    h('div', { class: 'o-petit', texte: o.rendezVous }),
+    h('div', {}, 'Tél. : ', aCompleter(o.telephone, 'Téléphone')));
+}
+function construireOrdonnance({ date, nom, prenom, lignes, praticien }) {
+  const o = (praticien && praticien.ordonnance) || {};
   return h('div', { class: 'ordonnance' },
-    h('img', { class: 'o-entete', src: '/assets/ordo-entete.png', alt: 'En-tête du Dr Patrick LAMBOULEY' }),
+    entete(o),
     h('div', { class: 'o-date' }, h('div', { class: 'jour', texte: dateOrdonnance(date) }), h('div', {}, ' '), h('div', {}, ' '), h('div', {}, h('strong', { texte: nom }), ' ' + prenom)),
     h('div', { class: 'o-titre' }, h('span', { texte: 'Ordonnance' })),
     h('div', { class: 'o-traitements' }, h('ul', {}, lignes.map(l => h('li', { texte: l })))),
-    h('img', { class: 'o-rpps', src: '/assets/ordo-rpps.png', alt: 'N° RPPS' }),
-    h('img', { class: 'o-am', src: '/assets/ordo-am.png', alt: 'N° AM et cachet' }));
+    h('div', { class: 'o-rpps o-numero' }, 'N° RPPS', h('br'), aCompleter(o.rpps, 'RPPS')),
+    h('div', { class: 'o-am o-numero' }, 'N° AM : ', aCompleter(o.am, 'AM')));
 }
 
 export async function ouvrirOrdonnance(patientId, { selection } = {}) {
@@ -62,7 +77,7 @@ export async function ouvrirOrdonnance(patientId, { selection } = {}) {
   const elements = [...traitements, autres1, autres2];
 
   function lignes() { return elements.filter(e => e.cochee()).map(e => e.texte()); }
-  function page() { return construireOrdonnance({ date: etat.reference, nom: p.nom, prenom: p.prenom, lignes: lignes() }); }
+  function page() { return construireOrdonnance({ date: etat.reference, nom: p.nom, prenom: p.prenom, lignes: lignes(), praticien: etat.praticien }); }
   function maj() { apercu.replaceChildren(page()); }
   maj();
 

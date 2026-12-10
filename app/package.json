@@ -1,12 +1,14 @@
 {
-  "name": "cabinet-de-psy",
+  "name": "cabinet-de-psy-karine",
   "version": "0.1.0",
   "private": true,
-  "description": "Site web local du cabinet du Dr Patrick LAMBOULEY",
+  "description": "Application iPhone du cabinet du Dr Karine LAMBOULEY (copie du logiciel du Dr Patrick LAMBOULEY)",
   "engines": { "node": ">=20" },
   "scripts": {
     "start": "node server/index.js",
     "demo": "node server/index.js --demo",
-    "test": "node --test tests/*.test.cjs"
+    "test": "node --test tests/*.test.cjs",
+    "iphone": "node outils/servir-iphone.cjs",
+    "construire-iphone": "node outils/construire-iphone.cjs"
   }
 }

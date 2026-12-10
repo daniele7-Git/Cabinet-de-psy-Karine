@@ -16,16 +16,8 @@ const V = require('../core/views.js');
 const N = require('../core/notifications.js');
 
 const DELAI_VERROUILLAGE_MS = 30 * 60 * 1000; // 30 minutes par défaut (décision de Danny du 29/11/2026)
-// Message SMS d'origine (envoyé quand un patient est « Indisponible → SMS »).
-const SMS_DEFAUT = [
-  'Bonjour.',
-  "J'ai tenté de vous joindre aujourd'hui, dans la perspective de notre rendez-vous habituel prévu ce jour.",
-  'Je vous serais reconnaissant de bien vouloir me confirmer, par retour de message, si notre rendez-vous est bien maintenu.',
-  "Dans l'attente de votre retour.",
-  'Bien cordialement,',
-  '',
-  'Patrick LAMBOULEY'
-].join('\n');
+// Identité de la praticienne et message SMS d'origine : core/praticien.js.
+const { PRATICIEN, SMS_DEFAUT } = require('../core/praticien.js');
 // Durées de verrouillage proposées : de 5 minutes à 1 heure, de 5 en 5.
 const DUREES_MIN = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60];
 const MIMES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp' };
@@ -117,7 +109,7 @@ function creerApp({ demo = false, dossier, sauvegardes, port = 0, horloge = () =
   function etatPublic() {
     const existe = Store.existe(fichier);
     // miseAJour : le code a changé depuis le démarrage du serveur ; il faut redémarrer pour rester synchronisé avec les pages.
-    const base = { versionPages: empreinteCode([publicDir], ['.js', '.css', '.html', '.png', '.jpeg', '.jpg', '.webp']), demo, delaiVerrouillage: etat.delaiMs, port, identifiantsDemo: demo ? DEMO : undefined, miseAJour: empreinteCode(DOSSIERS_CODE) !== etat.codeDemarrage, redemarrageAuto: process.env.CABINET_RELANCE === '1' };
+    const base = { praticien: PRATICIEN, versionPages: empreinteCode([publicDir], ['.js', '.css', '.html', '.png', '.jpeg', '.jpg', '.webp']), demo, delaiVerrouillage: etat.delaiMs, port, identifiantsDemo: demo ? DEMO : undefined, miseAJour: empreinteCode(DOSSIERS_CODE) !== etat.codeDemarrage, redemarrageAuto: process.env.CABINET_RELANCE === '1' };
     if (!existe) return { ...base, etat: 'creation' };
     const email = Store.lireEntete(fichier).email;
     if (etat.session && etat.store) return { ...base, etat: 'ouvert', email, reference: etat.session.reference };

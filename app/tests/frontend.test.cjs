@@ -40,7 +40,10 @@ test('les modules importés existent', () => {
   for (const f of SOURCES.filter(x => x.endsWith('.js'))) {
     const t = fs.readFileSync(f, 'utf8');
     for (const m of t.matchAll(/(?:from|import\()\s*['"](\.[^'"]+)['"]/g)) {
-      assert.ok(fs.existsSync(path.resolve(path.dirname(f), m[1])), `${path.relative(PUBLIC, f)} importe un fichier absent : ${m[1]}`);
+      // Les modules de la version iPhone (pwa/) sont copiés à côté de js/ lors de la construction.
+      const ici = path.resolve(path.dirname(f), m[1]);
+      const pwa = path.join(__dirname, '..', 'pwa', path.basename(m[1]));
+      assert.ok(fs.existsSync(ici) || (path.dirname(ici) === path.join(PUBLIC, 'js') && fs.existsSync(pwa)), `${path.relative(PUBLIC, f)} importe un fichier absent : ${m[1]}`);
     }
   }
 });

@@ -302,7 +302,7 @@ test('message SMS : texte d\'origine, modification, rétablissement', async () =
     await creerCompte(client);
     let r = await client.appel('GET', '/api/reglages/sms');
     assert.strictEqual(r.json.message, SMS_DEFAUT);
-    assert.ok(r.json.message.startsWith('Bonjour.') && r.json.message.endsWith('Patrick LAMBOULEY'));
+    assert.ok(r.json.message.startsWith('Bonjour.') && r.json.message.endsWith('Karine LAMBOULEY'));
     r = await client.appel('POST', '/api/reglages/sms', { message: '  Bonjour, merci de me rappeler.\r\nDr LAMBOULEY  ' });
     assert.strictEqual(r.statut, 200);
     assert.strictEqual(r.json.message, 'Bonjour, merci de me rappeler.\nDr LAMBOULEY');

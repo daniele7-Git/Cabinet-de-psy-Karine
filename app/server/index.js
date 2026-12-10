@@ -2,6 +2,7 @@
 // Point d'entrée : démarre le serveur local et ouvre le navigateur.
 const { exec } = require('node:child_process');
 const { creerApp } = require('./app.js');
+const { PRATICIEN } = require('../core/praticien.js');
 
 const demo = process.argv.includes('--demo');
 const sansNavigateur = process.argv.includes('--sans-navigateur');
@@ -17,7 +18,7 @@ const app = creerApp({ demo, port, actualites: true });
 app.demarrer().then((p) => {
   const url = `http://127.0.0.1:${p}`;
   console.log('');
-  console.log(demo ? '  Cabinet de psychiatrie — MODE DÉMONSTRATION (données fictives)' : '  Cabinet de psychiatrie du Dr Patrick LAMBOULEY');
+  console.log(demo ? '  Cabinet de psychiatrie — MODE DÉMONSTRATION (données fictives)' : '  ' + PRATICIEN.cabinet + ' — ' + PRATICIEN.titre);
   console.log('  Le site est prêt : ' + url);
   console.log('  Ne fermez pas cette fenêtre tant que vous utilisez le site.');
   console.log('  Pour arrêter : fermez cette fenêtre.');

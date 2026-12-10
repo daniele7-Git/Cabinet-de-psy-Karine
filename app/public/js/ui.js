@@ -31,11 +31,11 @@ function iconeTitre(nom) {
   return svg;
 }
 
-export function menu(actif, { demo }) {
+export function menu(actif, { demo, praticien }) {
   return h('aside', { class: 'menu' },
     h('div', { class: 'menu-haut' },
       h('img', { src: '/assets/icone-menu.png', alt: '' }),
-      h('div', { class: 'menu-citation', texte: '« Aux maux, les mots de la guérison. »' })),
+      h('div', { class: 'menu-citation', texte: '« ' + ((praticien && praticien.slogan) || 'Aux maux, les mots de la guérison.') + ' »' })),
     h('div', { class: 'trait-dore trait-haut' }),
     h('nav', { 'aria-label': 'Menu principal' }, PAGES.map(([id, libelle, ico]) => h('a', { href: '#/' + id, class: id === actif ? 'actif' : '', 'aria-current': id === actif ? 'page' : null }, icone(ico), libelle))),
     h('div', { class: 'trait-dore trait-bas' }),

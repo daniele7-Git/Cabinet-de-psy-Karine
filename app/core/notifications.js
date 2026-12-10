@@ -7,7 +7,7 @@ const CATEGORIES = [
     id: 'absence', titre: 'Absence du praticien', messages: [
       { id: 'absence-exceptionnelle', titre: 'Absence exceptionnelle', texte: `Bonjour,
 
-Je vous informe que je serai exceptionnellement absent(e). Votre rendez-vous devra être reporté. Je reviendrai vers vous afin de convenir d'une nouvelle date.
+Je vous informe que je serai exceptionnellement absente. Votre rendez-vous devra être reporté. Je reviendrai vers vous afin de convenir d'une nouvelle date.
 
 Merci de votre compréhension.` },
       { id: 'absence-journee', titre: 'Absence pour la journée', texte: `Bonjour,
@@ -17,7 +17,7 @@ Je vous informe que je ne pourrai exceptionnellement pas assurer les consultatio
 Merci de votre compréhension.` },
       { id: 'absence-prolongee', titre: 'Absence prolongée', texte: `Bonjour,
 
-Je serai absent(e) du [date] au [date]. Je vous invite à prendre contact avec moi afin d'organiser votre prochain rendez-vous.
+Je serai absente du [date] au [date]. Je vous invite à prendre contact avec moi afin d'organiser votre prochain rendez-vous.
 
 Merci de votre compréhension.` }
     ]
@@ -59,10 +59,8 @@ Merci de votre compréhension.` }
 const ORDRE = ['retard', 'absence', 'fermeture'];
 CATEGORIES.sort((a, b) => ORDRE.indexOf(a.id) - ORDRE.indexOf(b.id));
 
-// Chaque message se termine par la signature du docteur.
-const SIGNATURE = `
-
-Patrick LAMBOULEY`;
+// Chaque message se termine par la signature de la praticienne (core/praticien.js).
+const SIGNATURE = '\n\n' + require('./praticien.js').SIGNATURE;
 for (const c of CATEGORIES) for (const m of c.messages) m.texte += SIGNATURE;
 
 const MAX_CARACTERES = 600;

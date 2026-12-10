@@ -3,3 +3,4 @@ app/data/
 *.enc
 *.enc.prev
 *.enc.tmp
+dist-iphone/

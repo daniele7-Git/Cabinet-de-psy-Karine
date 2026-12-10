@@ -7,9 +7,22 @@ export function surVerrouillage(fn) { auVerrouillage = fn; }
 let auCodeObsolete = () => {};
 export function surCodeObsolete(fn) { auCodeObsolete = fn; }
 
+// Sur iPhone (page construite par outils/construire-iphone.cjs), le « serveur » tourne dans la page :
+// mêmes routes, mêmes réponses, données chiffrées dans l'iPhone.
+export const IPHONE = document.documentElement.dataset.mode === 'iphone';
+let serveurLocal = null;
+async function appelLocal(methode, chemin, corps) {
+  if (!serveurLocal) serveurLocal = import('./serveur-local.js').then(async (m) => { await m.demarrer(); return m; });
+  const s = await serveurLocal;
+  const r = await s.traiter(methode, chemin, corps);
+  return { status: r.statut, ok: r.statut >= 200 && r.statut < 300, json: async () => r.donnees };
+}
+
 export async function api(methode, chemin, corps) {
   let res;
-  try {
+  if (IPHONE) {
+    try { res = await appelLocal(methode, chemin, corps); } catch (e) { serveurLocal = null; console.error(e); throw new ErreurApi("L'application n'a pas pu démarrer : fermez-la puis rouvrez-la.", 0); }
+  } else try {
     res = await fetch(chemin, {
       method: methode, credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', 'X-Cabinet': '1' },

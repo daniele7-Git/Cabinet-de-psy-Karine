@@ -1,66 +1,58 @@
-# Cabinet de psychiatrie — Dr Patrick LAMBOULEY
+# Cabinet de psychiatrie & psychanalyse — Dr Karine LAMBOULEY
 
-Site web **local** : il tourne sur l'ordinateur du cabinet, s'ouvre dans le navigateur à l'adresse `http://127.0.0.1:4317`, et **aucune donnée ne quitte l'ordinateur**.
+Application du cabinet de **Mme LAMBOULEY**, pour **iPhone** (iPhone 16). C'est une copie complète du logiciel du Dr Patrick LAMBOULEY (dépôt `Cabinet-de-psy`), avec les mêmes pages et les mêmes règles : agenda, consultations, patients, comptabilité, rétrospective, messages, ordonnances.
 
-Le cahier des charges complet est dans [Cahier-des-charges.md](Cahier-des-charges.md).
+La différence : elle tourne **entièrement dans l'iPhone**, sans ordinateur ni serveur.
 
-## Ce qu'il faut sur l'ordinateur
+- On l'installe une fois depuis Safari (« Sur l'écran d'accueil ») : elle s'ouvre ensuite comme une application, **même sans réseau**.
+- Les données des patients sont **chiffrées dans l'iPhone** (AES-256, même format que la version ordinateur) et **ne sont jamais envoyées sur Internet**. L'adresse web sert seulement à télécharger les pages de l'application.
 
-- **Node.js** (version 20 ou plus récente) : https://nodejs.org . Rien d'autre à installer.
-  - Sur le **Mac du docteur (macOS Monterey)**, prendre la version **22 LTS** : la 24 ne fonctionne plus sur Monterey. Guide pas à pas : **Installation-Mac.md**.
+Installation pas à pas : **[Installation-iPhone.md](Installation-iPhone.md)**.
 
-## Lancer le site
+## Ce qui change par rapport à la version du docteur
 
-| Ordinateur | Fichier à ouvrir en double-clic |
-|---|---|
-| Windows | `app\launch\Lancer-Cabinet.bat` |
-| Mac | `app/launch/Lancer-Cabinet.command` |
+| | Docteur (ordinateur) | Madame (iPhone) |
+|---|---|---|
+| Où tourne le logiciel | serveur Node.js sur l'ordinateur | dans Safari, sur l'iPhone |
+| Données | fichier chiffré sur l'ordinateur | base chiffrée dans l'iPhone |
+| Sauvegardes automatiques | dossier `Cabinet-Sauvegardes` | dans l'iPhone, toutes les 30 minutes |
+| Copie hors de l'appareil | clé USB / dossier choisi | **Paramètres → Faire une copie de secours** → Fichiers / iCloud Drive |
+| Page de connexion | maquette du docteur | maquette de madame |
+| En-tête d'ordonnance | image | texte, réglé dans `app/core/praticien.js` |
 
-Une fenêtre noire s'ouvre et le navigateur affiche le site. **Gardez la fenêtre noire ouverte** tant que vous travaillez ; fermez-la pour arrêter le site.
+Une copie de secours faite sur l'iPhone s'importe sur un ordinateur (et inversement) : le chiffrement est identique.
 
-La **première fois**, le site demande de créer le compte (identifiant, mot de passe d'au moins 8 caractères). Il affiche alors une **clé de secours** : imprimez-la et rangez-la sous clé. Elle permet de retrouver les données si le mot de passe est oublié.
+## Nom, signature, ordonnance
 
-## Mises à jour
-
-Quand les pages ont changé, une fenêtre « Pages mises à jour » propose **Actualiser maintenant** : cliquez dessus pour voir la dernière version sans rien perdre.
-
-Quand le site a été mis à jour pendant qu'il tourne, une fenêtre « Mise à jour installée » apparaît. Cliquez sur **Redémarrer maintenant** : le site se relance tout seul (via le lanceur) et la page se recharge. Il faut ensuite se reconnecter.
-
-## Mode démonstration
-
-`Lancer-DEMO.bat` (ou `.command`) ouvre une copie séparée du site avec des patients **fictifs** (« DÉMO »). Ses données sont à part : elles ne touchent jamais aux vraies données. L'identifiant et le mot de passe de démonstration sont affichés sur la page de connexion.
-
-## Où sont les données ?
-
-- **Données** (chiffrées) : `%LOCALAPPDATA%\CabinetPsy` sous Windows, `~/Library/Application Support/CabinetPsy` sur Mac.
-- **Sauvegardes** (chiffrées, toutes les 30 minutes) : dossier `Documents\Cabinet-Sauvegardes`. On garde tout pendant 7 jours, puis une sauvegarde par jour pendant 2 ans.
-- Le dossier des sauvegardes se choisit dans **Paramètres**.
-
-## Passer de Windows au Mac
-
-1. Sur le premier ordinateur : **Paramètres → Exporter mes données**. Choisissez un mot de passe d'export et notez-le.
-2. Copiez le fichier `.cabinet` obtenu sur l'autre ordinateur (clé USB, par exemple).
-3. Sur l'autre ordinateur, lancez le site : à la première ouverture, choisissez **Importer une sauvegarde**, puis créez l'identifiant et le mot de passe de cet ordinateur.
-
-L'import ne remplace jamais des données déjà présentes.
-
-## Sécurité
-
-- Le site n'écoute que sur `127.0.0.1` : il est invisible depuis le réseau.
-- Données chiffrées (AES-256) ; la clé est protégée par le mot de passe et par la clé de secours.
-- Verrouillage automatique après **30 minutes** sans activité par défaut, réglable de 5 minutes à 1 heure dans **Paramètres**.
-- Cinq erreurs de mot de passe de suite : attente avant de réessayer.
+Tout ce qui est propre à madame est dans **`app/core/praticien.js`** : nom, signature des SMS et des messages, devise, en-tête d'ordonnance (adresse, téléphone, n° RPPS, n° AM). Les champs encore vides apparaissent « à compléter » en rouge sur l'aperçu de l'ordonnance (jamais imprimés).
 
 ## Pour les développeurs
 
 ```
 cd app
-npm test            # tests automatiques (aucune dépendance à installer)
-node server/index.js --demo
+npm test                          # tests automatiques (aucune dépendance à installer)
+node outils/servir-iphone.cjs     # construit l'application et l'ouvre sur http://127.0.0.1:4320 (démo : /?demo)
+node outils/construire-iphone.cjs # construit seulement, dans app/dist-iphone/
 ```
 
-Structure : `app/core` (règles métier, calendriers, calculs), `app/server` (serveur, base chiffrée, sauvegardes), `app/public` (interface), `app/tests`.
+Structure :
 
-## Envoyer des messages aux patients (Mac du docteur)
+- `app/core` : règles métier **identiques** à celles du docteur (+ `praticien.js`) ;
+- `app/public` : interface (les mêmes pages ; `iphone.css` pour l'écran du téléphone et la connexion de la maquette) ;
+- `app/pwa` : ce qui remplace le serveur sur l'iPhone — `serveur-local.js` (mêmes routes que `server/app.js`), `coffre.js` (base chiffrée), `scrypt.js`, `stockage.js` (IndexedDB), `sw.js` (hors ligne) ;
+- `app/outils` : construction et essai de l'application iPhone ;
+- `app/server` : serveur de la version ordinateur (gardé : tests, et utilisation possible sur un Mac).
 
-Le bouton « Envoyer » de la page **Messages** envoie un SMS séparé à chaque patient coché grâce à un raccourci Apple à créer une fois : voir **Raccourci-envoi-SMS.md**.
+La publication est automatique : à chaque envoi sur la branche `main`, GitHub construit `app/dist-iphone` et le met en ligne sur GitHub Pages (`.github/workflows/iphone.yml`). L'application installée sur l'iPhone propose alors « Actualiser maintenant ».
+
+### Reprendre une amélioration faite pour le docteur
+
+Les fichiers de `app/core` et de `app/public/js` sont les mêmes que chez le docteur. Une modification faite dans `Cabinet-de-psy` se reprend ici avec Git :
+
+```
+git remote add docteur https://github.com/daniele7-Git/Cabinet-de-psy.git
+git fetch docteur
+git cherry-pick <commit>
+```
+
+Fichiers propres à madame à ne pas écraser : `core/praticien.js`, `public/iphone.css`, `public/assets/*`, `public/js/connexion.js`, `public/js/ordonnance.js`, `public/js/pages/reglages.js`, `public/js/api.js`.

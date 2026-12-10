@@ -1,7 +1,8 @@
 # Cahier des charges — Cabinet de psychiatrie et psychanalyse
 
+> **Installation de Mme LAMBOULEY (iPhone) :** ce cahier des charges est celui du logiciel du docteur, repris tel quel. Pour l'iPhone, le site local (sections 1 et suivantes : serveur, lanceur, dossier de sauvegardes) est remplacé par une application installée depuis Safari, dont les données restent chiffrées dans l'iPhone : voir README.md et Installation-iPhone.md.
+
 **Cabinet du Dr Patrick LAMBOULEY — Psychiatrie · Psychanalyse**
-Version 2 — 26 novembre 2026. Réécrite à partir des 8 maquettes (Connexion, Accueil, Agenda, Consultations du jour, Patients, Fiche médicale, Comptabilité, Rétrospective hebdomadaire) et des décisions de Danny du 25 novembre 2026.
 
 > **Règle décidée par Danny le 26/11/2026 :** quand une maquette contredit l'ancien cahier des charges, **c'est la maquette qui gagne**.
 >

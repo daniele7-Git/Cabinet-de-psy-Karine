@@ -3,7 +3,10 @@ import { h, monter } from './dom.js';
 import { post } from './api.js';
 import { fenetre, imprimer } from './ui.js';
 
+let praticien = null;
+
 export function ecranConnexion(racine, etat, { surOuvert }) {
+  praticien = etat.praticien || null;
   const creation = etat.etat === 'creation';
   let mode = creation ? 'creation' : 'connexion';
   const msg = h('div', { class: 'msg-erreur', role: 'alert' });
@@ -47,12 +50,13 @@ export function ecranConnexion(racine, etat, { surOuvert }) {
     etat.identifiantsDemo ? h('div', { class: 'aide-demo' }, h('b', { texte: 'Mode démonstration. ' }), `Identifiant : ${etat.identifiantsDemo.email} · mot de passe : ${etat.identifiantsDemo.motDePasse}`) : null
   ];
   monter(racine,
+    // Scène de la maquette (fond, logo et devise) ; sur un écran étroit, le logo passe au-dessus de la carte.
     h('div', { class: 'connexion' }, h('div', { class: 'scene' },
-      h('img', { class: 'logo', src: '/assets/logo-cabinet.png', alt: 'Cabinet de psychiatrie et psychanalyse, Dr Patrick LAMBOULEY' }),
-      h('img', { class: 'vague', src: '/assets/vague.png', alt: '' }),
+      h('img', { class: 'logo', src: '/assets/logo-cabinet.png', alt: praticien ? praticien.cabinet + ', ' + praticien.titre : 'Cabinet' }),
       h('form', { class: 'carte-connexion', on: { submit: envoyer }, novalidate: true }, corps))));
   ajusterEchelle(racine);
-  (etat.email ? entreeMdp : entreeEmail).focus();
+  // Sur iPhone, pas de clavier ouvert d'office : il cacherait la moitié de la page.
+  if (!window.matchMedia('(pointer: coarse)').matches) (etat.email ? entreeMdp : entreeEmail).focus();
 }
 
 function montrerCleSecours(cle, surOuvert) {
@@ -64,11 +68,11 @@ function montrerCleSecours(cle, surOuvert) {
     corps: [
       h('p', { texte: 'Cette clé permet de retrouver vos données si vous oubliez le mot de passe. Elle ne sera plus jamais affichée.' }),
       h('div', { class: 'cle-secours', texte: cle }),
-      h('p', { texte: 'Imprimez-la et rangez-la sous clé, loin de l\'ordinateur.' }),
+      h('p', { texte: 'Imprimez-la et rangez-la sous clé, loin de l\'iPhone.' }),
       h('label', { class: 'cb' }, confirme, 'J\'ai imprimé ou noté la clé et je l\'ai rangée en lieu sûr.')
     ],
     boutons: () => [
-      h('button', { class: 'btn blanc', type: 'button', texte: 'Imprimer la clé', on: { click: () => imprimer(h('div', {}, h('h1', { class: 'impr-titre', texte: 'Cabinet du Dr LAMBOULEY — clé de secours' }), h('p', { class: 'impr-sous', texte: 'À conserver sous clé. Elle permet de retrouver les données si le mot de passe est oublié.' }), h('div', { class: 'cle-secours', texte: cle }))) } }),
+      h('button', { class: 'btn blanc', type: 'button', texte: 'Imprimer la clé', on: { click: () => imprimer(h('div', {}, h('h1', { class: 'impr-titre', texte: 'Cabinet du ' + ((praticien && praticien.titre) || 'Dr LAMBOULEY') + ' — clé de secours' }), h('p', { class: 'impr-sous', texte: 'À conserver sous clé. Elle permet de retrouver les données si le mot de passe est oublié.' }), h('div', { class: 'cle-secours', texte: cle }))) } }),
       suite
     ]
   });
@@ -105,11 +109,11 @@ function importer(surOuvert) {
   fenetre({ croix: true,
     titre: 'Importer une sauvegarde',
     corps: [
-      h('p', { texte: "Choisissez le fichier exporté depuis l'autre ordinateur, saisissez son mot de passe d'export, puis créez l'identifiant et le mot de passe de cet ordinateur." }),
+      h('p', { texte: "Choisissez le fichier exporté depuis l'autre appareil (iPhone ou ordinateur), saisissez son mot de passe d'export, puis créez l'identifiant et le mot de passe de cet appareil." }),
       h('div', { class: 'champ' }, h('label', { for: 'imp-fichier', texte: "Fichier d'export (.cabinet)" }), fichier),
       h('div', { class: 'champ' }, h('label', { for: 'imp-mdp-export', texte: "Mot de passe d'export" }), mdpExport),
-      h('div', { class: 'champ' }, h('label', { for: 'imp-email', texte: 'Identifiant de cet ordinateur (e-mail)' }), email),
-      h('div', { class: 'champ' }, h('label', { for: 'imp-mdp', texte: 'Mot de passe de cet ordinateur (8 caractères minimum)' }), mdp),
+      h('div', { class: 'champ' }, h('label', { for: 'imp-email', texte: 'Identifiant de cet appareil (e-mail)' }), email),
+      h('div', { class: 'champ' }, h('label', { for: 'imp-mdp', texte: 'Mot de passe de cet appareil (8 caractères minimum)' }), mdp),
       msg
     ],
     boutons: (fermer) => [

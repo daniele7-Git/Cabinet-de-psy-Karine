@@ -82,10 +82,10 @@ export async function rendre(ctx) {
 
   return h('main', { class: 'principal' },
     h('header', { class: 'accueil-bandeau' },
-      h('h1', { texte: 'Bienvenue, Dr Patrick LAMBOULEY' }),
+      h('h1', { texte: 'Bienvenue, ' + ((ctx.etat.praticien && ctx.etat.praticien.titre) || 'Docteur') }),
       h('div', { class: 'filet-dore' }),
-      h('p', { class: 'cabinet', texte: 'Cabinet de Psychiatrie & Psychanalyse' }),
-      h('img', { src: '/assets/illustration-accueil.png', alt: '' })),
+      h('p', { class: 'cabinet', texte: (ctx.etat.praticien && ctx.etat.praticien.cabinet) || 'Cabinet de Psychiatrie & Psychanalyse' }),
+      h('img', { src: '/assets/embleme.png', alt: '' })),
     h('div', { class: 'contenu contenu-accueil' }, carteSemaine, h('div', { class: 'rangee-basse' }, actus, carteAuj)),
     h('div', { class: 'zone-bas' }));
 }
